@@ -11,11 +11,24 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "0.6.0-detail-trash-import"
+        versionCode = 14
+        versionName = "0.6.1-fixed-sign"
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeType = "PKCS12"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
