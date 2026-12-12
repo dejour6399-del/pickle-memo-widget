@@ -23,6 +23,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".MemoDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".TrashActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".QuickInputActivity"
             android:exported="true"
             android:excludeFromRecents="true"

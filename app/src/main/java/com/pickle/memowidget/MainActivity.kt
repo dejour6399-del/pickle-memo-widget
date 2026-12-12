@@ -70,14 +70,24 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_dash_more).setOnClickListener { anchor ->
             val menu = PopupMenu(this, anchor)
-            menu.menu.add(0, 1, 0, "노션 동기화")
-            menu.menu.add(0, 2, 1, "노션 연동 설정")
-            menu.menu.add(0, 3, 2, "카테고리 추가")
+            val trashCount = repo.countTrashed()
+            val trashLabel = if (trashCount > 0) "휴지통 ($trashCount)" else "휴지통"
+            menu.menu.add(0, 1, 0, "지금 동기화")
+            menu.menu.add(0, 3, 1, "카테고리 추가")
+            menu.menu.add(0, 5, 2, "메모 일괄 가져오기")
+            menu.menu.add(0, 6, 3, "JSON 백업 내보내기")
+            menu.menu.add(0, 7, 4, "JSON 백업 복원")
+            menu.menu.add(0, 4, 5, trashLabel)
+            menu.menu.add(0, 2, 6, "설정 (노션 연동)")
             menu.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     1 -> syncPendingToNotion()
                     2 -> showNotionSettingsDialog()
                     3 -> startActivity(Intent(this, CategoryEditActivity::class.java))
+                    4 -> startActivity(Intent(this, TrashActivity::class.java))
+                    5 -> showBulkImportDialog()
+                    6 -> exportBackupViaShare()
+                    7 -> showRestoreBackupDialog()
                 }
                 true
             }
@@ -216,13 +226,95 @@ class MainActivity : AppCompatActivity() {
         }
 
         view.setOnClickListener {
-            val i = Intent(this, QuickInputActivity::class.java).apply {
-                putExtra(QuickInputActivity.EXTRA_EDIT_MEMO_ID, memo.id)
+            val i = Intent(this, MemoDetailActivity::class.java).apply {
+                putExtra(MemoDetailActivity.EXTRA_MEMO_ID, memo.id)
             }
             startActivity(i)
         }
 
         return view
+    }
+
+    private fun showBulkImportDialog() {
+        val cats = repo.getCategories()
+        var chosenCat = cats.firstOrNull() ?: "할 일"
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 12)
+        }
+        val catLabel = TextView(this).apply {
+            text = "저장할 카테고리: $chosenCat (눌러서 변경)"
+            setTextColor(Color.parseColor("#3B7BF6"))
+            textSize = 14f
+            setPadding(0, 0, 0, 20)
+            setOnClickListener {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("카테고리 선택")
+                    .setItems(cats.toTypedArray()) { _, which ->
+                        chosenCat = cats[which]
+                        text = "저장할 카테고리: $chosenCat (눌러서 변경)"
+                    }
+                    .show()
+            }
+        }
+        val input = EditText(this).apply {
+            hint = "한 줄에 메모 1개씩 붙여넣으세요
+(- 로 시작하는 줄은 하위 체크리스트)"
+            minLines = 6
+            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        }
+        container.addView(catLabel)
+        container.addView(input)
+
+        AlertDialog.Builder(this)
+            .setTitle("메모 일괄 가져오기")
+            .setView(container)
+            .setPositiveButton("가져오기") { _, _ ->
+                val count = repo.bulkImportLines(input.text.toString(), chosenCat)
+                if (count > 0) {
+                    MemoWidgetProvider.refreshAllWidgets(this)
+                    refreshDashboard()
+                    Toast.makeText(this, "${count}개 메모를 가져왔어요.", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "가져올 내용이 없어요.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("취소", null)
+            .show()
+    }
+
+    private fun exportBackupViaShare() {
+        val json = repo.exportBackupJson()
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "MY TODO 백업 JSON")
+            putExtra(Intent.EXTRA_TEXT, json)
+        }
+        startActivity(Intent.createChooser(intent, "백업 JSON 공유/저장"))
+    }
+
+    private fun showRestoreBackupDialog() {
+        val input = EditText(this).apply {
+            hint = "백업해 둔 JSON 텍스트를 붙여넣으세요"
+            minLines = 6
+            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+            setPadding(48, 24, 48, 12)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("JSON 백업 복원")
+            .setView(input)
+            .setPositiveButton("복원") { _, _ ->
+                try {
+                    val added = repo.importBackupJson(input.text.toString())
+                    MemoWidgetProvider.refreshAllWidgets(this)
+                    refreshDashboard()
+                    Toast.makeText(this, "${added}개 메모를 복원했어요.", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(this, "올바른 JSON 형식이 아니에요.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("취소", null)
+            .show()
     }
 
     private fun syncPendingToNotion() {

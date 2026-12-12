@@ -147,7 +147,9 @@ data class MemoItem(
     val subItems: List<SubItem> = emptyList(),
     val photoPaths: List<String> = emptyList(),
     val isSyncedToNotion: Boolean = false,
-    val notionPageId: String? = null
+    val notionPageId: String? = null,
+    val isDeleted: Boolean = false,
+    val deletedAtIso: String? = null
 ) {
     fun hasLink(): Boolean {
         val text = content + " " + subItems.joinToString(" ") { it.text }
@@ -193,6 +195,8 @@ data class MemoItem(
         put("photoPaths", JSONArray().apply { photoPaths.forEach { put(it) } })
         put("isSyncedToNotion", isSyncedToNotion)
         put("notionPageId", notionPageId ?: "")
+        put("isDeleted", isDeleted)
+        put("deletedAtIso", deletedAtIso ?: "")
     }
 
     companion object {
@@ -233,7 +237,9 @@ data class MemoItem(
                 subItems = subs,
                 photoPaths = photos,
                 isSyncedToNotion = obj.optBoolean("isSyncedToNotion", false),
-                notionPageId = obj.optString("notionPageId", "").ifBlank { null }
+                notionPageId = obj.optString("notionPageId", "").ifBlank { null },
+                isDeleted = obj.optBoolean("isDeleted", false),
+                deletedAtIso = obj.optString("deletedAtIso", "").ifBlank { null }
             )
         }
     }

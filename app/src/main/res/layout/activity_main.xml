@@ -23,7 +23,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:paddingLeft="4dp"
-            android:text="빠른 메모"
+            android:text="MY TODO"
             android:textColor="#111111"
             android:textSize="22sp"
             android:textStyle="bold" />

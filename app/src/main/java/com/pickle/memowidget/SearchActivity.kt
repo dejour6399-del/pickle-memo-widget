@@ -195,8 +195,8 @@ class SearchActivity : AppCompatActivity() {
             view.findViewById<View>(R.id.container_card_subitems).visibility = View.GONE
             view.findViewById<View>(R.id.img_card_thumb).visibility = View.GONE
             view.setOnClickListener {
-                startActivity(Intent(this, QuickInputActivity::class.java).apply {
-                    putExtra(QuickInputActivity.EXTRA_EDIT_MEMO_ID, memo.id)
+                startActivity(Intent(this, MemoDetailActivity::class.java).apply {
+                    putExtra(MemoDetailActivity.EXTRA_MEMO_ID, memo.id)
                 })
             }
             containerResults.addView(view)

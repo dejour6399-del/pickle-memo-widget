@@ -299,8 +299,8 @@ class MemoListActivity : AppCompatActivity() {
             if (selectionMode) {
                 toggleSelection(memo.id)
             } else {
-                val i = Intent(this, QuickInputActivity::class.java).apply {
-                    putExtra(QuickInputActivity.EXTRA_EDIT_MEMO_ID, memo.id)
+                val i = Intent(this, MemoDetailActivity::class.java).apply {
+                    putExtra(MemoDetailActivity.EXTRA_MEMO_ID, memo.id)
                 }
                 startActivity(i)
             }

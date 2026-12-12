@@ -59,7 +59,7 @@ class MemoRepository(context: Context) {
         saveProfiles(current)
 
         if (oldName != cleanNew) {
-            val updatedMemos = getAllMemos().map {
+            val updatedMemos = getRawMemos().map {
                 if (it.category == oldName) it.copy(category = cleanNew) else it
             }
             saveAll(updatedMemos)
@@ -114,19 +114,30 @@ class MemoRepository(context: Context) {
 
     // ---------- 메모 CRUD ----------
 
-    fun getAllMemos(): List<MemoItem> {
+    private fun getRawMemos(): List<MemoItem> {
         val raw = prefs.getString(KEY_MEMOS, "[]") ?: "[]"
         val arr = JSONArray(raw)
         val list = mutableListOf<MemoItem>()
         for (i in 0 until arr.length()) {
             list.add(MemoItem.fromJson(arr.getJSONObject(i)))
         }
-        return list.sortedWith(
+        return list
+    }
+
+    fun getAllMemos(): List<MemoItem> {
+        return getRawMemos().filter { !it.isDeleted }.sortedWith(
             compareBy<MemoItem> { it.isDone }
                 .thenByDescending { it.isStarred }
                 .thenByDescending { it.updatedAtIso }
         )
     }
+
+    fun getTrashedMemos(): List<MemoItem> {
+        return getRawMemos().filter { it.isDeleted }
+            .sortedByDescending { it.deletedAtIso ?: it.updatedAtIso }
+    }
+
+    fun countTrashed(): Int = getRawMemos().count { it.isDeleted }
 
     fun getMemoById(id: String): MemoItem? = getAllMemos().firstOrNull { it.id == id }
 
@@ -190,7 +201,7 @@ class MemoRepository(context: Context) {
             subItems = subItems,
             photoPaths = photoPaths
         )
-        val current = getAllMemos().toMutableList()
+        val current = getRawMemos().toMutableList()
         current.add(0, newItem)
         saveAll(current)
         setLastSelectedCategory(category)
@@ -200,7 +211,7 @@ class MemoRepository(context: Context) {
     fun updateMemo(updated: MemoItem): MemoItem {
         val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
         val finalItem = updated.copy(updatedAtIso = nowIso)
-        val current = getAllMemos().toMutableList()
+        val current = getRawMemos().toMutableList()
         val idx = current.indexOfFirst { it.id == updated.id }
         if (idx != -1) {
             current[idx] = finalItem
@@ -210,7 +221,7 @@ class MemoRepository(context: Context) {
     }
 
     fun toggleDone(id: String): MemoItem? {
-        val current = getAllMemos().toMutableList()
+        val current = getRawMemos().toMutableList()
         val idx = current.indexOfFirst { it.id == id }
         if (idx == -1) return null
         val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
@@ -226,12 +237,106 @@ class MemoRepository(context: Context) {
     }
 
     fun deleteMemos(ids: Set<String>) {
-        val remaining = getAllMemos().filterNot { ids.contains(it.id) }
-        saveAll(remaining)
+        val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+        val updated = getRawMemos().map {
+            if (ids.contains(it.id)) it.copy(isDeleted = true, deletedAtIso = nowIso) else it
+        }
+        saveAll(updated)
+    }
+
+    fun restoreMemo(id: String) {
+        val updated = getRawMemos().map {
+            if (it.id == id) it.copy(isDeleted = false, deletedAtIso = null) else it
+        }
+        saveAll(updated)
+    }
+
+    fun permanentlyDeleteMemo(id: String) {
+        saveAll(getRawMemos().filterNot { it.id == id })
+    }
+
+    fun emptyTrash() {
+        saveAll(getRawMemos().filterNot { it.isDeleted })
+    }
+
+    fun bulkImportLines(rawText: String, category: String): Int {
+        val lines = rawText.lines().map { it.trimEnd() }.filter { it.isNotBlank() }
+        if (lines.isEmpty()) return 0
+        val existing = getRawMemos().toMutableList()
+        val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+        val createdItems = mutableListOf<MemoItem>()
+        for (line in lines) {
+            val trimmed = line.trimStart()
+            val isSub = (line.startsWith(" ") || line.startsWith("	") || trimmed.startsWith("- ") || trimmed.startsWith("• ") || trimmed.startsWith("* ")) && createdItems.isNotEmpty()
+            if (isSub) {
+                val subText = trimmed.removePrefix("- ").removePrefix("• ").removePrefix("* ").trim()
+                if (subText.isNotEmpty()) {
+                    val last = createdItems.removeAt(createdItems.lastIndex)
+                    createdItems.add(last.copy(subItems = last.subItems + SubItem(text = subText)))
+                }
+            } else {
+                val cleanTitle = trimmed.removePrefix("- ").removePrefix("• ").removePrefix("* ").trim()
+                if (cleanTitle.isNotEmpty()) {
+                    createdItems.add(
+                        MemoItem(
+                            content = cleanTitle,
+                            dateIso = "",
+                            createdAtIso = nowIso,
+                            updatedAtIso = nowIso,
+                            category = category
+                        )
+                    )
+                }
+            }
+        }
+        if (createdItems.isEmpty()) return 0
+        existing.addAll(0, createdItems)
+        saveAll(existing)
+        return createdItems.size
+    }
+
+    fun exportBackupJson(): String {
+        val root = JSONObject()
+        val catArr = JSONArray()
+        getCategoryProfiles().forEach { catArr.put(it.toJson()) }
+        root.put("categories", catArr)
+        val memoArr = JSONArray()
+        getRawMemos().forEach { memoArr.put(it.toJson()) }
+        root.put("memos", memoArr)
+        return root.toString(2)
+    }
+
+    fun importBackupJson(rawJson: String): Int {
+        val root = JSONObject(rawJson.trim())
+        val catArr = root.optJSONArray("categories")
+        if (catArr != null && catArr.length() > 0) {
+            val existingCats = getCategoryProfiles().toMutableList()
+            for (i in 0 until catArr.length()) {
+                val c = CategoryProfile.fromJson(catArr.getJSONObject(i))
+                if (c.name.isNotBlank() && existingCats.none { it.name == c.name }) {
+                    existingCats.add(c)
+                }
+            }
+            saveProfiles(existingCats)
+        }
+        val memoArr = root.optJSONArray("memos") ?: return 0
+        val existingMemos = getRawMemos().toMutableList()
+        val existingIds = existingMemos.map { it.id }.toMutableSet()
+        var added = 0
+        for (i in 0 until memoArr.length()) {
+            val m = MemoItem.fromJson(memoArr.getJSONObject(i))
+            if (m.content.isNotBlank() && !existingIds.contains(m.id)) {
+                existingMemos.add(0, m)
+                existingIds.add(m.id)
+                added++
+            }
+        }
+        if (added > 0) saveAll(existingMemos)
+        return added
     }
 
     fun markSynced(id: String, notionPageId: String) {
-        val current = getAllMemos().toMutableList()
+        val current = getRawMemos().toMutableList()
         val idx = current.indexOfFirst { it.id == id }
         if (idx != -1) {
             current[idx] = current[idx].copy(isSyncedToNotion = true, notionPageId = notionPageId)
