@@ -152,10 +152,15 @@ private class MemoTimelineAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
-        val check = if (item.isDone) "☑ " else "☐ "
-        holder.txtTitle.text = check + item.content
-        val syncText = if (item.isSyncedToNotion) "노션 동기화됨" else "로컬 대기 중"
-        holder.txtMeta.text = "${item.formattedShortDate()} · ${item.category.label} · $syncText"
+        val check = if (item.isDone) "● " else "○ "
+        val badges = buildString {
+            if (item.isStarred) append(" ★")
+            if (item.subItems.isNotEmpty()) append(" ☑${item.subItems.size}")
+            if (item.photoPaths.isNotEmpty()) append(" 📷${item.photoPaths.size}")
+        }
+        holder.txtTitle.text = check + item.content + badges
+        val syncText = if (item.isSyncedToNotion) "노션✓" else "로컬"
+        holder.txtMeta.text = "${item.formattedDisplayDate()} · ${item.category} · $syncText"
         holder.itemView.setOnClickListener { onItemClick(item) }
     }
 

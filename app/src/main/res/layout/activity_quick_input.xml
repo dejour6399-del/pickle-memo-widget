@@ -1,78 +1,225 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="320dp"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="20dp">
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F2F2F4"
+    android:paddingLeft="16dp"
+    android:paddingTop="18dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="24dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="빠른 메모"
-        android:textSize="17sp"
-        android:textStyle="bold" />
-
-    <EditText
-        android:id="@+id/edit_quick_memo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="생각난 내용을 바로 적으세요..."
-        android:imeOptions="actionDone"
-        android:inputType="textCapSentences|textMultiLine"
-        android:maxLines="4"
-        android:minHeight="48dp" />
-
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/chip_group_category"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        app:selectionRequired="true"
-        app:singleSelection="true">
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_unclassified"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="미분류" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_todo"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="할 일" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_idea"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="아이디어" />
-    </com.google.android.material.chip.ChipGroup>
-
+    <!-- 상단 바: 새 메모 + 별표 -->
     <LinearLayout
+        android:id="@+id/top_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:gravity="end"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="새 메모"
+            android:textColor="#111111"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btn_toggle_star"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:contentDescription="중요 표시"
+            android:padding="4dp"
+            android:src="@drawable/ic_star_outline" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/pill_bar_container"
+        android:layout_below="@id/top_bar"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp">
+
+        <!-- 흰색 둥근 카드 (제목 / 체크리스트 / 사진 / 날짜 / 카테고리 — 시간·장소 제외) -->
+        <LinearLayout
+            android:id="@+id/card_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_white"
+            android:orientation="vertical"
+            android:paddingLeft="20dp"
+            android:paddingTop="20dp"
+            android:paddingRight="20dp"
+            android:paddingBottom="8dp">
+
+            <EditText
+                android:id="@+id/edit_memo_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:gravity="top|start"
+                android:hint="제목"
+                android:imeOptions="actionDone"
+                android:inputType="textCapSentences|textMultiLine"
+                android:minHeight="44dp"
+                android:textColor="#111111"
+                android:textColorHint="#9A9CA2"
+                android:textSize="18sp" />
+
+            <!-- 체크리스트 하위 항목 리스트 -->
+            <LinearLayout
+                android:id="@+id/container_subitems"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="vertical" />
+
+            <!-- 첨부 사진 썸네일 -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/container_photos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:visibility="gone" />
+            </HorizontalScrollView>
+
+            <!-- 우측 하단 툴바: 동그라미 v체크 & 카메라 아이콘 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="10dp"
+                android:paddingBottom="12dp">
+
+                <ImageView
+                    android:id="@+id/btn_add_checklist"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="14dp"
+                    android:contentDescription="체크리스트 추가"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_checklist_circle" />
+
+                <ImageView
+                    android:id="@+id/btn_camera_menu"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="사진 첨부"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_camera" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#EFEFF2" />
+
+            <!-- 날짜 행 -->
+            <LinearLayout
+                android:id="@+id/row_date"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="16dp"
+                    android:contentDescription="날짜"
+                    android:src="@drawable/ic_calendar" />
+
+                <TextView
+                    android:id="@+id/txt_date_value"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="오늘"
+                    android:textColor="#222222"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#EFEFF2" />
+
+            <!-- 카테고리 행 -->
+            <LinearLayout
+                android:id="@+id/row_category"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/img_category_icon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="16dp"
+                    android:contentDescription="카테고리"
+                    android:src="@drawable/ic_category_bell" />
+
+                <TextView
+                    android:id="@+id/txt_category_value"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="할 일"
+                    android:textColor="#111111"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 하단 플로팅 알약 버튼 바 (취소 | 저장) -->
+    <LinearLayout
+        android:id="@+id/pill_bar_container"
+        android:layout_width="220dp"
+        android:layout_height="52dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:background="@drawable/bg_pill_bar"
+        android:elevation="4dp"
+        android:gravity="center"
         android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_quick_cancel"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="취소" />
+        <TextView
+            android:id="@+id/btn_pill_cancel"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="취소"
+            android:textColor="#111111"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btn_quick_save"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="저장" />
+        <View
+            android:layout_width="1dp"
+            android:layout_height="20dp"
+            android:background="#E3E4E8" />
+
+        <TextView
+            android:id="@+id/btn_pill_save"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="저장"
+            android:textColor="#B0B3B8"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
-</LinearLayout>
+</RelativeLayout>

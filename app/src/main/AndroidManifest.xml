@@ -23,8 +23,11 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.PickleMemo.QuickDialog"
-            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <activity
+            android:name=".CategorySelectActivity"
+            android:exported="false" />
 
         <receiver
             android:name=".widget.MemoWidgetProvider"
@@ -32,6 +35,7 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.pickle.memowidget.ACTION_TOGGLE_DONE" />
+                <action android:name="com.pickle.memowidget.ACTION_CYCLE_CATEGORY" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

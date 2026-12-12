@@ -30,7 +30,9 @@ private class MemoRemoteViewsFactory(
     }
 
     private fun loadData() {
-        items = MemoRepository(context).getAllMemos().take(20)
+        val repo = MemoRepository(context)
+        val filter = repo.getWidgetFilterCategory()
+        items = repo.getMemosByFilter(filter).take(30)
     }
 
     override fun onDestroy() {
@@ -43,8 +45,17 @@ private class MemoRemoteViewsFactory(
         val item = items[position]
         val rv = RemoteViews(context.packageName, R.layout.widget_item_memo)
 
-        rv.setTextViewText(R.id.item_check_icon, if (item.isDone) "☑" else "☐")
-        rv.setTextViewText(R.id.item_content, item.content)
+        rv.setImageViewResource(
+            R.id.item_check_circle,
+            if (item.isDone) R.drawable.ic_circle_checked else R.drawable.ic_circle_unchecked
+        )
+
+        val suffix = buildString {
+            if (item.isStarred) append(" ★")
+            if (item.subItems.isNotEmpty()) append(" ☑${item.subItems.size}")
+            if (item.photoPaths.isNotEmpty()) append(" 📷")
+        }
+        rv.setTextViewText(R.id.item_content, item.content + suffix)
 
         val flags = if (item.isDone) {
             Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG
@@ -52,12 +63,6 @@ private class MemoRemoteViewsFactory(
             Paint.ANTI_ALIAS_FLAG
         }
         rv.setInt(R.id.item_content, "setPaintFlags", flags)
-
-        val syncMark = if (item.isSyncedToNotion) " · 노션✓" else " · 로컬"
-        rv.setTextViewText(
-            R.id.item_meta,
-            "${item.formattedShortDate()} · ${item.category.label}$syncMark"
-        )
 
         val fillInIntent = Intent().apply {
             putExtra(MemoWidgetProvider.EXTRA_MEMO_ID, item.id)

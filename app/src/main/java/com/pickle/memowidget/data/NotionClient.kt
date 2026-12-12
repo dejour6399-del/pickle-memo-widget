@@ -37,16 +37,38 @@ object NotionClient {
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
             }
 
+            val titleText = if (memo.isStarred) "★ ${memo.content}" else memo.content
+
             val payload = JSONObject().apply {
                 put("parent", JSONObject().put("database_id", databaseId))
                 put("properties", JSONObject().apply {
                     put("Name", JSONObject().put("title", JSONArray().put(
-                        JSONObject().put("text", JSONObject().put("content", memo.content))
+                        JSONObject().put("text", JSONObject().put("content", titleText))
                     )))
-                    put("Date", JSONObject().put("date", JSONObject().put("start", memo.createdAtIso)))
-                    put("Category", JSONObject().put("select", JSONObject().put("name", memo.category.label)))
+                    put("Date", JSONObject().put("date", JSONObject().put("start", memo.dateIso)))
+                    put("Category", JSONObject().put("select", JSONObject().put("name", memo.category)))
                     put("Done", JSONObject().put("checkbox", memo.isDone))
                 })
+
+                if (memo.subItems.isNotEmpty()) {
+                    val children = JSONArray()
+                    memo.subItems.forEach { sub ->
+                        children.put(JSONObject().apply {
+                            put("object", "block")
+                            put("type", "to_do")
+                            put("to_do", JSONObject().apply {
+                                put("checked", sub.isDone)
+                                put("rich_text", JSONArray().put(
+                                    JSONObject().apply {
+                                        put("type", "text")
+                                        put("text", JSONObject().put("content", sub.text))
+                                    }
+                                ))
+                            })
+                        })
+                    }
+                    put("children", children)
+                }
             }
 
             OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
