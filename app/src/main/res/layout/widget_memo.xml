@@ -1,62 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_glass"
-    android:orientation="vertical"
-    android:paddingLeft="18dp"
-    android:paddingTop="16dp"
-    android:paddingRight="18dp"
-    android:paddingBottom="14dp">
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_bg_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_widget_solid_white" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingBottom="10dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="18dp"
+        android:paddingTop="16dp"
+        android:paddingRight="18dp"
+        android:paddingBottom="14dp">
 
-        <TextView
-            android:id="@+id/widget_category_header"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="전체 ▾"
-            android:textColor="#FFFFFF"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/widget_category_header"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="전체 ▾"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/widget_btn_add"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:contentDescription="새 메모 추가"
+                android:src="@drawable/ic_add_circle" />
+        </LinearLayout>
 
         <ImageView
-            android:id="@+id/widget_btn_add"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:contentDescription="새 메모 추가"
-            android:src="@drawable/ic_add_circle" />
+            android:id="@+id/widget_divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#26FFFFFF"
+            android:contentDescription="@null" />
+
+        <ListView
+            android:id="@+id/widget_memo_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:divider="#00000000"
+            android:dividerHeight="0dp" />
+
+        <TextView
+            android:id="@+id/widget_empty_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="우측 + 버튼을 눌러 첫 메모를 적어보세요"
+            android:textColor="#CCFFFFFF"
+            android:textSize="14sp"
+            android:visibility="gone" />
     </LinearLayout>
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#24FFFFFF"
-        android:contentDescription="@null" />
-
-    <ListView
-        android:id="@+id/widget_memo_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1"
-        android:divider="#00000000"
-        android:dividerHeight="0dp" />
-
-    <TextView
-        android:id="@+id/widget_empty_view"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="우측 + 버튼을 눌러 첫 메모를 적어보세요"
-        android:textColor="#CCFFFFFF"
-        android:textSize="14sp"
-        android:visibility="gone" />
-</LinearLayout>
+</FrameLayout>

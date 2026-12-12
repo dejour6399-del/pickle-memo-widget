@@ -11,8 +11,8 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0-checklist-camera"
+        versionCode = 4
+        versionName = "0.4.0-widget-settings"
     }
 
     buildTypes {

@@ -8,7 +8,6 @@
     android:paddingRight="16dp"
     android:paddingBottom="24dp">
 
-    <!-- 상단 바: 새 메모 + 별표 -->
     <LinearLayout
         android:id="@+id/top_bar"
         android:layout_width="match_parent"
@@ -44,7 +43,6 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="12dp">
 
-        <!-- 흰색 둥근 카드 (제목 / 체크리스트 / 사진 / 날짜 / 카테고리 — 시간·장소 제외) -->
         <LinearLayout
             android:id="@+id/card_input"
             android:layout_width="match_parent"
@@ -70,7 +68,6 @@
                 android:textColorHint="#9A9CA2"
                 android:textSize="18sp" />
 
-            <!-- 체크리스트 하위 항목 리스트 -->
             <LinearLayout
                 android:id="@+id/container_subitems"
                 android:layout_width="match_parent"
@@ -78,7 +75,6 @@
                 android:layout_marginTop="4dp"
                 android:orientation="vertical" />
 
-            <!-- 첨부 사진 썸네일 -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -93,7 +89,6 @@
                     android:visibility="gone" />
             </HorizontalScrollView>
 
-            <!-- 우측 하단 툴바: 동그라미 v체크 & 카메라 아이콘 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,7 +120,6 @@
                 android:layout_height="1dp"
                 android:background="#EFEFF2" />
 
-            <!-- 날짜 행 -->
             <LinearLayout
                 android:id="@+id/row_date"
                 android:layout_width="match_parent"
@@ -155,7 +149,6 @@
                 android:layout_height="1dp"
                 android:background="#EFEFF2" />
 
-            <!-- 카테고리 행 -->
             <LinearLayout
                 android:id="@+id/row_category"
                 android:layout_width="match_parent"
@@ -183,7 +176,6 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 하단 플로팅 알약 버튼 바 (취소 | 저장) -->
     <LinearLayout
         android:id="@+id/pill_bar_container"
         android:layout_width="220dp"

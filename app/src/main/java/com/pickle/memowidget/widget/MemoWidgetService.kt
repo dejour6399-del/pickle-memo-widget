@@ -1,25 +1,34 @@
 package com.pickle.memowidget.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Paint
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.pickle.memowidget.R
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.model.MemoItem
+import com.pickle.memowidget.model.WidgetConfig
 
 class MemoWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
-        return MemoRemoteViewsFactory(applicationContext)
+        val widgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+        return MemoRemoteViewsFactory(applicationContext, widgetId)
     }
 }
 
 private class MemoRemoteViewsFactory(
-    private val context: Context
+    private val context: Context,
+    private val appWidgetId: Int
 ) : RemoteViewsService.RemoteViewsFactory {
 
     private var items: List<MemoItem> = emptyList()
+    private var config: WidgetConfig = WidgetConfig()
 
     override fun onCreate() {
         loadData()
@@ -31,8 +40,8 @@ private class MemoRemoteViewsFactory(
 
     private fun loadData() {
         val repo = MemoRepository(context)
-        val filter = repo.getWidgetFilterCategory()
-        items = repo.getMemosByFilter(filter).take(30)
+        config = repo.getWidgetConfig(appWidgetId)
+        items = repo.getMemosForWidget(config).take(30)
     }
 
     override fun onDestroy() {
@@ -43,12 +52,15 @@ private class MemoRemoteViewsFactory(
 
     override fun getViewAt(position: Int): RemoteViews {
         val item = items[position]
+        val isDark = config.isDarkTheme(context)
         val rv = RemoteViews(context.packageName, R.layout.widget_item_memo)
 
-        rv.setImageViewResource(
-            R.id.item_check_circle,
-            if (item.isDone) R.drawable.ic_circle_checked else R.drawable.ic_circle_unchecked
-        )
+        val circleRes = when {
+            item.isDone -> R.drawable.ic_circle_checked
+            isDark -> R.drawable.ic_circle_unchecked
+            else -> R.drawable.ic_circle_unchecked_dark
+        }
+        rv.setImageViewResource(R.id.item_check_circle, circleRes)
 
         val suffix = buildString {
             if (item.isStarred) append(" ★")
@@ -56,6 +68,14 @@ private class MemoRemoteViewsFactory(
             if (item.photoPaths.isNotEmpty()) append(" 📷")
         }
         rv.setTextViewText(R.id.item_content, item.content + suffix)
+
+        val textColor = when {
+            item.isDone && isDark -> Color.parseColor("#88FFFFFF")
+            item.isDone && !isDark -> Color.parseColor("#88111111")
+            isDark -> Color.WHITE
+            else -> Color.parseColor("#111111")
+        }
+        rv.setTextColor(R.id.item_content, textColor)
 
         val flags = if (item.isDone) {
             Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG

@@ -1,5 +1,7 @@
 package com.pickle.memowidget.model
 
+import android.content.Context
+import android.content.res.Configuration
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -23,6 +25,58 @@ data class SubItem(
             id = obj.optString("id", UUID.randomUUID().toString()),
             text = obj.optString("text", ""),
             isDone = obj.optBoolean("isDone", false)
+        )
+    }
+}
+
+data class WidgetConfig(
+    val category: String = "전체",
+    val pinImportant: Boolean = true,
+    val showCompleted: Boolean = false,
+    val bgEnabled: Boolean = true,
+    val opacityPercent: Int = 55,
+    val themeMode: String = THEME_DARK
+) {
+    fun isDarkTheme(context: Context): Boolean {
+        return when (themeMode) {
+            THEME_LIGHT -> false
+            THEME_DARK -> true
+            else -> {
+                val nightFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                nightFlags == Configuration.UI_MODE_NIGHT_YES
+            }
+        }
+    }
+
+    fun themeLabel(): String {
+        return when (themeMode) {
+            THEME_LIGHT -> "라이트"
+            THEME_DARK -> "다크"
+            else -> "폰 설정 따름"
+        }
+    }
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("category", category)
+        put("pinImportant", pinImportant)
+        put("showCompleted", showCompleted)
+        put("bgEnabled", bgEnabled)
+        put("opacityPercent", opacityPercent.coerceIn(0, 100))
+        put("themeMode", themeMode)
+    }
+
+    companion object {
+        const val THEME_SYSTEM = "SYSTEM"
+        const val THEME_LIGHT = "LIGHT"
+        const val THEME_DARK = "DARK"
+
+        fun fromJson(obj: JSONObject): WidgetConfig = WidgetConfig(
+            category = obj.optString("category", "전체").ifBlank { "전체" },
+            pinImportant = obj.optBoolean("pinImportant", true),
+            showCompleted = obj.optBoolean("showCompleted", false),
+            bgEnabled = obj.optBoolean("bgEnabled", true),
+            opacityPercent = obj.optInt("opacityPercent", 55).coerceIn(0, 100),
+            themeMode = obj.optString("themeMode", THEME_DARK).ifBlank { THEME_DARK }
         )
     }
 }

@@ -3,7 +3,9 @@ package com.pickle.memowidget.data
 import android.content.Context
 import com.pickle.memowidget.model.MemoItem
 import com.pickle.memowidget.model.SubItem
+import com.pickle.memowidget.model.WidgetConfig
 import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -39,19 +41,31 @@ class MemoRepository(context: Context) {
         return true
     }
 
-    fun getWidgetFilterCategory(): String {
-        val saved = prefs.getString(KEY_WIDGET_FILTER, FILTER_ALL) ?: FILTER_ALL
-        val valid = listOf(FILTER_ALL) + getCategories()
-        return if (valid.contains(saved)) saved else FILTER_ALL
+    fun getWidgetConfig(widgetId: Int): WidgetConfig {
+        val raw = prefs.getString(KEY_WIDGET_CONFIG_PREFIX + widgetId, null)
+            ?: return WidgetConfig()
+        return try {
+            val parsed = WidgetConfig.fromJson(JSONObject(raw))
+            val validCats = listOf(FILTER_ALL) + getCategories()
+            if (validCats.contains(parsed.category)) parsed else parsed.copy(category = FILTER_ALL)
+        } catch (e: Exception) {
+            WidgetConfig()
+        }
     }
 
-    fun cycleWidgetFilterCategory(): String {
+    fun saveWidgetConfig(widgetId: Int, config: WidgetConfig) {
+        prefs.edit()
+            .putString(KEY_WIDGET_CONFIG_PREFIX + widgetId, config.toJson().toString())
+            .apply()
+    }
+
+    fun cycleWidgetCategory(widgetId: Int): WidgetConfig {
         val options = listOf(FILTER_ALL) + getCategories()
-        val current = getWidgetFilterCategory()
-        val nextIdx = (options.indexOf(current) + 1) % options.size
-        val next = options[nextIdx]
-        prefs.edit().putString(KEY_WIDGET_FILTER, next).apply()
-        return next
+        val current = getWidgetConfig(widgetId)
+        val nextIdx = (options.indexOf(current.category) + 1) % options.size
+        val updated = current.copy(category = options[nextIdx])
+        saveWidgetConfig(widgetId, updated)
+        return updated
     }
 
     fun getLastSelectedCategory(): String {
@@ -78,9 +92,24 @@ class MemoRepository(context: Context) {
         )
     }
 
-    fun getMemosByFilter(filter: String): List<MemoItem> {
-        val all = getAllMemos()
-        return if (filter == FILTER_ALL) all else all.filter { it.category == filter }
+    fun getMemosForWidget(config: WidgetConfig): List<MemoItem> {
+        val filtered = getAllMemos().filter { item ->
+            val catMatch = config.category == FILTER_ALL || item.category == config.category
+            val doneMatch = config.showCompleted || !item.isDone
+            catMatch && doneMatch
+        }
+        return if (config.pinImportant) {
+            filtered.sortedWith(
+                compareBy<MemoItem> { it.isDone }
+                    .thenByDescending { it.isStarred }
+                    .thenByDescending { it.createdAtIso }
+            )
+        } else {
+            filtered.sortedWith(
+                compareBy<MemoItem> { it.isDone }
+                    .thenByDescending { it.createdAtIso }
+            )
+        }
     }
 
     fun countByCategory(category: String): Int {
@@ -150,7 +179,7 @@ class MemoRepository(context: Context) {
         val DEFAULT_CATEGORIES = listOf("할 일", "아이디어", "미분류")
         private const val KEY_MEMOS = "memos_json"
         private const val KEY_CATEGORIES = "categories_json"
-        private const val KEY_WIDGET_FILTER = "widget_filter_category"
+        private const val KEY_WIDGET_CONFIG_PREFIX = "widget_config_"
         private const val KEY_LAST_CATEGORY = "last_selected_category"
         private const val KEY_NOTION_TOKEN = "notion_token"
         private const val KEY_NOTION_DB_ID = "notion_database_id"
