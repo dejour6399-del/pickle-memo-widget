@@ -86,8 +86,7 @@ class MemoDetailActivity : AppCompatActivity() {
             val sb = StringBuilder(m.content)
             if (m.subItems.isNotEmpty()) {
                 m.subItems.forEach { s ->
-                    sb.append("
-").append(if (s.isDone) "✓ " else "○ ").append(s.text)
+                    sb.append("\n").append(if (s.isDone) "✓ " else "○ ").append(s.text)
                 }
             }
             val shareIntent = Intent(Intent.ACTION_SEND).apply {

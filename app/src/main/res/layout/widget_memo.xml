@@ -34,7 +34,7 @@
                 android:layout_weight="1"
                 android:text="전체 ▾"
                 android:textColor="#FFFFFF"
-                android:textSize="17sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <ImageView
@@ -58,8 +58,8 @@
             android:layout_height="0dp"
             android:layout_marginTop="8dp"
             android:layout_weight="1"
-            android:divider="#00000000"
-            android:dividerHeight="0dp" />
+            android:divider="#1AFFFFFF"
+            android:dividerHeight="1dp" />
 
         <TextView
             android:id="@+id/widget_empty_view"
@@ -69,7 +69,7 @@
             android:gravity="center"
             android:text="우측 + 버튼을 눌러 첫 메모를 적어보세요"
             android:textColor="#CCFFFFFF"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:visibility="gone" />
 
         <TextView
@@ -77,9 +77,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:paddingTop="6dp"
+            android:paddingTop="8dp"
             android:text="모든 메모를 보려면 앱을 여세요."
             android:textColor="#AAFFFFFF"
-            android:textSize="11sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 </FrameLayout>

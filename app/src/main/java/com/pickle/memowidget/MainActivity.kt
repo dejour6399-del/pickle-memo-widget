@@ -258,8 +258,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val input = EditText(this).apply {
-            hint = "한 줄에 메모 1개씩 붙여넣으세요
-(- 로 시작하는 줄은 하위 체크리스트)"
+            hint = "한 줄에 메모 1개씩 붙여넣으세요\n(- 로 시작하는 줄은 하위 체크리스트)"
             minLines = 6
             gravity = android.view.Gravity.TOP or android.view.Gravity.START
         }
