@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">빠른 메모</string>
+    <string name="widget_description">리마인더처럼 홈 화면에서 바로 메모를 적고 노션으로 보냅니다.</string>
+</resources>
