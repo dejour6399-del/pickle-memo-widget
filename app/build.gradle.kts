@@ -11,8 +11,8 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.4.0-widget-settings"
+        versionCode = 11
+        versionName = "0.5.6-refined"
     }
 
     buildTypes {

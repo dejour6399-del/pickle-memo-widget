@@ -1,6 +1,6 @@
 package com.pickle.memowidget
 
-import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -14,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.CalendarView
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -21,9 +22,12 @@ import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.data.NotionClient
+import com.pickle.memowidget.model.CategoryProfile
+import com.pickle.memowidget.model.MemoItem
 import com.pickle.memowidget.model.SubItem
 import com.pickle.memowidget.widget.MemoWidgetProvider
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +37,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
@@ -41,9 +46,13 @@ class QuickInputActivity : AppCompatActivity() {
     private val bgScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var repo: MemoRepository
 
-    private var selectedDate: LocalDate = LocalDate.now()
+    private var editingMemo: MemoItem? = null
+    private var selectedDate: LocalDate? = LocalDate.now()
+    private var selectedTimeText: String = ""
+    private var selectedRepeatRule: String = "반복 안 함"
     private var selectedCategory: String = "할 일"
     private var isStarred: Boolean = false
+    private var isCalendarExpanded: Boolean = false
 
     private data class DraftSubItem(
         val id: String = UUID.randomUUID().toString(),
@@ -54,10 +63,20 @@ class QuickInputActivity : AppCompatActivity() {
     private val draftSubItems = mutableListOf<DraftSubItem>()
     private val draftPhotoPaths = mutableListOf<String>()
 
+    private lateinit var txtScreenTitle: TextView
     private lateinit var editTitle: EditText
     private lateinit var containerSubItems: LinearLayout
     private lateinit var containerPhotos: LinearLayout
     private lateinit var txtDateValue: TextView
+    private lateinit var btnClearDate: TextView
+    private lateinit var panelInlineCalendar: View
+    private lateinit var calendarView: CalendarView
+    private lateinit var rowTime: View
+    private lateinit var dividerTime: View
+    private lateinit var btnClearTime: View
+    private lateinit var txtTimeValue: TextView
+    private var timeRowVisible: Boolean = false
+    private lateinit var txtRepeatValue: TextView
     private lateinit var txtCategoryValue: TextView
     private lateinit var imgCategoryIcon: ImageView
     private lateinit var btnStar: ImageView
@@ -79,9 +98,8 @@ class QuickInputActivity : AppCompatActivity() {
         ActivityResultContracts.TakePicturePreview()
     ) { bitmap: Bitmap? ->
         if (bitmap != null) {
-            val path = saveBitmapToInternal(bitmap)
-            if (path != null) {
-                draftPhotoPaths.add(path)
+            saveBitmapToInternal(bitmap)?.let {
+                draftPhotoPaths.add(it)
                 renderPhotos()
                 updateSaveButtonState()
             }
@@ -92,9 +110,8 @@ class QuickInputActivity : AppCompatActivity() {
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
-            val path = copyUriToInternal(uri)
-            if (path != null) {
-                draftPhotoPaths.add(path)
+            copyUriToInternal(uri)?.let {
+                draftPhotoPaths.add(it)
                 renderPhotos()
                 updateSaveButtonState()
             }
@@ -106,26 +123,54 @@ class QuickInputActivity : AppCompatActivity() {
         setContentView(R.layout.activity_quick_input)
 
         repo = MemoRepository(this)
-        selectedCategory = intent.getStringExtra(EXTRA_INITIAL_CATEGORY)
-            ?.takeIf { it.isNotBlank() }
-            ?: repo.getLastSelectedCategory()
 
+        txtScreenTitle = findViewById(R.id.txt_quick_screen_title)
         editTitle = findViewById(R.id.edit_memo_title)
         containerSubItems = findViewById(R.id.container_subitems)
         containerPhotos = findViewById(R.id.container_photos)
-        val btnAddChecklist = findViewById<ImageView>(R.id.btn_add_checklist)
-        val btnCamera = findViewById<ImageView>(R.id.btn_camera_menu)
-        val rowDate = findViewById<View>(R.id.row_date)
-        val rowCategory = findViewById<View>(R.id.row_category)
-        val btnCancel = findViewById<TextView>(R.id.btn_pill_cancel)
-
         txtDateValue = findViewById(R.id.txt_date_value)
+        btnClearDate = findViewById(R.id.btn_clear_date)
+        panelInlineCalendar = findViewById(R.id.panel_inline_calendar)
+        calendarView = findViewById(R.id.inline_calendar_view)
+        rowTime = findViewById(R.id.row_time)
+        dividerTime = findViewById(R.id.divider_time)
+        btnClearTime = findViewById(R.id.btn_clear_time)
+        txtTimeValue = findViewById(R.id.txt_time_value)
+        txtRepeatValue = findViewById(R.id.txt_repeat_value)
         txtCategoryValue = findViewById(R.id.txt_category_value)
         imgCategoryIcon = findViewById(R.id.img_category_icon)
         btnStar = findViewById(R.id.btn_toggle_star)
         btnSave = findViewById(R.id.btn_pill_save)
 
+        val editId = intent.getStringExtra(EXTRA_EDIT_MEMO_ID)
+        if (!editId.isNullOrBlank()) {
+            editingMemo = repo.getMemoById(editId)
+        }
+
+        val existing = editingMemo
+        if (existing != null) {
+            txtScreenTitle.text = "메모 편집"
+            editTitle.setText(existing.content)
+            selectedCategory = existing.category
+            isStarred = existing.isStarred
+            selectedDate = if (existing.dateIso.isNotBlank()) {
+                try { LocalDate.parse(existing.dateIso) } catch (e: Exception) { LocalDate.now() }
+            } else null
+            selectedTimeText = existing.timeText
+            selectedRepeatRule = existing.repeatRule
+            existing.subItems.forEach { draftSubItems.add(DraftSubItem(it.id, it.text, it.isDone)) }
+            draftPhotoPaths.addAll(existing.photoPaths)
+        } else {
+            selectedCategory = intent.getStringExtra(EXTRA_INITIAL_CATEGORY)
+                ?.takeIf { it.isNotBlank() }
+                ?: repo.getLastSelectedCategory()
+        }
+
+        renderSubItems()
+        renderPhotos()
         updateDateUi()
+        updateTimeUi()
+        updateRepeatUi()
         updateCategoryUi()
         updateStarUi()
         updateSaveButtonState()
@@ -144,28 +189,95 @@ class QuickInputActivity : AppCompatActivity() {
             updateStarUi()
         }
 
-        btnAddChecklist.setOnClickListener {
+        findViewById<ImageView>(R.id.btn_add_checklist).setOnClickListener {
             addSubItemRow(focusNew = true)
         }
 
-        btnCamera.setOnClickListener { anchor ->
+        findViewById<ImageView>(R.id.btn_camera_menu).setOnClickListener { anchor ->
             showCameraPopup(anchor)
         }
 
-        rowDate.setOnClickListener {
-            DatePickerDialog(
-                this,
-                { _, year, month, dayOfMonth ->
-                    selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
-                    updateDateUi()
-                },
-                selectedDate.year,
-                selectedDate.monthValue - 1,
-                selectedDate.dayOfMonth
-            ).show()
+        findViewById<View>(R.id.row_date).setOnClickListener {
+            isCalendarExpanded = !isCalendarExpanded
+            if (isCalendarExpanded && selectedDate == null) {
+                selectedDate = LocalDate.now()
+                updateDateUi()
+            }
+            panelInlineCalendar.visibility = if (isCalendarExpanded) View.VISIBLE else View.GONE
+            syncCalendarSelection()
         }
 
-        rowCategory.setOnClickListener {
+        btnClearDate.setOnClickListener {
+            selectedDate = null
+            isCalendarExpanded = false
+            panelInlineCalendar.visibility = View.GONE
+            updateDateUi()
+        }
+
+        calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
+            selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
+            updateDateUi()
+        }
+
+        findViewById<TextView>(R.id.chip_date_tomorrow).setOnClickListener {
+            selectedDate = LocalDate.now().plusDays(1)
+            syncCalendarSelection()
+            updateDateUi()
+        }
+        findViewById<TextView>(R.id.chip_date_3days).setOnClickListener {
+            selectedDate = LocalDate.now().plusDays(3)
+            syncCalendarSelection()
+            updateDateUi()
+        }
+        findViewById<TextView>(R.id.chip_date_1week).setOnClickListener {
+            selectedDate = LocalDate.now().plusWeeks(1)
+            syncCalendarSelection()
+            updateDateUi()
+        }
+        findViewById<TextView>(R.id.chip_date_1month).setOnClickListener {
+            selectedDate = LocalDate.now().plusMonths(1)
+            syncCalendarSelection()
+            updateDateUi()
+        }
+
+        val openTimePicker = {
+            TimePickerDialog(this, { _, hourOfDay, minute ->
+                val amPm = if (hourOfDay < 12) "오전" else "오후"
+                val h12 = if (hourOfDay % 12 == 0) 12 else hourOfDay % 12
+                selectedTimeText = String.format("%s %d:%02d", amPm, h12, minute)
+                timeRowVisible = true
+                updateTimeUi()
+            }, 9, 0, false).show()
+        }
+
+        findViewById<View>(R.id.btn_chip_time).setOnClickListener {
+            timeRowVisible = true
+            updateTimeUi()
+            openTimePicker()
+        }
+
+        rowTime.setOnClickListener { openTimePicker() }
+
+        btnClearTime.setOnClickListener {
+            selectedTimeText = ""
+            timeRowVisible = false
+            updateTimeUi()
+        }
+
+        findViewById<View>(R.id.row_repeat).setOnClickListener {
+            val rules = arrayOf("반복 안 함", "매일", "매주", "매월")
+            val idx = rules.indexOf(selectedRepeatRule).coerceAtLeast(0)
+            AlertDialog.Builder(this)
+                .setTitle("반복")
+                .setSingleChoiceItems(rules, idx) { d, which ->
+                    selectedRepeatRule = rules[which]
+                    updateRepeatUi()
+                    d.dismiss()
+                }
+                .show()
+        }
+
+        findViewById<View>(R.id.row_category).setOnClickListener {
             val i = Intent(this, CategorySelectActivity::class.java).apply {
                 putExtra(CategorySelectActivity.EXTRA_CURRENT_CATEGORY, selectedCategory)
             }
@@ -173,7 +285,7 @@ class QuickInputActivity : AppCompatActivity() {
         }
 
         btnSave.setOnClickListener { submitMemo() }
-        btnCancel.setOnClickListener { finish() }
+        findViewById<TextView>(R.id.btn_pill_cancel).setOnClickListener { finish() }
 
         editTitle.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -185,6 +297,12 @@ class QuickInputActivity : AppCompatActivity() {
         }
     }
 
+    private fun syncCalendarSelection() {
+        val d = selectedDate ?: return
+        val millis = d.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        calendarView.date = millis
+    }
+
     private fun addSubItemRow(focusNew: Boolean = false) {
         val draft = DraftSubItem()
         draftSubItems.add(draft)
@@ -194,7 +312,6 @@ class QuickInputActivity : AppCompatActivity() {
     private fun renderSubItems(focusId: String? = null) {
         containerSubItems.removeAllViews()
         val inflater = LayoutInflater.from(this)
-
         draftSubItems.forEach { item ->
             val row = inflater.inflate(R.layout.item_sub_checklist, containerSubItems, false)
             val imgCheck = row.findViewById<ImageView>(R.id.img_sub_check)
@@ -241,9 +358,7 @@ class QuickInputActivity : AppCompatActivity() {
             }
 
             containerSubItems.addView(row)
-            if (focusId == item.id) {
-                editSub.requestFocus()
-            }
+            if (focusId == item.id) editSub.requestFocus()
         }
     }
 
@@ -259,17 +374,14 @@ class QuickInputActivity : AppCompatActivity() {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             isOutsideTouchable = true
         }
-
         popupView.findViewById<View>(R.id.menu_take_photo).setOnClickListener {
             popup.dismiss()
             takePhotoLauncher.launch(null)
         }
-
         popupView.findViewById<View>(R.id.menu_pick_image).setOnClickListener {
             popup.dismiss()
             pickImageLauncher.launch("image/*")
         }
-
         popup.showAsDropDown(anchor, -280, 12)
     }
 
@@ -277,9 +389,7 @@ class QuickInputActivity : AppCompatActivity() {
         return try {
             val dir = File(filesDir, "memo_photos").apply { mkdirs() }
             val file = File(dir, "cam_${System.currentTimeMillis()}.jpg")
-            FileOutputStream(file).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
-            }
+            FileOutputStream(file).use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out) }
             file.absolutePath
         } catch (e: Exception) {
             Toast.makeText(this, "사진 저장에 실패했습니다.", Toast.LENGTH_SHORT).show()
@@ -292,9 +402,7 @@ class QuickInputActivity : AppCompatActivity() {
             val dir = File(filesDir, "memo_photos").apply { mkdirs() }
             val file = File(dir, "img_${System.currentTimeMillis()}.jpg")
             contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(file).use { output ->
-                    input.copyTo(output)
-                }
+                FileOutputStream(file).use { output -> input.copyTo(output) }
             }
             file.absolutePath
         } catch (e: Exception) {
@@ -307,18 +415,12 @@ class QuickInputActivity : AppCompatActivity() {
         containerPhotos.removeAllViews()
         containerPhotos.visibility = if (draftPhotoPaths.isEmpty()) View.GONE else View.VISIBLE
         val inflater = LayoutInflater.from(this)
-
         draftPhotoPaths.forEach { path ->
             val thumb = inflater.inflate(R.layout.item_photo_thumb, containerPhotos, false)
             val img = thumb.findViewById<ImageView>(R.id.img_thumb_preview)
             val btnRemove = thumb.findViewById<TextView>(R.id.btn_thumb_remove)
-
             val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
-            val bmp = BitmapFactory.decodeFile(path, opts)
-            if (bmp != null) {
-                img.setImageBitmap(bmp)
-            }
-
+            BitmapFactory.decodeFile(path, opts)?.let { img.setImageBitmap(it) }
             btnRemove.setOnClickListener {
                 draftPhotoPaths.remove(path)
                 renderPhotos()
@@ -341,25 +443,45 @@ class QuickInputActivity : AppCompatActivity() {
             return
         }
 
-        val dateIso = selectedDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
-        val saved = repo.addMemo(
-            content = titleText,
-            category = selectedCategory,
-            dateIso = dateIso,
-            isStarred = isStarred,
-            subItems = validSubs,
-            photoPaths = draftPhotoPaths.toList()
-        )
+        val dateIso = selectedDate?.format(DateTimeFormatter.ISO_LOCAL_DATE) ?: ""
+        val existing = editingMemo
+        val saved = if (existing != null) {
+            repo.updateMemo(
+                existing.copy(
+                    content = titleText,
+                    dateIso = dateIso,
+                    timeText = selectedTimeText,
+                    repeatRule = selectedRepeatRule,
+                    category = selectedCategory,
+                    isStarred = isStarred,
+                    subItems = validSubs,
+                    photoPaths = draftPhotoPaths.toList()
+                )
+            )
+        } else {
+            repo.addMemo(
+                content = titleText,
+                category = selectedCategory,
+                dateIso = dateIso,
+                timeText = selectedTimeText,
+                repeatRule = selectedRepeatRule,
+                isStarred = isStarred,
+                subItems = validSubs,
+                photoPaths = draftPhotoPaths.toList()
+            )
+        }
+
         MemoWidgetProvider.refreshAllWidgets(this)
 
-        val token = repo.getNotionToken()
-        val dbId = repo.getNotionDatabaseId()
-        if (token.isNotBlank() && dbId.isNotBlank()) {
-            bgScope.launch {
-                val result = NotionClient.createMemoPage(token, dbId, saved)
-                result.onSuccess { pageId ->
-                    repo.markSynced(saved.id, pageId)
-                    MemoWidgetProvider.refreshAllWidgets(applicationContext)
+        if (existing == null) {
+            val token = repo.getNotionToken()
+            val dbId = repo.getNotionDatabaseId()
+            if (token.isNotBlank() && dbId.isNotBlank()) {
+                bgScope.launch {
+                    NotionClient.createMemoPage(token, dbId, saved).onSuccess { pageId ->
+                        repo.markSynced(saved.id, pageId)
+                        MemoWidgetProvider.refreshAllWidgets(applicationContext)
+                    }
                 }
             }
         }
@@ -369,15 +491,45 @@ class QuickInputActivity : AppCompatActivity() {
     }
 
     private fun updateDateUi() {
-        val today = LocalDate.now()
-        val formatted = selectedDate.format(DateTimeFormatter.ofPattern("yyyy년 M월 d일"))
-        txtDateValue.text = if (selectedDate == today) "오늘 ($formatted)" else formatted
+        val d = selectedDate
+        if (d == null) {
+            txtDateValue.text = "날짜"
+            txtDateValue.setTextColor(Color.parseColor("#8E9096"))
+            btnClearDate.visibility = View.GONE
+        } else {
+            val today = LocalDate.now()
+            val formatted = d.format(DateTimeFormatter.ofPattern("yyyy년 M월 d일"))
+            txtDateValue.text = if (d == today) "오늘 ($formatted)" else formatted
+            txtDateValue.setTextColor(Color.parseColor("#111111"))
+            btnClearDate.visibility = View.VISIBLE
+        }
+    }
+
+    private fun updateTimeUi() {
+        val show = timeRowVisible || selectedTimeText.isNotBlank()
+        rowTime.visibility = if (show) View.VISIBLE else View.GONE
+        dividerTime.visibility = if (show) View.VISIBLE else View.GONE
+        if (selectedTimeText.isBlank()) {
+            txtTimeValue.text = "시간"
+            txtTimeValue.setTextColor(Color.parseColor("#8E9096"))
+        } else {
+            txtTimeValue.text = selectedTimeText
+            txtTimeValue.setTextColor(Color.parseColor("#111111"))
+        }
+    }
+
+    private fun updateRepeatUi() {
+        txtRepeatValue.text = selectedRepeatRule
+        txtRepeatValue.setTextColor(
+            Color.parseColor(if (selectedRepeatRule == "반복 안 함") "#8E9096" else "#111111")
+        )
     }
 
     private fun updateCategoryUi() {
-        txtCategoryValue.text = selectedCategory
-        val colorHex = categoryColorFor(selectedCategory)
-        imgCategoryIcon.setColorFilter(Color.parseColor(colorHex))
+        val profile = repo.getCategoryProfile(selectedCategory)
+        txtCategoryValue.text = profile.name
+        imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey))
+        imgCategoryIcon.setColorFilter(Color.parseColor(profile.colorHex))
     }
 
     private fun updateStarUi() {
@@ -396,17 +548,6 @@ class QuickInputActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_INITIAL_CATEGORY = "extra_initial_category"
-
-        fun categoryColorFor(name: String): String {
-            return when (name) {
-                "할 일" -> "#7FB3FF"
-                "아이디어" -> "#9D7BFF"
-                "미분류" -> "#5CC49A"
-                else -> {
-                    val palette = listOf("#7FB3FF", "#9D7BFF", "#5CC49A", "#FF9E66", "#F0719B")
-                    palette[kotlin.math.abs(name.hashCode()) % palette.size]
-                }
-            }
-        }
+        const val EXTRA_EDIT_MEMO_ID = "extra_edit_memo_id"
     }
 }

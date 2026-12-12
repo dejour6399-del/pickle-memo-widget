@@ -10,6 +10,8 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 object NotionClient {
 
@@ -38,6 +40,9 @@ object NotionClient {
             }
 
             val titleText = if (memo.isStarred) "★ ${memo.content}" else memo.content
+            val safeDate = memo.dateIso.ifBlank {
+                LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+            }
 
             val payload = JSONObject().apply {
                 put("parent", JSONObject().put("database_id", databaseId))
@@ -45,7 +50,7 @@ object NotionClient {
                     put("Name", JSONObject().put("title", JSONArray().put(
                         JSONObject().put("text", JSONObject().put("content", titleText))
                     )))
-                    put("Date", JSONObject().put("date", JSONObject().put("start", memo.dateIso)))
+                    put("Date", JSONObject().put("date", JSONObject().put("start", safeDate)))
                     put("Category", JSONObject().put("select", JSONObject().put("name", memo.category)))
                     put("Done", JSONObject().put("checkbox", memo.isDone))
                 })

@@ -74,24 +74,17 @@ class WidgetConfigActivity : AppCompatActivity() {
         switchBg.isChecked = config.bgEnabled
         seekOpacity.progress = config.opacityPercent
 
-        findViewById<View>(R.id.row_cfg_category).setOnClickListener {
-            showCategoryPicker()
-        }
-
-        findViewById<View>(R.id.row_cfg_theme).setOnClickListener {
-            showThemePicker()
-        }
+        findViewById<View>(R.id.row_cfg_category).setOnClickListener { showCategoryPicker() }
+        findViewById<View>(R.id.row_cfg_theme).setOnClickListener { showThemePicker() }
 
         switchPin.setOnCheckedChangeListener { _, checked ->
             config = config.copy(pinImportant = checked)
             renderPreview()
         }
-
         switchCompleted.setOnCheckedChangeListener { _, checked ->
             config = config.copy(showCompleted = checked)
             renderPreview()
         }
-
         switchBg.setOnCheckedChangeListener { _, checked ->
             config = config.copy(bgEnabled = checked)
             seekOpacity.isEnabled = checked
@@ -108,15 +101,11 @@ class WidgetConfigActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        findViewById<TextView>(R.id.btn_cfg_cancel).setOnClickListener {
-            finish()
-        }
-
+        findViewById<TextView>(R.id.btn_cfg_cancel).setOnClickListener { finish() }
         findViewById<TextView>(R.id.btn_cfg_save).setOnClickListener {
             repo.saveWidgetConfig(appWidgetId, config)
             MemoWidgetProvider.refreshWidget(this, appWidgetId)
-            val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            setResult(RESULT_OK, resultIntent)
+            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
             finish()
         }
 
@@ -139,11 +128,7 @@ class WidgetConfigActivity : AppCompatActivity() {
 
     private fun showThemePicker() {
         val labels = arrayOf("폰 설정 따름", "라이트", "다크")
-        val values = arrayOf(
-            WidgetConfig.THEME_SYSTEM,
-            WidgetConfig.THEME_LIGHT,
-            WidgetConfig.THEME_DARK
-        )
+        val values = arrayOf(WidgetConfig.THEME_SYSTEM, WidgetConfig.THEME_LIGHT, WidgetConfig.THEME_DARK)
         val checkedIndex = values.indexOf(config.themeMode).coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle("색상")

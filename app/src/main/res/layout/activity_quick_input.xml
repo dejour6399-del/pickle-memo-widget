@@ -18,6 +18,7 @@
         android:paddingRight="6dp">
 
         <TextView
+            android:id="@+id/txt_quick_screen_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -120,10 +121,11 @@
                 android:layout_height="1dp"
                 android:background="#EFEFF2" />
 
+            <!-- 날짜 행 -->
             <LinearLayout
                 android:id="@+id/row_date"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="54dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -140,7 +142,177 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="오늘"
-                    android:textColor="#222222"
+                    android:textColor="#111111"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/btn_clear_date"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:gravity="center"
+                    android:text="−"
+                    android:textColor="#D93025"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <!-- 인라인 달력 + 빠른 선택 칩 (내일 / 3일 후 / 1주 후 / 1개월 후) -->
+            <LinearLayout
+                android:id="@+id/panel_inline_calendar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="12dp"
+                android:visibility="gone">
+
+                <CalendarView
+                    android:id="@+id/inline_calendar_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingTop="4dp">
+
+                        <TextView
+                            android:id="@+id/chip_date_tomorrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_chip_outline"
+                            android:gravity="center"
+                            android:paddingLeft="14dp"
+                            android:paddingRight="14dp"
+                            android:text="내일"
+                            android:textColor="#222222"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/chip_date_3days"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_chip_outline"
+                            android:gravity="center"
+                            android:paddingLeft="14dp"
+                            android:paddingRight="14dp"
+                            android:text="3일 후"
+                            android:textColor="#222222"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/chip_date_1week"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_chip_outline"
+                            android:gravity="center"
+                            android:paddingLeft="14dp"
+                            android:paddingRight="14dp"
+                            android:text="1주 후"
+                            android:textColor="#222222"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/chip_date_1month"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_chip_outline"
+                            android:gravity="center"
+                            android:paddingLeft="14dp"
+                            android:paddingRight="14dp"
+                            android:text="1개월 후"
+                            android:textColor="#222222"
+                            android:textSize="13sp" />
+
+                        <ImageView
+                            android:id="@+id/btn_chip_time"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_chip_outline"
+                            android:contentDescription="시간 설정"
+                            android:padding="7dp"
+                            android:src="@drawable/ic_time" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divider_time"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#EFEFF2"
+                android:visibility="gone" />
+
+            <!-- 시간 행 (기본 숨김 · 1개월 후 옆 시계 버튼으로 표시) -->
+            <LinearLayout
+                android:id="@+id/row_time"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="16dp"
+                    android:contentDescription="시간"
+                    android:src="@drawable/ic_time" />
+
+                <TextView
+                    android:id="@+id/txt_time_value"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="시간"
+                    android:textColor="#8E9096"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/btn_clear_time"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:gravity="center"
+                    android:text="−"
+                    android:textColor="#D93025"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#EFEFF2" />
+
+            <!-- 반복 행 -->
+            <LinearLayout
+                android:id="@+id/row_repeat"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="16dp"
+                    android:contentDescription="반복"
+                    android:src="@drawable/ic_repeat" />
+
+                <TextView
+                    android:id="@+id/txt_repeat_value"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="반복 안 함"
+                    android:textColor="#8E9096"
                     android:textSize="16sp" />
             </LinearLayout>
 
@@ -149,10 +321,11 @@
                 android:layout_height="1dp"
                 android:background="#EFEFF2" />
 
+            <!-- 카테고리 행 (장소 제외) -->
             <LinearLayout
                 android:id="@+id/row_category"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="54dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 

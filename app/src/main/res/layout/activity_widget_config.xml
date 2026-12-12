@@ -19,7 +19,6 @@
         android:textSize="21sp"
         android:textStyle="bold" />
 
-    <!-- 실시간 위젯 미리보기 영역 -->
     <FrameLayout
         android:id="@+id/cfg_preview_frame"
         android:layout_width="match_parent"
@@ -145,7 +144,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- 카드 1: 카테고리 지정 -->
             <LinearLayout
                 android:id="@+id/row_cfg_category"
                 android:layout_width="match_parent"
@@ -171,7 +169,6 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- 카드 2: 중요 항목 고정 / 완료 항목 표시 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -229,7 +226,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 카드 3: 배경 / 불투명도 / 색상 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -337,7 +333,6 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 하단 플로팅 알약 버튼 바 (취소 | 저장) -->
     <LinearLayout
         android:id="@+id/cfg_pill_bar"
         android:layout_width="220dp"

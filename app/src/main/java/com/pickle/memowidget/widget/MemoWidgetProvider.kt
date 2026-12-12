@@ -9,6 +9,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.widget.RemoteViews
+import com.pickle.memowidget.MainActivity
 import com.pickle.memowidget.QuickInputActivity
 import com.pickle.memowidget.R
 import com.pickle.memowidget.data.MemoRepository
@@ -77,13 +78,8 @@ class MemoWidgetProvider : AppWidgetProvider() {
             val isDark = config.isDarkTheme(context)
             val views = RemoteViews(context.packageName, R.layout.widget_memo)
 
-            // 배경 색상 & 불투명도 적용
             val bgColor = if (isDark) Color.parseColor("#181A18") else Color.parseColor("#FFFFFF")
-            val bgAlpha = if (config.bgEnabled) {
-                ((config.opacityPercent.coerceIn(0, 100) * 255) / 100)
-            } else {
-                0
-            }
+            val bgAlpha = if (config.bgEnabled) ((config.opacityPercent.coerceIn(0, 100) * 255) / 100) else 0
             views.setInt(R.id.widget_bg_image, "setColorFilter", bgColor)
             views.setInt(R.id.widget_bg_image, "setImageAlpha", bgAlpha)
 
@@ -94,9 +90,9 @@ class MemoWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_category_header, "${config.category} ▾")
             views.setTextColor(R.id.widget_category_header, primaryTextColor)
             views.setTextColor(R.id.widget_empty_view, secondaryTextColor)
+            views.setTextColor(R.id.widget_footer_open_app, secondaryTextColor)
             views.setInt(R.id.widget_divider, "setBackgroundColor", dividerColor)
 
-            // 좌측 상단 카테고리 헤더 탭 -> 해당 위젯 카테고리 순환
             val cycleIntent = Intent(context, MemoWidgetProvider::class.java).apply {
                 action = ACTION_CYCLE_CATEGORY
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
@@ -107,7 +103,6 @@ class MemoWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_category_header, cyclePending)
 
-            // 우측 상단 파란색 + 버튼 -> 새 메모 작성 화면 (현재 위젯 카테고리 자동 선택)
             val quickInputIntent = Intent(context, QuickInputActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 if (config.category != MemoRepository.FILTER_ALL) {
@@ -121,7 +116,15 @@ class MemoWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_btn_add, quickInputPending)
             views.setOnClickPendingIntent(R.id.widget_empty_view, quickInputPending)
 
-            // 리스트 어댑터 연결 (위젯 ID별 고유 데이터 URI)
+            val openAppIntent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val openAppPending = PendingIntent.getActivity(
+                context, 4000 + appWidgetId, openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_footer_open_app, openAppPending)
+
             val serviceIntent = Intent(context, MemoWidgetService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))

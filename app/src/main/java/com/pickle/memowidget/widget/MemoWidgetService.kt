@@ -30,13 +30,8 @@ private class MemoRemoteViewsFactory(
     private var items: List<MemoItem> = emptyList()
     private var config: WidgetConfig = WidgetConfig()
 
-    override fun onCreate() {
-        loadData()
-    }
-
-    override fun onDataSetChanged() {
-        loadData()
-    }
+    override fun onCreate() { loadData() }
+    override fun onDataSetChanged() { loadData() }
 
     private fun loadData() {
         val repo = MemoRepository(context)
@@ -44,10 +39,7 @@ private class MemoRemoteViewsFactory(
         items = repo.getMemosForWidget(config).take(30)
     }
 
-    override fun onDestroy() {
-        items = emptyList()
-    }
-
+    override fun onDestroy() { items = emptyList() }
     override fun getCount(): Int = items.size
 
     override fun getViewAt(position: Int): RemoteViews {
@@ -88,7 +80,6 @@ private class MemoRemoteViewsFactory(
             putExtra(MemoWidgetProvider.EXTRA_MEMO_ID, item.id)
         }
         rv.setOnClickFillInIntent(R.id.item_root, fillInIntent)
-
         return rv
     }
 

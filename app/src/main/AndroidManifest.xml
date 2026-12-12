@@ -19,6 +19,10 @@
         </activity>
 
         <activity
+            android:name=".MemoListActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".QuickInputActivity"
             android:exported="true"
             android:excludeFromRecents="true"
@@ -28,6 +32,15 @@
         <activity
             android:name=".CategorySelectActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".CategoryEditActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".SearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
 
         <activity
             android:name=".WidgetConfigActivity"

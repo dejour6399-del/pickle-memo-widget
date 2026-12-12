@@ -1,22 +1,23 @@
 package com.pickle.memowidget
 
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.data.NotionClient
+import com.pickle.memowidget.model.CategoryProfile
 import com.pickle.memowidget.model.MemoItem
 import com.pickle.memowidget.widget.MemoWidgetProvider
 import kotlinx.coroutines.launch
@@ -24,47 +25,204 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private lateinit var repo: MemoRepository
-    private lateinit var adapter: MemoTimelineAdapter
-    private lateinit var txtEmpty: TextView
+
+    private lateinit var txtCountToday: TextView
+    private lateinit var txtCountUpcoming: TextView
+    private lateinit var txtCountImportant: TextView
+    private lateinit var txtCountAll: TextView
+    private lateinit var txtCountCompleted: TextView
+    private lateinit var containerCategoryCards: LinearLayout
+    private lateinit var containerRecentMemos: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         repo = MemoRepository(this)
-        txtEmpty = findViewById(R.id.txt_main_empty)
 
-        val recycler = findViewById<RecyclerView>(R.id.recycler_memos)
-        recycler.layoutManager = LinearLayoutManager(this)
-        adapter = MemoTimelineAdapter { item ->
-            repo.toggleDone(item.id)
-            MemoWidgetProvider.refreshAllWidgets(this)
-            reloadList()
+        txtCountToday = findViewById(R.id.txt_count_today)
+        txtCountUpcoming = findViewById(R.id.txt_count_upcoming)
+        txtCountImportant = findViewById(R.id.txt_count_important)
+        txtCountAll = findViewById(R.id.txt_count_all)
+        txtCountCompleted = findViewById(R.id.txt_count_completed)
+        containerCategoryCards = findViewById(R.id.container_category_cards)
+        containerRecentMemos = findViewById(R.id.container_recent_memos)
+
+        findViewById<View>(R.id.card_summary_today).setOnClickListener {
+            openList(MemoListActivity.MODE_TODAY, "오늘")
         }
-        recycler.adapter = adapter
+        findViewById<View>(R.id.card_summary_upcoming).setOnClickListener {
+            openList(MemoListActivity.MODE_UPCOMING, "예정")
+        }
+        findViewById<View>(R.id.card_summary_important).setOnClickListener {
+            openList(MemoListActivity.MODE_IMPORTANT, "중요")
+        }
+        findViewById<View>(R.id.card_summary_all).setOnClickListener {
+            openList(MemoListActivity.MODE_ALL, "전체")
+        }
+        findViewById<View>(R.id.card_summary_completed).setOnClickListener {
+            openList(MemoListActivity.MODE_COMPLETED, "완료됨")
+        }
 
-        findViewById<Button>(R.id.btn_main_add).setOnClickListener {
+        findViewById<View>(R.id.btn_dash_search).setOnClickListener {
+            startActivity(Intent(this, SearchActivity::class.java))
+        }
+
+        findViewById<View>(R.id.btn_dash_more).setOnClickListener { anchor ->
+            val menu = PopupMenu(this, anchor)
+            menu.menu.add(0, 1, 0, "노션 동기화")
+            menu.menu.add(0, 2, 1, "노션 연동 설정")
+            menu.menu.add(0, 3, 2, "카테고리 추가")
+            menu.setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    1 -> syncPendingToNotion()
+                    2 -> showNotionSettingsDialog()
+                    3 -> startActivity(Intent(this, CategoryEditActivity::class.java))
+                }
+                true
+            }
+            menu.show()
+        }
+
+        findViewById<View>(R.id.bar_quick_add).setOnClickListener {
             startActivity(Intent(this, QuickInputActivity::class.java))
-        }
-
-        findViewById<Button>(R.id.btn_main_sync).setOnClickListener {
-            syncPendingToNotion()
-        }
-
-        findViewById<Button>(R.id.btn_main_settings).setOnClickListener {
-            showNotionSettingsDialog()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        reloadList()
+        refreshDashboard()
     }
 
-    private fun reloadList() {
-        val items = repo.getAllMemos()
-        adapter.submitList(items)
-        txtEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+    private fun openList(mode: String, title: String, categoryName: String? = null) {
+        val intent = Intent(this, MemoListActivity::class.java).apply {
+            putExtra(MemoListActivity.EXTRA_MODE, mode)
+            putExtra(MemoListActivity.EXTRA_TITLE, title)
+            if (categoryName != null) {
+                putExtra(MemoListActivity.EXTRA_CATEGORY, categoryName)
+            }
+        }
+        startActivity(intent)
+    }
+
+    private fun refreshDashboard() {
+        txtCountToday.text = repo.countToday().toString()
+        txtCountUpcoming.text = repo.countUpcoming().toString()
+        txtCountImportant.text = repo.countImportant().toString()
+        txtCountAll.text = repo.countActiveAll().toString()
+        txtCountCompleted.text = repo.countCompleted().toString()
+
+        renderCategoryCards()
+        renderRecentMemos()
+    }
+
+    private fun renderCategoryCards() {
+        containerCategoryCards.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        repo.getCategoryProfiles().forEach { profile ->
+            val card = inflater.inflate(R.layout.item_dashboard_category_card, containerCategoryCards, false)
+            val icon = card.findViewById<ImageView>(R.id.img_dash_cat_icon)
+            val name = card.findViewById<TextView>(R.id.txt_dash_cat_name)
+            val count = card.findViewById<TextView>(R.id.txt_dash_cat_count)
+
+            icon.setImageResource(CategoryProfile.iconResFor(profile.iconKey))
+            icon.setColorFilter(Color.parseColor(profile.colorHex))
+            name.text = profile.name
+            count.text = repo.countByCategory(profile.name).toString()
+
+            card.setOnClickListener {
+                openList(MemoListActivity.MODE_CATEGORY, profile.name, profile.name)
+            }
+            containerCategoryCards.addView(card)
+        }
+    }
+
+    private fun renderRecentMemos() {
+        containerRecentMemos.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        val activeMemos = repo.getAllMemos().filter { !it.isDone }.take(15)
+
+        if (activeMemos.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = "아래 '메모 추가'를 눌러 첫 메모를 적어보세요."
+                setTextColor(Color.parseColor("#8E9096"))
+                textSize = 14f
+                setPadding(16, 48, 16, 48)
+                gravity = android.view.Gravity.CENTER
+            }
+            containerRecentMemos.addView(empty)
+            return
+        }
+
+        activeMemos.forEach { memo ->
+            val card = buildMemoCardView(inflater, memo)
+            containerRecentMemos.addView(card)
+        }
+    }
+
+    private fun buildMemoCardView(inflater: LayoutInflater, memo: MemoItem): View {
+        val view = inflater.inflate(R.layout.item_memo_card, containerRecentMemos, false)
+        val imgCheck = view.findViewById<ImageView>(R.id.img_card_check)
+        val txtTitle = view.findViewById<TextView>(R.id.txt_card_title)
+        val txtDate = view.findViewById<TextView>(R.id.txt_card_date)
+        val subContainer = view.findViewById<LinearLayout>(R.id.container_card_subitems)
+        val imgThumb = view.findViewById<ImageView>(R.id.img_card_thumb)
+
+        imgCheck.setImageResource(if (memo.isDone) R.drawable.ic_sub_checked else R.drawable.ic_sub_unchecked)
+        txtTitle.text = if (memo.isStarred) "${memo.content} ★" else memo.content
+
+        val dateLabel = memo.formattedDisplayDate()
+        if (dateLabel.isNotBlank()) {
+            txtDate.visibility = View.VISIBLE
+            txtDate.text = dateLabel
+        } else {
+            txtDate.visibility = View.GONE
+        }
+
+        subContainer.removeAllViews()
+        if (memo.subItems.isNotEmpty()) {
+            subContainer.visibility = View.VISIBLE
+            memo.subItems.take(3).forEach { sub ->
+                val tv = TextView(this).apply {
+                    text = (if (sub.isDone) "✔ " else "○ ") + sub.text
+                    textSize = 13f
+                    setTextColor(Color.parseColor(if (sub.isDone) "#9A9CA2" else "#44474E"))
+                    setPadding(0, 4, 0, 2)
+                }
+                subContainer.addView(tv)
+            }
+        } else {
+            subContainer.visibility = View.GONE
+        }
+
+        val firstPhoto = memo.photoPaths.firstOrNull()
+        if (!firstPhoto.isNullOrBlank()) {
+            val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
+            val bmp = BitmapFactory.decodeFile(firstPhoto, opts)
+            if (bmp != null) {
+                imgThumb.visibility = View.VISIBLE
+                imgThumb.setImageBitmap(bmp)
+            } else {
+                imgThumb.visibility = View.GONE
+            }
+        } else {
+            imgThumb.visibility = View.GONE
+        }
+
+        imgCheck.setOnClickListener {
+            repo.toggleDone(memo.id)
+            MemoWidgetProvider.refreshAllWidgets(this)
+            refreshDashboard()
+        }
+
+        view.setOnClickListener {
+            val i = Intent(this, QuickInputActivity::class.java).apply {
+                putExtra(QuickInputActivity.EXTRA_EDIT_MEMO_ID, memo.id)
+            }
+            startActivity(i)
+        }
+
+        return view
     }
 
     private fun syncPendingToNotion() {
@@ -91,7 +249,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             MemoWidgetProvider.refreshAllWidgets(this@MainActivity)
-            reloadList()
             Toast.makeText(
                 this@MainActivity,
                 "${successCount}/${pending.size}건 노션 동기화 완료",
@@ -126,43 +283,4 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton("취소", null)
             .show()
     }
-}
-
-private class MemoTimelineAdapter(
-    private val onItemClick: (MemoItem) -> Unit
-) : RecyclerView.Adapter<MemoTimelineAdapter.VH>() {
-
-    private var items: List<MemoItem> = emptyList()
-
-    fun submitList(newItems: List<MemoItem>) {
-        items = newItems
-        notifyDataSetChanged()
-    }
-
-    class VH(view: View) : RecyclerView.ViewHolder(view) {
-        val txtTitle: TextView = view.findViewById(R.id.txt_timeline_content)
-        val txtMeta: TextView = view.findViewById(R.id.txt_timeline_meta)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_timeline_memo, parent, false)
-        return VH(v)
-    }
-
-    override fun onBindViewHolder(holder: VH, position: Int) {
-        val item = items[position]
-        val check = if (item.isDone) "● " else "○ "
-        val badges = buildString {
-            if (item.isStarred) append(" ★")
-            if (item.subItems.isNotEmpty()) append(" ☑${item.subItems.size}")
-            if (item.photoPaths.isNotEmpty()) append(" 📷${item.photoPaths.size}")
-        }
-        holder.txtTitle.text = check + item.content + badges
-        val syncText = if (item.isSyncedToNotion) "노션✓" else "로컬"
-        holder.txtMeta.text = "${item.formattedDisplayDate()} · ${item.category} · $syncText"
-        holder.itemView.setOnClickListener { onItemClick(item) }
-    }
-
-    override fun getItemCount(): Int = items.size
 }
