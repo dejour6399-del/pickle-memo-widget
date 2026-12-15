@@ -36,7 +36,7 @@ private class MemoRemoteViewsFactory(
     private fun loadData() {
         val repo = MemoRepository(context)
         config = repo.getWidgetConfig(appWidgetId)
-        items = repo.getMemosForWidget(config).take(30)
+        items = repo.getMemosForWidget(config).filter { it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY }.take(30)
     }
 
     override fun onDestroy() { items = emptyList() }
