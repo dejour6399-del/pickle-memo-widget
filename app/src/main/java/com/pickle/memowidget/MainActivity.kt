@@ -314,8 +314,7 @@ class MainActivity : AppCompatActivity() {
         }
         AlertDialog.Builder(this)
             .setTitle(if (vault.isPinSet()) "계정 잠금 PIN 변경" else "계정 잠금 PIN 설정")
-            .setMessage("계정 카테고리 메모를 열 때 사용할 숫자 4자리를 입력하세요.
-(계정 메모는 AES 암호화되며 노션 동기화에서 자동 제외됩니다.)")
+            .setMessage("계정 카테고리 메모를 열 때 사용할 숫자 4자리를 입력하세요.\n(계정 메모는 AES 암호화되며 노션 동기화에서 자동 제외됩니다.)")
             .setView(input)
             .setPositiveButton("저장") { _, _ ->
                 val pin = input.text.toString().trim()
@@ -352,8 +351,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val input = EditText(this).apply {
-            hint = "한 줄에 메모 1개씩 붙여넣으세요
-(- 로 시작하는 줄은 하위 체크리스트)"
+            hint = "한 줄에 메모 1개씩 붙여넣으세요\n(- 로 시작하는 줄은 하위 체크리스트)"
             minLines = 6
             gravity = android.view.Gravity.TOP or android.view.Gravity.START
         }

@@ -107,8 +107,7 @@ class MemoDetailActivity : AppCompatActivity() {
                     val plain = if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) {
                         vault.decryptText(s.text)
                     } else s.text
-                    sb.append("
-").append(if (s.isDone) "✓ " else "○ ").append(plain)
+                    sb.append("\n").append(if (s.isDone) "✓ " else "○ ").append(plain)
                 }
             }
             val shareIntent = Intent(Intent.ACTION_SEND).apply {

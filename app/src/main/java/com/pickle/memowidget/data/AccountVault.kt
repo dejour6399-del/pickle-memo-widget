@@ -17,7 +17,7 @@ class AccountVault(context: Context) {
     fun isPinSet(): Boolean = !prefs.getString(KEY_PIN_HASH, null).isNullOrBlank()
 
     fun setPin(pin4: String): Boolean {
-        if (!pin4.matches(Regex("^\d{4}$"))) return false
+        if (!pin4.matches(Regex("^\\d{4}$"))) return false
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         val saltB64 = Base64.encodeToString(salt, Base64.NO_WRAP)
         val hash = sha256Hex(saltB64 + ":" + pin4)
