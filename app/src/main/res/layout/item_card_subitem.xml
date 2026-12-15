@@ -21,5 +21,6 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:textColor="#222222"
+        android:textIsSelectable="true"
         android:textSize="14sp" />
 </LinearLayout>

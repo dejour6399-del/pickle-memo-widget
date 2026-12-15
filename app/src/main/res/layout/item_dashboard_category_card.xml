@@ -9,9 +9,11 @@
 
     <ImageView
         android:id="@+id/img_dash_cat_icon"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_circle_white"
         android:contentDescription="@null"
+        android:padding="7dp"
         android:src="@drawable/ic_category_bell" />
 
     <LinearLayout
@@ -28,7 +30,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="할 일"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="13sp" />
 
         <TextView
@@ -36,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="0"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>

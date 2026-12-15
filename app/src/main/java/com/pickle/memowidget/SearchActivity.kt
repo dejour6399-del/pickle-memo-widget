@@ -134,7 +134,7 @@ class SearchActivity : AppCompatActivity() {
             val btnX = TextView(this).apply {
                 text = "✕"
                 textSize = 14f
-                setTextColor(Color.parseColor("#8E9096"))
+                setTextColor(Color.parseColor("#8B7366"))
                 setPadding(16, 0, 8, 0)
                 setOnClickListener {
                     repo.removeRecentSearch(q)
@@ -172,7 +172,7 @@ class SearchActivity : AppCompatActivity() {
         if (matches.isEmpty()) {
             val empty = TextView(this).apply {
                 text = "검색 결과가 없습니다."
-                setTextColor(Color.parseColor("#8E9096"))
+                setTextColor(Color.parseColor("#8B7366"))
                 textSize = 14f
                 setPadding(16, 48, 16, 48)
                 gravity = android.view.Gravity.CENTER

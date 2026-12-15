@@ -220,7 +220,7 @@ class MemoListActivity : AppCompatActivity() {
         if (containerList.childCount == 0) {
             val empty = TextView(this).apply {
                 text = "표시할 메모가 없습니다."
-                setTextColor(Color.parseColor("#8E9096"))
+                setTextColor(Color.parseColor("#8B7366"))
                 textSize = 14f
                 setPadding(16, 64, 16, 64)
                 gravity = android.view.Gravity.CENTER
@@ -245,22 +245,26 @@ class MemoListActivity : AppCompatActivity() {
         }
 
         txtTitle.text = if (memo.isStarred) "${memo.content} ★" else memo.content
-        txtTitle.setTextColor(Color.parseColor(if (memo.isDone) "#8E9096" else "#111111"))
+        txtTitle.setTextColor(Color.parseColor(if (memo.isDone) "#8B7366" else "#4A342A"))
 
-        val metaText = if (memo.isDone) memo.formattedCompletedDate() else memo.formattedDisplayDate()
-        if (metaText.isNotBlank()) {
-            txtDate.visibility = View.VISIBLE
-            txtDate.text = metaText
-        } else {
-            txtDate.visibility = View.GONE
-        }
+        txtDate.visibility = View.GONE
 
         subContainer.removeAllViews()
-        if (memo.subItems.isNotEmpty()) {
+        if (memo.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
+            subContainer.visibility = View.VISIBLE
+            subContainer.addView(TextView(this).apply {
+                text = "잠금됨 (눌러서 확인)"
+                textSize = 12f
+                setTextColor(Color.parseColor("#8B7366"))
+                setPadding(0, 4, 0, 2)
+            })
+        } else if (memo.subItems.isNotEmpty()) {
+            val vault = com.pickle.memowidget.data.AccountVault(this)
             subContainer.visibility = View.VISIBLE
             memo.subItems.take(3).forEach { sub ->
+                val displaySub = if (memo.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) vault.decryptText(sub.text) else sub.text
                 val tv = TextView(this).apply {
-                    text = (if (sub.isDone) "✔ " else "○ ") + sub.text
+                    text = (if (sub.isDone) "✔ " else "○ ") + displaySub
                     textSize = 13f
                     setTextColor(Color.parseColor(if (sub.isDone) "#9A9CA2" else "#44474E"))
                     setPadding(0, 4, 0, 2)

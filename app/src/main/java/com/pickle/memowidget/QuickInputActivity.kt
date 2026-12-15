@@ -158,7 +158,14 @@ class QuickInputActivity : AppCompatActivity() {
             } else null
             selectedTimeText = existing.timeText
             selectedRepeatRule = existing.repeatRule
-            existing.subItems.forEach { draftSubItems.add(DraftSubItem(it.id, it.text, it.isDone)) }
+            val vault = com.pickle.memowidget.data.AccountVault(this)
+            val pin = com.pickle.memowidget.data.AccountVault.sessionPin
+            existing.subItems.forEach {
+                val decoded = if (existing.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && pin != null) {
+                    vault.decryptText(it.text, pin)
+                } else it.text
+                draftSubItems.add(DraftSubItem(it.id, decoded, it.isDone))
+            }
             draftPhotoPaths.addAll(existing.photoPaths)
         } else {
             selectedCategory = intent.getStringExtra(EXTRA_INITIAL_CATEGORY)
@@ -322,7 +329,7 @@ class QuickInputActivity : AppCompatActivity() {
                 imgCheck.setImageResource(
                     if (item.isDone) R.drawable.ic_sub_checked else R.drawable.ic_sub_unchecked
                 )
-                editSub.setTextColor(Color.parseColor(if (item.isDone) "#A0A3A9" else "#111111"))
+                editSub.setTextColor(Color.parseColor(if (item.isDone) "#A0A3A9" else "#4A342A"))
             }
 
             editSub.setText(item.text)
@@ -431,9 +438,15 @@ class QuickInputActivity : AppCompatActivity() {
     }
 
     private fun submitMemo() {
+        val vault = com.pickle.memowidget.data.AccountVault(this)
         val validSubs = draftSubItems
             .map { SubItem(id = it.id, text = it.text.trim(), isDone = it.isDone) }
             .filter { it.text.isNotEmpty() }
+            .map { sub ->
+                if (selectedCategory == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) {
+                    sub.copy(text = vault.encryptText(sub.text))
+                } else sub
+            }
 
         val titleText = editTitle.text.toString().trim()
             .ifEmpty { validSubs.firstOrNull()?.text ?: if (draftPhotoPaths.isNotEmpty()) "사진 메모" else "" }
@@ -494,13 +507,13 @@ class QuickInputActivity : AppCompatActivity() {
         val d = selectedDate
         if (d == null) {
             txtDateValue.text = "날짜"
-            txtDateValue.setTextColor(Color.parseColor("#8E9096"))
+            txtDateValue.setTextColor(Color.parseColor("#8B7366"))
             btnClearDate.visibility = View.GONE
         } else {
             val today = LocalDate.now()
             val formatted = d.format(DateTimeFormatter.ofPattern("yyyy년 M월 d일"))
             txtDateValue.text = if (d == today) "오늘 ($formatted)" else formatted
-            txtDateValue.setTextColor(Color.parseColor("#111111"))
+            txtDateValue.setTextColor(Color.parseColor("#4A342A"))
             btnClearDate.visibility = View.VISIBLE
         }
     }
@@ -511,17 +524,17 @@ class QuickInputActivity : AppCompatActivity() {
         dividerTime.visibility = if (show) View.VISIBLE else View.GONE
         if (selectedTimeText.isBlank()) {
             txtTimeValue.text = "시간"
-            txtTimeValue.setTextColor(Color.parseColor("#8E9096"))
+            txtTimeValue.setTextColor(Color.parseColor("#8B7366"))
         } else {
             txtTimeValue.text = selectedTimeText
-            txtTimeValue.setTextColor(Color.parseColor("#111111"))
+            txtTimeValue.setTextColor(Color.parseColor("#4A342A"))
         }
     }
 
     private fun updateRepeatUi() {
         txtRepeatValue.text = selectedRepeatRule
         txtRepeatValue.setTextColor(
-            Color.parseColor(if (selectedRepeatRule == "반복 안 함") "#8E9096" else "#111111")
+            Color.parseColor(if (selectedRepeatRule == "반복 안 함") "#8B7366" else "#4A342A")
         )
     }
 
@@ -529,7 +542,7 @@ class QuickInputActivity : AppCompatActivity() {
         val profile = repo.getCategoryProfile(selectedCategory)
         txtCategoryValue.text = profile.name
         imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey))
-        imgCategoryIcon.setColorFilter(Color.parseColor(profile.colorHex))
+        imgCategoryIcon.clearColorFilter()
     }
 
     private fun updateStarUi() {
@@ -543,7 +556,7 @@ class QuickInputActivity : AppCompatActivity() {
             draftSubItems.any { it.text.isNotBlank() } ||
             draftPhotoPaths.isNotEmpty()
         btnSave.isEnabled = hasContent
-        btnSave.setTextColor(Color.parseColor(if (hasContent) "#111111" else "#B0B3B8"))
+        btnSave.setTextColor(Color.parseColor(if (hasContent) "#4A342A" else "#B0B3B8"))
     }
 
     companion object {

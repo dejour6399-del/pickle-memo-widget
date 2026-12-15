@@ -25,8 +25,11 @@ class MemoDetailActivity : AppCompatActivity() {
     private var memoId: String = ""
     private var currentMemo: MemoItem? = null
 
+    private lateinit var vault: com.pickle.memowidget.data.AccountVault
+    private var unlockedPin: String? = null
+    private var isBinding: Boolean = false
     private lateinit var btnStar: ImageView
-    private lateinit var txtTitle: TextView
+    private lateinit var txtTitle: android.widget.EditText
     private lateinit var containerSubItems: LinearLayout
     private lateinit var containerPhotos: LinearLayout
     private lateinit var rowSchedule: View
@@ -40,6 +43,7 @@ class MemoDetailActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_memo_detail)
         repo = MemoRepository(this)
+        vault = com.pickle.memowidget.data.AccountVault(this)
         memoId = intent.getStringExtra(EXTRA_MEMO_ID).orEmpty()
 
         btnStar = findViewById(R.id.btn_detail_star)
@@ -54,6 +58,20 @@ class MemoDetailActivity : AppCompatActivity() {
         txtDoneLabel = findViewById(R.id.txt_detail_done_label)
 
         findViewById<View>(R.id.btn_detail_back).setOnClickListener { finish() }
+
+        txtTitle.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                if (isBinding) return
+                val m = currentMemo ?: return
+                val newText = s?.toString()?.trim().orEmpty()
+                if (newText.isNotEmpty() && newText != m.content) {
+                    currentMemo = repo.updateMemo(m.copy(content = newText))
+                    MemoWidgetProvider.refreshAllWidgets(this@MemoDetailActivity)
+                }
+            }
+        })
 
         btnStar.setOnClickListener {
             val m = currentMemo ?: return@setOnClickListener
@@ -86,7 +104,11 @@ class MemoDetailActivity : AppCompatActivity() {
             val sb = StringBuilder(m.content)
             if (m.subItems.isNotEmpty()) {
                 m.subItems.forEach { s ->
-                    sb.append("\n").append(if (s.isDone) "✓ " else "○ ").append(s.text)
+                    val plain = if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) {
+                        vault.decryptText(s.text)
+                    } else s.text
+                    sb.append("
+").append(if (s.isDone) "✓ " else "○ ").append(plain)
                 }
             }
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -115,23 +137,64 @@ class MemoDetailActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         currentMemo = repo.getMemoById(memoId)
-        if (currentMemo == null) {
+        val m = currentMemo
+        if (m == null) {
             finish()
             return
         }
-        bindMemo()
+        if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
+            isBinding = true
+            txtTitle.setText("")
+            isBinding = false
+            containerSubItems.removeAllViews()
+            containerSubItems.visibility = View.GONE
+            promptPinForAccount()
+        } else {
+            bindMemo()
+        }
+    }
+
+    private fun promptPinForAccount() {
+        val input = android.widget.EditText(this).apply {
+            hint = "숫자 4자리"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters = arrayOf(android.text.InputFilter.LengthFilter(4))
+            setPadding(48, 24, 48, 12)
+        }
+        val title = if (vault.isPinSet()) "잠금 해제" else "PIN 설정"
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setCancelable(false)
+            .setView(input)
+            .setPositiveButton("확인") { _, _ ->
+                val pin = input.text.toString().trim()
+                val ok = if (vault.isPinSet()) vault.verifyPin(pin) else vault.setPin(pin)
+                if (ok) {
+                    unlockedPin = pin
+                    bindMemo()
+                } else {
+                    Toast.makeText(this, "PIN이 일치하지 않아요.", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            }
+            .setNegativeButton("취소") { _, _ -> finish() }
+            .show()
     }
 
     private fun bindMemo() {
         val m = currentMemo ?: return
+        isBinding = true
         btnStar.setImageResource(if (m.isStarred) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
-        txtTitle.text = m.content
+        if (txtTitle.text.toString() != m.content) {
+            txtTitle.setText(m.content)
+        }
+        isBinding = false
         txtTitle.paintFlags = if (m.isDone) {
             txtTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         } else {
             txtTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         }
-        txtTitle.setTextColor(Color.parseColor(if (m.isDone) "#9CA3AF" else "#111111"))
+        txtTitle.setTextColor(Color.parseColor(if (m.isDone) "#9CA3AF" else "#4A342A"))
         txtDoneLabel.text = if (m.isDone) "완료 취소" else "할 일 완료"
 
         containerSubItems.removeAllViews()
@@ -145,7 +208,12 @@ class MemoDetailActivity : AppCompatActivity() {
                 val check = row.findViewById<ImageView>(R.id.img_card_sub_check)
                 val txt = row.findViewById<TextView>(R.id.txt_card_sub_text)
                 check.setImageResource(if (sub.isDone) R.drawable.ic_sub_checked else R.drawable.ic_sub_unchecked)
-                txt.text = sub.text
+                val displaySub = if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) {
+                    vault.decryptText(sub.text)
+                } else {
+                    sub.text
+                }
+                txt.text = displaySub
                 txt.setTextColor(Color.parseColor(if (sub.isDone) "#9CA3AF" else "#222222"))
                 row.setOnClickListener {
                     val updatedSubs = m.subItems.toMutableList()
@@ -177,8 +245,7 @@ class MemoDetailActivity : AppCompatActivity() {
             }
         }
 
-        val datePart = m.formattedDisplayDate()
-        val schedParts = listOf(datePart, m.timeText, if (m.repeatRule != "반복 안 함") m.repeatRule else "")
+        val schedParts = listOf(m.timeText, if (m.repeatRule != "반복 안 함") m.repeatRule else "")
             .filter { it.isNotBlank() }
         if (schedParts.isEmpty()) {
             rowSchedule.visibility = View.GONE
@@ -189,7 +256,7 @@ class MemoDetailActivity : AppCompatActivity() {
 
         val profile = repo.getCategoryProfile(m.category)
         imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey))
-        imgCategoryIcon.setColorFilter(Color.parseColor(profile.colorHex))
+        imgCategoryIcon.clearColorFilter()
         txtCategoryName.text = m.category
 
         val createdRaw = m.createdAtIso.take(10)
@@ -198,7 +265,7 @@ class MemoDetailActivity : AppCompatActivity() {
         } else {
             createdRaw
         }
-        txtCreatedDate.text = "만든 날짜: $createdPretty"
+        txtCreatedDate.visibility = View.GONE
     }
 
     companion object {

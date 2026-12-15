@@ -56,7 +56,12 @@ class CategoryEditActivity : AppCompatActivity() {
 
     private fun renderAll() {
         imgPreviewIcon.setImageResource(CategoryProfile.iconResFor(selectedIcon))
-        imgPreviewIcon.setColorFilter(Color.parseColor(selectedColor))
+        imgPreviewIcon.clearColorFilter()
+        (imgPreviewIcon.parent as? android.view.View)?.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.parseColor("#FAF3EB"))
+            setStroke((2.5f * resources.displayMetrics.density).toInt(), Color.parseColor(selectedColor))
+        }
 
         renderColors()
         renderIcons()
@@ -94,7 +99,7 @@ class CategoryEditActivity : AppCompatActivity() {
         gridIcons.removeAllViews()
         val density = resources.displayMetrics.density
         val cellSize = (46 * density).toInt()
-        val pad = (10 * density).toInt()
+        val pad = (7 * density).toInt()
 
         CategoryProfile.ICON_KEYS.forEach { key ->
             val isSelected = (key == selectedIcon)
@@ -106,15 +111,14 @@ class CategoryEditActivity : AppCompatActivity() {
                 }
                 setPadding(pad, pad, pad, pad)
                 setImageResource(CategoryProfile.iconResFor(key))
-                if (isSelected) {
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(Color.parseColor("#4B83F2"))
-                    }
-                    setColorFilter(Color.WHITE)
-                } else {
-                    background = null
-                    setColorFilter(Color.parseColor("#7A7D85"))
+                clearColorFilter()
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor(if (isSelected) "#F4DFDF" else "#FAF3EB"))
+                    setStroke(
+                        (if (isSelected) 2 else 1) * density.toInt().coerceAtLeast(1),
+                        Color.parseColor(if (isSelected) "#D48487" else "#E8D9CA")
+                    )
                 }
                 setOnClickListener {
                     selectedIcon = key

@@ -11,7 +11,7 @@
         android:id="@+id/txt_trash_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#111111"
+        android:textColor="#4A342A"
         android:textSize="15sp"
         android:textStyle="bold" />
 
@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textColor="#8E9096"
+        android:textColor="#8B7366"
         android:textSize="12sp" />
 
     <LinearLayout
@@ -40,7 +40,7 @@
             android:paddingRight="12dp"
             android:paddingBottom="6dp"
             android:text="복원"
-            android:textColor="#3B7BF6"
+            android:textColor="#D48487"
             android:textSize="13sp"
             android:textStyle="bold" />
 

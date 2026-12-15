@@ -54,10 +54,12 @@ private class MemoRemoteViewsFactory(
         }
         rv.setImageViewResource(R.id.item_check_circle, circleRes)
 
+        val isAccountLocked = item.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY
         val suffix = buildString {
+            // no lock icon on widget
             if (item.isStarred) append(" ★")
-            if (item.subItems.isNotEmpty()) append(" ☑${item.subItems.size}")
-            if (item.photoPaths.isNotEmpty()) append(" 📷")
+            if (!isAccountLocked && item.subItems.isNotEmpty()) append(" ☑${item.subItems.size}")
+            if (!isAccountLocked && item.photoPaths.isNotEmpty()) append(" 📷")
         }
         rv.setTextViewText(R.id.item_content, item.content + suffix)
 
@@ -65,7 +67,7 @@ private class MemoRemoteViewsFactory(
             item.isDone && isDark -> Color.parseColor("#88FFFFFF")
             item.isDone && !isDark -> Color.parseColor("#88111111")
             isDark -> Color.WHITE
-            else -> Color.parseColor("#111111")
+            else -> Color.parseColor("#4A342A")
         }
         rv.setTextColor(R.id.item_content, textColor)
 

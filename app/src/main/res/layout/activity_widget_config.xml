@@ -2,9 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F2F4"
-    android:clipChildren="false"
-    android:clipToPadding="false"
+    android:background="#F7F0E7"
     android:paddingLeft="16dp"
     android:paddingTop="18dp"
     android:paddingRight="16dp"
@@ -17,7 +15,7 @@
         android:gravity="center_vertical"
         android:paddingLeft="6dp"
         android:text="위젯 설정"
-        android:textColor="#111111"
+        android:textColor="#4A342A"
         android:textSize="21sp"
         android:textStyle="bold" />
 
@@ -158,7 +156,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="카테고리"
-                    android:textColor="#111111"
+                    android:textColor="#4A342A"
                     android:textSize="16sp" />
 
                 <TextView
@@ -193,7 +191,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="맨 위에 중요 항목 고정"
-                        android:textColor="#111111"
+                        android:textColor="#4A342A"
                         android:textSize="15sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -218,7 +216,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="완료된 메모 표시"
-                        android:textColor="#111111"
+                        android:textColor="#4A342A"
                         android:textSize="15sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -250,7 +248,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="배경"
-                        android:textColor="#111111"
+                        android:textColor="#4A342A"
                         android:textSize="15sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -281,7 +279,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="불투명도"
-                            android:textColor="#111111"
+                            android:textColor="#4A342A"
                             android:textSize="15sp" />
 
                         <TextView
@@ -319,7 +317,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="색상"
-                        android:textColor="#111111"
+                        android:textColor="#4A342A"
                         android:textSize="15sp" />
 
                     <TextView
@@ -337,13 +335,12 @@
 
     <LinearLayout
         android:id="@+id/cfg_pill_bar"
-        android:layout_width="match_parent"
+        android:layout_width="220dp"
         android:layout_height="52dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginLeft="16dp"
-        android:layout_marginRight="16dp"
+        android:layout_centerHorizontal="true"
         android:background="@drawable/bg_pill_bar"
-        android:elevation="2dp"
+        android:elevation="4dp"
         android:gravity="center"
         android:orientation="horizontal">
 
@@ -354,7 +351,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="취소"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -370,7 +367,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="저장"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>

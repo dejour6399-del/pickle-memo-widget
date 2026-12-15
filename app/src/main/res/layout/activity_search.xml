@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F2F4"
+    android:background="#F7F0E7"
     android:paddingLeft="16dp"
     android:paddingTop="14dp"
     android:paddingRight="16dp"
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="검색"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="19sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -183,8 +183,8 @@
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:singleLine="true"
-            android:textColor="#111111"
-            android:textColorHint="#8E9096"
+            android:textColor="#4A342A"
+            android:textColorHint="#8B7366"
             android:textSize="15sp" />
 
         <ImageView
