@@ -3,5 +3,29 @@
         <item name="android:statusBarColor">#F7F0E7</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowBackground">#F7F0E7</item>
+        <item name="colorPrimary">#D48487</item>
+        <item name="colorAccent">#D48487</item>
+        <item name="colorControlActivated">#D48487</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.PickleMemo.ClayDialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.PickleMemo.ClayDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.PickleMemo.ClayDialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_popup_white</item>
+        <item name="android:textColorPrimary">#4A342A</item>
+        <item name="android:textColorSecondary">#8B7366</item>
+        <item name="colorPrimary">#D48487</item>
+        <item name="colorAccent">#D48487</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.PickleMemo.DialogPositiveButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.PickleMemo.DialogNegativeButton</item>
+    </style>
+
+    <style name="Widget.PickleMemo.DialogPositiveButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">#D48487</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.PickleMemo.DialogNegativeButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">#8B7366</item>
     </style>
 </resources>
