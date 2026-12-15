@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F2F4"
+    android:background="#F7F0E7"
     android:orientation="vertical"
     android:paddingLeft="16dp"
     android:paddingTop="18dp"
@@ -27,7 +27,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="카테고리 선택"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="20sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -69,7 +69,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="카테고리 추가"
-                android:textColor="#111111"
+                android:textColor="#4A342A"
                 android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>

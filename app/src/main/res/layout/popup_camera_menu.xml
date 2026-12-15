@@ -27,7 +27,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="사진 촬영"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="15sp" />
     </LinearLayout>
 
@@ -51,7 +51,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="이미지 선택"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="15sp" />
     </LinearLayout>
 </LinearLayout>

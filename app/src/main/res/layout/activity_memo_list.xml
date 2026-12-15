@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F2F4"
+    android:background="#F7F0E7"
     android:paddingLeft="16dp"
     android:paddingTop="14dp"
     android:paddingRight="16dp"
@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="할 일"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -91,7 +91,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="메모 추가"
-                android:textColor="#8E9096"
+                android:textColor="#8B7366"
                 android:textSize="15sp" />
 
             <ImageView
@@ -116,7 +116,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="모두 삭제"
-                android:textColor="#3B7BF6"
+                android:textColor="#D48487"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>

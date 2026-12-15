@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F2F4"
+    android:background="#F7F0E7"
     android:paddingLeft="16dp"
     android:paddingTop="14dp"
     android:paddingRight="16dp"
@@ -57,11 +57,14 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <TextView
+                <EditText
                     android:id="@+id/txt_detail_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="#111111"
+                    android:background="@null"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:textColor="#4A342A"
+                    android:textIsSelectable="true"
                     android:textSize="19sp"
                     android:textStyle="bold" />
 
@@ -130,7 +133,7 @@
                         android:id="@+id/txt_detail_cat_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#111111"
+                        android:textColor="#4A342A"
                         android:textSize="16sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -142,7 +145,7 @@
                 android:layout_marginTop="12dp"
                 android:gravity="end"
                 android:paddingEnd="8dp"
-                android:textColor="#8E9096"
+                android:textColor="#8B7366"
                 android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>

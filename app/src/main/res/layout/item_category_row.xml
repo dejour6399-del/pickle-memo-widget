@@ -31,14 +31,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#111111"
+            android:textColor="#4A342A"
             android:textSize="16sp" />
 
         <TextView
             android:id="@+id/txt_cat_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#8E9096"
+            android:textColor="#8B7366"
             android:textSize="14sp" />
     </LinearLayout>
 

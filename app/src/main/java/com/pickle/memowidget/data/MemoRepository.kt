@@ -25,7 +25,13 @@ class MemoRepository(context: Context) {
             for (i in 0 until arr.length()) {
                 list.add(CategoryProfile.fromJson(arr.getJSONObject(i)))
             }
-            if (list.isNotEmpty()) return list
+            if (list.isNotEmpty()) {
+                if (list.none { it.name == AccountVault.ACCOUNT_CATEGORY }) {
+                    list.add(CategoryProfile(AccountVault.ACCOUNT_CATEGORY, "#52D6C7", "bell"))
+                    saveProfiles(list)
+                }
+                return list
+            }
         }
         return DEFAULT_PROFILES
     }
@@ -400,9 +406,10 @@ class MemoRepository(context: Context) {
     companion object {
         const val FILTER_ALL = "전체"
         val DEFAULT_PROFILES = listOf(
-            CategoryProfile("할 일", "#6CB4FF", "bell"),
-            CategoryProfile("아이디어", "#9A7DFF", "bulb"),
-            CategoryProfile("미분류", "#52D6C7", "list")
+            CategoryProfile("할 일", "#DC9496", "bell"),
+            CategoryProfile("아이디어", "#E8B96A", "bulb"),
+            CategoryProfile("계정", "#E5A07D", "bell"),
+            CategoryProfile("미분류", "#B4A3CF", "list")
         )
         private const val KEY_MEMOS = "memos_json"
         private const val KEY_CATEGORY_PROFILES = "category_profiles_v2_json"

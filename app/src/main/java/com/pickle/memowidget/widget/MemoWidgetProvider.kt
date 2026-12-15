@@ -83,14 +83,13 @@ class MemoWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.widget_bg_image, "setColorFilter", bgColor)
             views.setInt(R.id.widget_bg_image, "setImageAlpha", bgAlpha)
 
-            val primaryTextColor = if (isDark) Color.WHITE else Color.parseColor("#111111")
+            val primaryTextColor = if (isDark) Color.WHITE else Color.parseColor("#4A342A")
             val secondaryTextColor = if (isDark) Color.parseColor("#CCFFFFFF") else Color.parseColor("#666666")
             val dividerColor = if (isDark) Color.parseColor("#26FFFFFF") else Color.parseColor("#1F000000")
 
             views.setTextViewText(R.id.widget_category_header, "${config.category} ▾")
             views.setTextColor(R.id.widget_category_header, primaryTextColor)
             views.setTextColor(R.id.widget_empty_view, secondaryTextColor)
-            views.setTextColor(R.id.widget_footer_open_app, secondaryTextColor)
             views.setInt(R.id.widget_divider, "setBackgroundColor", dividerColor)
 
             val cycleIntent = Intent(context, MemoWidgetProvider::class.java).apply {
@@ -114,7 +113,6 @@ class MemoWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_btn_add, quickInputPending)
-            views.setOnClickPendingIntent(R.id.widget_empty_view, quickInputPending)
 
             val openAppIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -123,7 +121,11 @@ class MemoWidgetProvider : AppWidgetProvider() {
                 context, 4000 + appWidgetId, openAppIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            views.setOnClickPendingIntent(R.id.widget_footer_open_app, openAppPending)
+            views.setOnClickPendingIntent(R.id.widget_root, openAppPending)
+            views.setOnClickPendingIntent(R.id.widget_bg_image, openAppPending)
+            views.setOnClickPendingIntent(R.id.widget_content_container, openAppPending)
+            views.setOnClickPendingIntent(R.id.widget_header_spacer, openAppPending)
+            views.setOnClickPendingIntent(R.id.widget_empty_view, openAppPending)
 
             val serviceIntent = Intent(context, MemoWidgetService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)

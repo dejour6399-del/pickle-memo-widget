@@ -70,7 +70,7 @@ class CategorySelectActivity : AppCompatActivity() {
                 if (selected) R.drawable.ic_radio_checked else R.drawable.ic_radio_unchecked
             )
             imgBell.setImageResource(CategoryProfile.iconResFor(profile.iconKey))
-            imgBell.setColorFilter(Color.parseColor(profile.colorHex))
+            imgBell.clearColorFilter()
             txtName.text = profile.name
             txtCount.text = repo.countByCategory(profile.name).toString()
 

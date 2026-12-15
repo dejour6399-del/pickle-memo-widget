@@ -153,7 +153,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         previewBg.setColorFilter(bgColor)
         previewBg.imageAlpha = alpha
 
-        val textColor = if (isDark) Color.WHITE else Color.parseColor("#111111")
+        val textColor = if (isDark) Color.WHITE else Color.parseColor("#4A342A")
         val dividerColor = if (isDark) Color.parseColor("#26FFFFFF") else Color.parseColor("#1F000000")
         val circleRes = if (isDark) R.drawable.ic_circle_unchecked else R.drawable.ic_circle_unchecked_dark
 

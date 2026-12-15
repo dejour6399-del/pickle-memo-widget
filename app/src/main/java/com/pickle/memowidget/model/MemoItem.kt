@@ -43,35 +43,43 @@ data class CategoryProfile(
 
     companion object {
         val PALETTE = listOf(
-            "#FF6B6B", "#F49D37", "#FFD147", "#B4E372",
-            "#6CB4FF", "#52D6C7", "#DF8CE8", "#9A7DFF"
+            "#DC9496", "#F0B089", "#E8C872", "#9BC19B",
+            "#8FB8D8", "#E5A07D", "#DF9BB4", "#B4A3CF"
         )
 
         val ICON_KEYS = listOf(
-            "bell", "list", "home", "heart", "bulb", "gift",
-            "cart", "food", "car", "plane", "book", "pen",
-            "clock", "people", "paw", "wrench", "bolt", "star"
+            "notes", "todo", "ideas", "work", "schedule", "time",
+            "goals", "reminder", "study", "plan", "focus", "growth",
+            "milestone", "deepwork", "break", "mindset", "selflove", "rest",
+            "journal", "travel", "memories", "celebrate", "shopping", "important"
         )
 
         fun iconResFor(key: String): Int = when (key) {
-            "list" -> R.drawable.ic_cat_list
-            "home" -> R.drawable.ic_cat_home
-            "heart" -> R.drawable.ic_cat_heart
-            "bulb" -> R.drawable.ic_cat_bulb
-            "gift" -> R.drawable.ic_cat_gift
-            "cart" -> R.drawable.ic_cat_cart
-            "food" -> R.drawable.ic_cat_food
-            "car" -> R.drawable.ic_cat_car
-            "plane" -> R.drawable.ic_cat_plane
-            "book" -> R.drawable.ic_cat_book
-            "pen" -> R.drawable.ic_cat_pen
-            "clock" -> R.drawable.ic_cat_clock
-            "people" -> R.drawable.ic_cat_people
-            "paw" -> R.drawable.ic_cat_paw
-            "wrench" -> R.drawable.ic_cat_wrench
-            "bolt" -> R.drawable.ic_cat_bolt
-            "star" -> R.drawable.ic_star_filled
-            else -> R.drawable.ic_category_bell
+            "notes", "list" -> R.drawable.ic_pastel_notes
+            "todo", "bell" -> R.drawable.ic_pastel_todo
+            "ideas", "bulb" -> R.drawable.ic_pastel_ideas
+            "work", "star" -> R.drawable.ic_pastel_work
+            "schedule" -> R.drawable.ic_pastel_schedule
+            "time", "clock" -> R.drawable.ic_pastel_time
+            "goals" -> R.drawable.ic_pastel_goals
+            "reminder" -> R.drawable.ic_pastel_reminder
+            "study", "book" -> R.drawable.ic_pastel_study
+            "plan", "home" -> R.drawable.ic_pastel_plan
+            "focus" -> R.drawable.ic_pastel_focus
+            "growth" -> R.drawable.ic_pastel_growth
+            "milestone", "bolt" -> R.drawable.ic_pastel_milestone
+            "deepwork", "wrench" -> R.drawable.ic_pastel_deepwork
+            "break" -> R.drawable.ic_pastel_break
+            "mindset", "people" -> R.drawable.ic_pastel_mindset
+            "selflove", "heart" -> R.drawable.ic_pastel_selflove
+            "rest", "paw" -> R.drawable.ic_pastel_rest
+            "journal", "pen" -> R.drawable.ic_pastel_journal
+            "travel", "plane", "car" -> R.drawable.ic_pastel_travel
+            "memories" -> R.drawable.ic_pastel_memories
+            "celebrate", "gift" -> R.drawable.ic_pastel_celebrate
+            "shopping", "cart", "food" -> R.drawable.ic_pastel_shopping
+            "important" -> R.drawable.ic_pastel_important
+            else -> R.drawable.ic_pastel_notes
         }
 
         fun fromJson(obj: JSONObject): CategoryProfile = CategoryProfile(
