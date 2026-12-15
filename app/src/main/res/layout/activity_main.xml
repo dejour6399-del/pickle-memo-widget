@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dash_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F7F0E7"
@@ -25,8 +26,11 @@
             android:paddingLeft="4dp">
 
             <TextView
+                android:id="@+id/txt_dash_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
                 android:text="MY TODO"
                 android:textColor="#4A342A"
                 android:textSize="22sp"
@@ -83,7 +87,7 @@
                 <LinearLayout
                     android:id="@+id/card_summary_today"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="94dp"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_white"
@@ -91,11 +95,13 @@
                     android:padding="14dp">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:id="@+id/img_sum_today"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_calendar"
-                        android:tint="#3B71F3" />
+                        android:padding="5dp"
+                        android:src="@drawable/ic_pastel_time" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -125,7 +131,7 @@
                 <LinearLayout
                     android:id="@+id/card_summary_upcoming"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="94dp"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_white"
@@ -133,11 +139,13 @@
                     android:padding="14dp">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:id="@+id/img_sum_upcoming"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_time"
-                        android:tint="#E85C7A" />
+                        android:padding="5dp"
+                        android:src="@drawable/ic_pastel_schedule" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -167,17 +175,20 @@
                 <LinearLayout
                     android:id="@+id/card_summary_important"
                     android:layout_width="0dp"
-                    android:layout_height="84dp"
+                    android:layout_height="94dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_white"
                     android:orientation="vertical"
                     android:padding="14dp">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:id="@+id/img_sum_important"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_star_filled" />
+                        android:padding="5dp"
+                        android:src="@drawable/ic_pastel_important" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -224,12 +235,14 @@
                     android:padding="16dp">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:id="@+id/img_sum_all"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
                         android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_cat_list"
-                        android:tint="#5F6368" />
+                        android:padding="5dp"
+                        android:src="@drawable/ic_pastel_goals" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -260,12 +273,14 @@
                     android:padding="16dp">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:id="@+id/img_sum_completed"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
                         android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_checklist_circle"
-                        android:tint="#52C48A" />
+                        android:padding="5dp"
+                        android:src="@drawable/ic_pastel_milestone" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -328,9 +343,11 @@
             android:textSize="15sp" />
 
         <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:id="@+id/img_quick_add_plus"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="4dp"
             android:contentDescription="새 메모"
-            android:src="@drawable/ic_add_circle_dark" />
+            android:src="@drawable/ic_add_circle" />
     </LinearLayout>
 </RelativeLayout>

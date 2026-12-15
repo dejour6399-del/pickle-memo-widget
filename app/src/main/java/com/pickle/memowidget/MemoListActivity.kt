@@ -169,13 +169,14 @@ class MemoListActivity : AppCompatActivity() {
     private fun filteredMemos(): List<MemoItem> {
         val today = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
         val all = repo.getAllMemos()
+        val visible = all.filter { it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY }
         val base = when (mode) {
-            MODE_TODAY -> all.filter { it.dateIso == today }
-            MODE_UPCOMING -> all.filter { it.dateIso.isNotBlank() && it.dateIso > today }
-            MODE_IMPORTANT -> all.filter { it.isStarred }
-            MODE_COMPLETED -> all.filter { it.isDone }
+            MODE_TODAY -> visible.filter { it.dateIso == today }
+            MODE_UPCOMING -> visible.filter { it.dateIso.isNotBlank() && it.dateIso > today }
+            MODE_IMPORTANT -> visible.filter { it.isStarred }
+            MODE_COMPLETED -> visible.filter { it.isDone }
             MODE_CATEGORY -> all.filter { it.category == categoryName }
-            else -> all
+            else -> visible
         }
         return when (sortField) {
             SORT_TITLE -> if (sortAsc) base.sortedBy { it.content } else base.sortedByDescending { it.content }

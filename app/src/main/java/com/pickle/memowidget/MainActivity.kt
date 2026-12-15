@@ -64,36 +64,16 @@ class MainActivity : AppCompatActivity() {
             openList(MemoListActivity.MODE_COMPLETED, "완료됨")
         }
 
+        findViewById<TextView>(R.id.txt_dash_title)?.setOnClickListener {
+            cycleDashboardTheme()
+        }
+
         findViewById<View>(R.id.btn_dash_search).setOnClickListener {
             startActivity(Intent(this, SearchActivity::class.java))
         }
 
         findViewById<View>(R.id.btn_dash_more).setOnClickListener { anchor ->
-            val menu = PopupMenu(this, anchor)
-            val trashCount = repo.countTrashed()
-            val trashLabel = if (trashCount > 0) "휴지통 ($trashCount)" else "휴지통"
-            menu.menu.add(0, 1, 0, "지금 동기화")
-            menu.menu.add(0, 3, 1, "카테고리 추가")
-            menu.menu.add(0, 5, 2, "메모 일괄 가져오기")
-            menu.menu.add(0, 6, 3, "JSON 백업 내보내기")
-            menu.menu.add(0, 7, 4, "JSON 백업 복원")
-            menu.menu.add(0, 4, 5, trashLabel)
-            menu.menu.add(0, 8, 6, "계정 잠금 PIN (4자리)")
-            menu.menu.add(0, 2, 7, "설정 (노션 연동)")
-            menu.setOnMenuItemClickListener { item ->
-                when (item.itemId) {
-                    1 -> syncPendingToNotion()
-                    2 -> showNotionSettingsDialog()
-                    3 -> startActivity(Intent(this, CategoryEditActivity::class.java))
-                    4 -> startActivity(Intent(this, TrashActivity::class.java))
-                    5 -> showBulkImportDialog()
-                    6 -> exportBackupViaShare()
-                    7 -> showRestoreBackupDialog()
-                    8 -> showAccountPinDialog()
-                }
-                true
-            }
-            menu.show()
+            showThemedDashboardMenu(anchor)
         }
 
         findViewById<View>(R.id.bar_quick_add).setOnClickListener {
@@ -103,6 +83,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.pickle.memowidget.data.AccountVault.isSessionUnlocked = false
+        applyDashboardTheme()
         refreshDashboard()
     }
 
@@ -142,6 +124,190 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    private fun showThemedDashboardMenu(anchor: View) {
+        val density = resources.displayMetrics.density
+        val mode = currentThemeMode()
+        val (bgHex, strokeHex, textHex, divHex) = when (mode) {
+            "sorbet" -> arrayOf("#FFF6E9", "#F2D5B8", "#5A3320", "#F3DEC8")
+            "classic" -> arrayOf("#FFFFFF", "#E5E7EB", "#111111", "#F0F1F4")
+            else -> arrayOf("#FCF7F0", "#E6D8C9", "#4A342A", "#EFE5DA")
+        }
+        val trashCount = repo.countTrashed()
+        val trashLabel = if (trashCount > 0) "휴지통 ($trashCount)" else "휴지통"
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val padV = (10 * density).toInt()
+            setPadding(0, padV, 0, padV)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 24f * density
+                setColor(Color.parseColor(bgHex))
+                setStroke((1 * density).toInt().coerceAtLeast(1), Color.parseColor(strokeHex))
+            }
+            elevation = 12f * density
+        }
+
+        val popup = android.widget.PopupWindow(
+            container,
+            (220 * density).toInt(),
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            true
+        ).apply {
+            isOutsideTouchable = true
+            elevation = 14f * density
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        }
+
+        fun addMenuItem(label: String, bold: Boolean = false, onClick: () -> Unit) {
+            val tv = TextView(this).apply {
+                text = label
+                textSize = 14.5f
+                setTextColor(Color.parseColor(textHex))
+                if (bold) setTypeface(null, android.graphics.Typeface.BOLD)
+                setPadding((20 * density).toInt(), (12 * density).toInt(), (20 * density).toInt(), (12 * density).toInt())
+                setOnClickListener {
+                    popup.dismiss()
+                    onClick()
+                }
+            }
+            container.addView(tv)
+        }
+
+        fun addDivider() {
+            val div = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    (1 * density).toInt().coerceAtLeast(1)
+                ).apply {
+                    topMargin = (4 * density).toInt()
+                    bottomMargin = (4 * density).toInt()
+                }
+                setBackgroundColor(Color.parseColor(divHex))
+            }
+            container.addView(div)
+        }
+
+        addMenuItem("지금 동기화", bold = true) { syncPendingToNotion() }
+        addDivider()
+        addMenuItem("카테고리 추가") { startActivity(Intent(this, CategoryEditActivity::class.java)) }
+        addMenuItem("메모 일괄 가져오기") { showBulkImportDialog() }
+        addMenuItem("JSON 백업 내보내기") { exportBackupViaShare() }
+        addMenuItem("JSON 백업 복원") { showRestoreBackupDialog() }
+        addDivider()
+        addMenuItem(trashLabel) { startActivity(Intent(this, TrashActivity::class.java)) }
+        addMenuItem("계정 잠금 PIN (4자리)") { showAccountPinDialog() }
+        addMenuItem("테마 바꾸기") { cycleDashboardTheme() }
+        addMenuItem("설정 (노션 연동)") { showNotionSettingsDialog() }
+
+        popup.showAsDropDown(anchor, (-176 * density).toInt(), (6 * density).toInt())
+    }
+
+    private fun cycleDashboardTheme() {
+        val prefs = getSharedPreferences("pickle_theme_prefs", MODE_PRIVATE)
+        val next = when (prefs.getString("theme", "clay")) {
+            "clay" -> "sorbet"
+            "sorbet" -> "classic"
+            else -> "clay"
+        }
+        prefs.edit().putString("theme", next).apply()
+        applyDashboardTheme()
+        refreshDashboard()
+        val label = when (next) {
+            "sorbet" -> "Sunset Sorbet 테마"
+            "classic" -> "클래식 테마"
+            else -> "Soft Clay 테마"
+        }
+        Toast.makeText(this, label, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun currentThemeMode(): String =
+        getSharedPreferences("pickle_theme_prefs", MODE_PRIVATE).getString("theme", "clay") ?: "clay"
+
+    private fun makeThemedCardDrawable(): android.graphics.drawable.GradientDrawable {
+        val mode = currentThemeMode()
+        val (cardHex, strokeHex) = when (mode) {
+            "sorbet" -> "#FFF6E9" to "#F2D5B8"
+            "classic" -> "#FFFFFF" to "#E5E7EB"
+            else -> "#FCF7F0" to "#EDE2D5"
+        }
+        val density = resources.displayMetrics.density
+        return android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = (if (mode == "classic") 20f else 24f) * density
+            setColor(Color.parseColor(cardHex))
+            setStroke((1 * density).toInt().coerceAtLeast(1), Color.parseColor(strokeHex))
+        }
+    }
+
+    private fun applyDashboardTheme() {
+        val mode = getSharedPreferences("pickle_theme_prefs", MODE_PRIVATE).getString("theme", "clay") ?: "clay"
+        val (bgHex, cardHex, strokeHex, titleHex, dateHex) = when (mode) {
+            "sorbet" -> arrayOf("#FCEAD9", "#FFF6E9", "#F2D5B8", "#5A3320", "#8C583E")
+            "classic" -> arrayOf("#F2F2F4", "#FFFFFF", "#E5E7EB", "#111111", "#6B7280")
+            else -> arrayOf("#F7F0E7", "#FCF7F0", "#EDE2D5", "#4A342A", "#8B7366")
+        }
+        val density = resources.displayMetrics.density
+        val radius = (if (mode == "classic") 20f else 24f) * density
+        findViewById<View>(R.id.dash_root)?.setBackgroundColor(Color.parseColor(bgHex))
+        findViewById<TextView>(R.id.txt_dash_title)?.setTextColor(Color.parseColor(titleHex))
+        findViewById<TextView>(R.id.txt_dash_date)?.setTextColor(Color.parseColor(dateHex))
+
+        val cardIds = intArrayOf(
+            R.id.card_summary_today,
+            R.id.card_summary_upcoming,
+            R.id.card_summary_important,
+            R.id.card_summary_all,
+            R.id.card_summary_completed
+        )
+        cardIds.forEach { cid ->
+            findViewById<View>(cid)?.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = radius
+                setColor(Color.parseColor(cardHex))
+                setStroke((1 * density).toInt().coerceAtLeast(1), Color.parseColor(strokeHex))
+            }
+        }
+        findViewById<View>(R.id.bar_quick_add)?.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 28f * density
+            setColor(Color.parseColor(cardHex))
+            setStroke((1 * density).toInt().coerceAtLeast(1), Color.parseColor(strokeHex))
+        }
+        val accentHex = when (mode) {
+            "sorbet" -> "#EB7342"
+            "classic" -> "#3B7BF6"
+            else -> "#D48487"
+        }
+        findViewById<ImageView>(R.id.img_quick_add_plus)?.apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.parseColor(accentHex))
+            }
+            setColorFilter(Color.WHITE)
+        }
+
+        val imgToday = findViewById<ImageView>(R.id.img_sum_today)
+        val imgUpcoming = findViewById<ImageView>(R.id.img_sum_upcoming)
+        val imgImportant = findViewById<ImageView>(R.id.img_sum_important)
+        val imgAll = findViewById<ImageView>(R.id.img_sum_all)
+        val imgCompleted = findViewById<ImageView>(R.id.img_sum_completed)
+
+        if (mode == "classic") {
+            imgToday?.apply { setImageResource(R.drawable.ic_calendar); setColorFilter(Color.parseColor("#3B71F3")) }
+            imgUpcoming?.apply { setImageResource(R.drawable.ic_time); setColorFilter(Color.parseColor("#E85C7A")) }
+            imgImportant?.apply { setImageResource(R.drawable.ic_star_filled); clearColorFilter() }
+            imgAll?.apply { setImageResource(R.drawable.ic_cat_list); setColorFilter(Color.parseColor("#5F6368")) }
+            imgCompleted?.apply { setImageResource(R.drawable.ic_checklist_circle); setColorFilter(Color.parseColor("#52C48A")) }
+        } else {
+            imgToday?.apply { setImageResource(R.drawable.ic_pastel_time); clearColorFilter() }
+            imgUpcoming?.apply { setImageResource(R.drawable.ic_pastel_schedule); clearColorFilter() }
+            imgImportant?.apply { setImageResource(R.drawable.ic_pastel_important); clearColorFilter() }
+            imgAll?.apply { setImageResource(R.drawable.ic_pastel_goals); clearColorFilter() }
+            imgCompleted?.apply { setImageResource(R.drawable.ic_pastel_milestone); clearColorFilter() }
+        }
+    }
+
     private fun refreshDashboard() {
         findViewById<TextView>(R.id.txt_dash_date)?.text =
             java.text.SimpleDateFormat("M월 d일 (E)", java.util.Locale.KOREAN).format(java.util.Date())
@@ -174,6 +340,7 @@ class MainActivity : AppCompatActivity() {
                 if (idx + col < profiles.size) {
                     val profile = profiles[idx + col]
                     val card = inflater.inflate(R.layout.item_dashboard_category_card, row, false)
+                    card.background = makeThemedCardDrawable()
                     card.layoutParams = LinearLayout.LayoutParams(
                         0,
                         LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -215,7 +382,7 @@ class MainActivity : AppCompatActivity() {
     private fun renderRecentMemos() {
         containerRecentMemos.removeAllViews()
         val inflater = LayoutInflater.from(this)
-        val activeMemos = repo.getAllMemos().filter { !it.isDone }.take(15)
+        val activeMemos = repo.getAllMemos().filter { !it.isDone && it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY }.take(15)
 
         if (activeMemos.isEmpty()) {
             val empty = TextView(this).apply {
@@ -237,6 +404,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildMemoCardView(inflater: LayoutInflater, memo: MemoItem): View {
         val view = inflater.inflate(R.layout.item_memo_card, containerRecentMemos, false)
+        view.background = makeThemedCardDrawable()
         val imgCheck = view.findViewById<ImageView>(R.id.img_card_check)
         val txtTitle = view.findViewById<TextView>(R.id.txt_card_title)
         val txtDate = view.findViewById<TextView>(R.id.txt_card_date)
