@@ -30,21 +30,22 @@ class TrashActivity : AppCompatActivity() {
 
         btnEmptyTrash.setOnClickListener {
             if (repo.countTrashed() == 0) return@setOnClickListener
-            AlertDialog.Builder(this)
-                .setTitle("휴지통 비우기")
-                .setMessage("휴지통의 모든 메모를 영구 삭제할까요? 삭제 후에는 복원할 수 없어요.")
-                .setPositiveButton("비우기") { _, _ ->
-                    repo.emptyTrash()
-                    Toast.makeText(this, "휴지통을 비웠어요.", Toast.LENGTH_SHORT).show()
-                    renderTrash()
-                }
-                .setNegativeButton("취소", null)
-                .show()
+            com.pickle.memowidget.ui.ClayUi.showConfirm(
+                this,
+                "휴지통 비우기",
+                "휴지통의 모든 메모를 영구 삭제할까요? 삭제 후에는 복원할 수 없어요.",
+                "비우기"
+            ) {
+                repo.emptyTrash()
+                Toast.makeText(this, "휴지통을 비웠어요.", Toast.LENGTH_SHORT).show()
+                renderTrash()
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
         renderTrash()
     }
 

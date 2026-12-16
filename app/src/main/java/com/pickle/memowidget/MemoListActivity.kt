@@ -82,55 +82,47 @@ class MemoListActivity : AppCompatActivity() {
 
         barDeleteSelected.setOnClickListener {
             if (selectedIds.isEmpty()) return@setOnClickListener
-            AlertDialog.Builder(this)
-                .setTitle("선택한 메모 삭제")
-                .setMessage("${selectedIds.size}개의 메모를 삭제할까요?")
-                .setPositiveButton("삭제") { _, _ ->
-                    repo.deleteMemos(selectedIds.toSet())
-                    MemoWidgetProvider.refreshAllWidgets(this)
-                    exitSelectionMode()
-                    renderList()
-                }
-                .setNegativeButton("취소", null)
-                .show()
+            com.pickle.memowidget.ui.ClayUi.showConfirm(
+                this,
+                "선택한 메모 삭제",
+                "${selectedIds.size}개의 메모를 삭제할까요?",
+                "삭제"
+            ) {
+                repo.deleteMemos(selectedIds.toSet())
+                MemoWidgetProvider.refreshAllWidgets(this)
+                exitSelectionMode()
+                renderList()
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
         renderList()
     }
 
     private fun showMoreMenu(anchor: View) {
-        val menu = PopupMenu(this, anchor)
-        menu.menu.add(0, 1, 0, if (selectionMode) "선택 취소" else "선택")
-        menu.menu.add(0, 2, 1, "정렬")
+        val items = mutableListOf<Pair<String, () -> Unit>>()
+        items.add((if (selectionMode) "선택 취소" else "선택") to {
+            if (selectionMode) exitSelectionMode() else enterSelectionMode()
+        })
+        items.add("정렬" to { showSortDialog() })
         if (mode != MODE_COMPLETED) {
-            menu.menu.add(0, 3, 2, if (showCompleted) "완료된 메모 숨기기" else "완료된 메모 표시")
+            items.add((if (showCompleted) "완료된 메모 숨기기" else "완료된 메모 표시") to {
+                showCompleted = !showCompleted
+                renderList()
+            })
         }
         if (mode == MODE_CATEGORY && categoryName != null) {
-            menu.menu.add(0, 4, 3, "카테고리 프로필 편집")
+            items.add("카테고리 프로필 편집" to {
+                val intent = Intent(this, CategoryEditActivity::class.java).apply {
+                    putExtra(CategoryEditActivity.EXTRA_EDIT_CATEGORY_NAME, categoryName)
+                }
+                startActivity(intent)
+            })
         }
-        menu.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                1 -> {
-                    if (selectionMode) exitSelectionMode() else enterSelectionMode()
-                }
-                2 -> showSortDialog()
-                3 -> {
-                    showCompleted = !showCompleted
-                    renderList()
-                }
-                4 -> {
-                    val i = Intent(this, CategoryEditActivity::class.java).apply {
-                        putExtra(CategoryEditActivity.EXTRA_EDIT_CATEGORY_NAME, categoryName)
-                    }
-                    startActivity(i)
-                }
-            }
-            true
-        }
-        menu.show()
+        com.pickle.memowidget.ui.ClayUi.showMenu(this, anchor, "목록 도구", items)
     }
 
     private fun showSortDialog() {
@@ -140,18 +132,15 @@ class MemoListActivity : AppCompatActivity() {
             "수정 날짜 (최신순)",
             "제목 (가나다순)"
         )
-        AlertDialog.Builder(this)
-            .setTitle("정렬")
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> { sortField = SORT_DATE; sortAsc = true }
-                    1 -> { sortField = SORT_DATE; sortAsc = false }
-                    2 -> { sortField = SORT_UPDATED; sortAsc = false }
-                    3 -> { sortField = SORT_TITLE; sortAsc = true }
-                }
-                renderList()
+        com.pickle.memowidget.ui.ClayUi.showChoice(this, "정렬", options) { which ->
+            when (which) {
+                0 -> { sortField = SORT_DATE; sortAsc = true }
+                1 -> { sortField = SORT_DATE; sortAsc = false }
+                2 -> { sortField = SORT_UPDATED; sortAsc = false }
+                3 -> { sortField = SORT_TITLE; sortAsc = true }
             }
-            .show()
+            renderList()
+        }
     }
 
     private fun enterSelectionMode() {

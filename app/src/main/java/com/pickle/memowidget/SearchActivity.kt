@@ -87,12 +87,16 @@ class SearchActivity : AppCompatActivity() {
             }
         }
 
+        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
         updateFilterChips()
         renderRecentSearches()
         renderResults()
     }
 
     private fun updateFilterChips() {
+        val density = resources.displayMetrics.density
+        val mode = com.pickle.memowidget.ui.ClayUi.mode(this)
+        val ink = Color.parseColor(com.pickle.memowidget.ui.ClayUi.inkHex(mode))
         val pairs = listOf(
             chipDone to "done",
             chipChecklist to "checklist",
@@ -101,12 +105,8 @@ class SearchActivity : AppCompatActivity() {
         )
         pairs.forEach { (view, key) ->
             val active = (activeFilter == key)
-            view.setTextColor(Color.parseColor(if (active) "#FFFFFF" else "#222222"))
-            view.background = GradientDrawable().apply {
-                cornerRadius = 40f
-                setColor(Color.parseColor(if (active) "#3B71F3" else "#FFFFFF"))
-                setStroke(2, Color.parseColor(if (active) "#3B71F3" else "#E2E4E9"))
-            }
+            view.setTextColor(if (active) Color.WHITE else ink)
+            view.background = com.pickle.memowidget.ui.ClayUi.clayChip(density, mode, selected = active)
         }
     }
 

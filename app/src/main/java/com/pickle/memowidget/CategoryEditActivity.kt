@@ -51,16 +51,19 @@ class CategoryEditActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btn_cat_edit_cancel).setOnClickListener { finish() }
         findViewById<TextView>(R.id.btn_cat_edit_save).setOnClickListener { saveCategory() }
 
+        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
         renderAll()
     }
 
     private fun renderAll() {
-        imgPreviewIcon.setImageResource(CategoryProfile.iconResFor(selectedIcon))
+        val density = resources.displayMetrics.density
+        val mode = com.pickle.memowidget.ui.ClayUi.mode(this)
+        imgPreviewIcon.setImageResource(CategoryProfile.iconResFor(selectedIcon, mode))
         imgPreviewIcon.clearColorFilter()
         (imgPreviewIcon.parent as? android.view.View)?.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(Color.parseColor("#FAF3EB"))
-            setStroke((2.5f * resources.displayMetrics.density).toInt(), Color.parseColor(selectedColor))
+            setColor(Color.parseColor(com.pickle.memowidget.ui.ClayUi.surface1Hex(mode)))
+            setStroke((3f * density).toInt().coerceAtLeast(2), Color.parseColor(selectedColor))
         }
 
         renderColors()
@@ -70,38 +73,49 @@ class CategoryEditActivity : AppCompatActivity() {
     private fun renderColors() {
         rowColorPalette.removeAllViews()
         val density = resources.displayMetrics.density
-        val sizePx = (32 * density).toInt()
-        val marginPx = (5 * density).toInt()
+        val circlePx = (28 * density).toInt()
+        val ringStroke = (2.5f * density).toInt().coerceAtLeast(2)
 
+        // Wrap each color circle in an equal-weight container so all 8 fit cleanly with zero clipping
         CategoryProfile.PALETTE.forEach { hex ->
-            val circle = TextView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
-                    setMargins(marginPx, marginPx, marginPx, marginPx)
-                }
+            val isSel = (hex == selectedColor)
+            val slot = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                text = if (hex == selectedColor) "✓" else ""
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val circle = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(circlePx, circlePx)
+                gravity = Gravity.CENTER
+                text = if (isSel) "✓" else ""
                 setTextColor(Color.WHITE)
-                textSize = 14f
+                textSize = 13f
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(Color.parseColor(hex))
+                    if (isSel) {
+                        setStroke(ringStroke, Color.parseColor(com.pickle.memowidget.ui.ClayUi.inkHex(com.pickle.memowidget.ui.ClayUi.mode(this@CategoryEditActivity))))
+                    }
                 }
                 setOnClickListener {
                     selectedColor = hex
                     renderAll()
                 }
             }
-            rowColorPalette.addView(circle)
+            slot.addView(circle)
+            rowColorPalette.addView(slot)
         }
     }
 
     private fun renderIcons() {
         gridIcons.removeAllViews()
         val density = resources.displayMetrics.density
+        val mode = com.pickle.memowidget.ui.ClayUi.mode(this)
         val cellSize = (46 * density).toInt()
-        val pad = (7 * density).toInt()
+        val pad = if (mode == "sorbet") (4 * density).toInt() else (7 * density).toInt()
+        val keys = if (mode == "sorbet") CategoryProfile.SORBET_ICON_KEYS else CategoryProfile.ICON_KEYS
 
-        CategoryProfile.ICON_KEYS.forEach { key ->
+        keys.forEach { key ->
             val isSelected = (key == selectedIcon)
             val iv = ImageView(this).apply {
                 layoutParams = GridLayout.LayoutParams().apply {
@@ -110,15 +124,18 @@ class CategoryEditActivity : AppCompatActivity() {
                     setMargins(6, 6, 6, 6)
                 }
                 setPadding(pad, pad, pad, pad)
-                setImageResource(CategoryProfile.iconResFor(key))
+                setImageResource(CategoryProfile.iconResFor(key, mode))
                 clearColorFilter()
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(Color.parseColor(if (isSelected) "#F4DFDF" else "#FAF3EB"))
-                    setStroke(
-                        (if (isSelected) 2 else 1) * density.toInt().coerceAtLeast(1),
-                        Color.parseColor(if (isSelected) "#D48487" else "#E8D9CA")
-                    )
+                background = if (isSelected) {
+                    GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(Color.parseColor(com.pickle.memowidget.ui.ClayUi.accentSoftHex(mode)))
+                        setStroke((2 * density).toInt().coerceAtLeast(2), Color.parseColor(com.pickle.memowidget.ui.ClayUi.accentStrongHex(mode)))
+                    }
+                } else if (mode == "sorbet") {
+                    null
+                } else {
+                    com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode)
                 }
                 setOnClickListener {
                     selectedIcon = key

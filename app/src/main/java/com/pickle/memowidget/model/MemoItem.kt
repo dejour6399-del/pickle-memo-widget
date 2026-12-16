@@ -54,32 +54,63 @@ data class CategoryProfile(
             "journal", "travel", "memories", "celebrate", "shopping", "important"
         )
 
-        fun iconResFor(key: String): Int = when (key) {
-            "notes", "list" -> R.drawable.ic_pastel_notes
-            "todo", "bell" -> R.drawable.ic_pastel_todo
-            "ideas", "bulb" -> R.drawable.ic_pastel_ideas
-            "work", "star" -> R.drawable.ic_pastel_work
-            "schedule" -> R.drawable.ic_pastel_schedule
-            "time", "clock" -> R.drawable.ic_pastel_time
-            "goals" -> R.drawable.ic_pastel_goals
-            "reminder" -> R.drawable.ic_pastel_reminder
-            "study", "book" -> R.drawable.ic_pastel_study
-            "plan", "home" -> R.drawable.ic_pastel_plan
-            "focus" -> R.drawable.ic_pastel_focus
-            "growth" -> R.drawable.ic_pastel_growth
-            "milestone", "bolt" -> R.drawable.ic_pastel_milestone
-            "deepwork", "wrench" -> R.drawable.ic_pastel_deepwork
-            "break" -> R.drawable.ic_pastel_break
-            "mindset", "people" -> R.drawable.ic_pastel_mindset
-            "selflove", "heart" -> R.drawable.ic_pastel_selflove
-            "rest", "paw" -> R.drawable.ic_pastel_rest
-            "journal", "pen" -> R.drawable.ic_pastel_journal
-            "travel", "plane", "car" -> R.drawable.ic_pastel_travel
-            "memories" -> R.drawable.ic_pastel_memories
-            "celebrate", "gift" -> R.drawable.ic_pastel_celebrate
-            "shopping", "cart", "food" -> R.drawable.ic_pastel_shopping
-            "important" -> R.drawable.ic_pastel_important
-            else -> R.drawable.ic_pastel_notes
+        val SORBET_ICON_KEYS = listOf(
+            "book", "checklist", "bubble", "camera", "flower", "envelope",
+            "phone", "music", "citrus", "juice", "hibiscus", "clock",
+            "ribbon", "sun", "vinyl", "star", "heart", "calendar"
+        )
+
+        fun iconResFor(key: String, themeMode: String = "clay"): Int {
+            if (themeMode == "sorbet") {
+                return when (key) {
+                    "book", "notes", "list", "study", "journal", "pen" -> R.drawable.ic_sorbet_book
+                    "checklist", "todo", "bell" -> R.drawable.ic_sorbet_checklist
+                    "bubble", "ideas", "bulb", "mindset" -> R.drawable.ic_sorbet_bubble
+                    "camera", "memories" -> R.drawable.ic_sorbet_camera
+                    "flower", "plan", "home", "growth" -> R.drawable.ic_sorbet_flower
+                    "envelope", "work", "deepwork" -> R.drawable.ic_sorbet_envelope
+                    "phone", "reminder" -> R.drawable.ic_sorbet_phone
+                    "music", "focus" -> R.drawable.ic_sorbet_music
+                    "citrus", "goals", "shopping", "cart", "food" -> R.drawable.ic_sorbet_citrus
+                    "juice", "break" -> R.drawable.ic_sorbet_juice
+                    "hibiscus", "travel", "plane", "car" -> R.drawable.ic_sorbet_hibiscus
+                    "clock", "time" -> R.drawable.ic_sorbet_clock
+                    "ribbon", "milestone", "celebrate", "gift", "bolt" -> R.drawable.ic_sorbet_ribbon
+                    "sun", "rest" -> R.drawable.ic_sorbet_sun
+                    "vinyl" -> R.drawable.ic_sorbet_vinyl
+                    "star", "important" -> R.drawable.ic_sorbet_star
+                    "heart", "selflove" -> R.drawable.ic_sorbet_heart
+                    "calendar", "schedule" -> R.drawable.ic_sorbet_calendar
+                    else -> R.drawable.ic_sorbet_book
+                }
+            }
+            return when (key) {
+                "notes", "list", "book" -> R.drawable.ic_pastel_notes
+                "todo", "bell", "checklist" -> R.drawable.ic_pastel_todo
+                "ideas", "bulb", "bubble" -> R.drawable.ic_pastel_ideas
+                "work", "envelope" -> R.drawable.ic_pastel_work
+                "schedule", "calendar" -> R.drawable.ic_pastel_schedule
+                "time", "clock" -> R.drawable.ic_pastel_time
+                "goals", "citrus" -> R.drawable.ic_pastel_goals
+                "reminder", "phone" -> R.drawable.ic_pastel_reminder
+                "study" -> R.drawable.ic_pastel_study
+                "plan", "home", "flower" -> R.drawable.ic_pastel_plan
+                "focus", "music", "vinyl" -> R.drawable.ic_pastel_focus
+                "growth" -> R.drawable.ic_pastel_growth
+                "milestone", "bolt", "ribbon" -> R.drawable.ic_pastel_milestone
+                "deepwork", "wrench" -> R.drawable.ic_pastel_deepwork
+                "break", "juice" -> R.drawable.ic_pastel_break
+                "mindset", "people" -> R.drawable.ic_pastel_mindset
+                "selflove", "heart" -> R.drawable.ic_pastel_selflove
+                "rest", "paw", "sun" -> R.drawable.ic_pastel_rest
+                "journal", "pen" -> R.drawable.ic_pastel_journal
+                "travel", "plane", "car", "hibiscus" -> R.drawable.ic_pastel_travel
+                "memories", "camera" -> R.drawable.ic_pastel_memories
+                "celebrate", "gift" -> R.drawable.ic_pastel_celebrate
+                "shopping", "cart", "food" -> R.drawable.ic_pastel_shopping
+                "important", "star" -> R.drawable.ic_pastel_important
+                else -> R.drawable.ic_pastel_notes
+            }
         }
 
         fun fromJson(obj: JSONObject): CategoryProfile = CategoryProfile(
