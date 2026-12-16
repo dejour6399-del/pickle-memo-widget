@@ -188,7 +188,9 @@ data class MemoItem(
     val isSyncedToNotion: Boolean = false,
     val notionPageId: String? = null,
     val isDeleted: Boolean = false,
-    val deletedAtIso: String? = null
+    val deletedAtIso: String? = null,
+    val isDriveDirty: Boolean = false,
+    val driveSyncedAtIso: String? = null
 ) {
     fun hasLink(): Boolean {
         val text = content + " " + subItems.joinToString(" ") { it.text }
@@ -236,6 +238,8 @@ data class MemoItem(
         put("notionPageId", notionPageId ?: "")
         put("isDeleted", isDeleted)
         put("deletedAtIso", deletedAtIso ?: "")
+        put("isDriveDirty", isDriveDirty)
+        put("driveSyncedAtIso", driveSyncedAtIso ?: "")
     }
 
     companion object {
@@ -278,7 +282,9 @@ data class MemoItem(
                 isSyncedToNotion = obj.optBoolean("isSyncedToNotion", false),
                 notionPageId = obj.optString("notionPageId", "").ifBlank { null },
                 isDeleted = obj.optBoolean("isDeleted", false),
-                deletedAtIso = obj.optString("deletedAtIso", "").ifBlank { null }
+                deletedAtIso = obj.optString("deletedAtIso", "").ifBlank { null },
+                isDriveDirty = obj.optBoolean("isDriveDirty", false),
+                driveSyncedAtIso = obj.optString("driveSyncedAtIso", "").ifBlank { null }
             )
         }
     }
