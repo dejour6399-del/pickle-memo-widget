@@ -287,17 +287,9 @@ class MainActivity : AppCompatActivity() {
             background = com.pickle.memowidget.ui.ClayUi.pillowCard(density, mode, 29f)
             elevation = 6f * density
         }
-        val accentHex = when (mode) {
-            "sorbet" -> "#EB7342"
-            "classic" -> "#3B7BF6"
-            else -> "#D48487"
-        }
         findViewById<ImageView>(R.id.img_quick_add_plus)?.apply {
-            background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(Color.parseColor(accentHex))
-            }
-            setColorFilter(Color.WHITE)
+            background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode)
+            setColorFilter(Color.parseColor(com.pickle.memowidget.ui.ClayUi.inkHex(mode)))
         }
 
         val imgToday = findViewById<ImageView>(R.id.img_sum_today)
@@ -306,18 +298,33 @@ class MainActivity : AppCompatActivity() {
         val imgAll = findViewById<ImageView>(R.id.img_sum_all)
         val imgCompleted = findViewById<ImageView>(R.id.img_sum_completed)
 
-        if (mode == "classic") {
-            imgToday?.apply { setImageResource(R.drawable.ic_calendar); setColorFilter(Color.parseColor("#3B71F3")) }
-            imgUpcoming?.apply { setImageResource(R.drawable.ic_time); setColorFilter(Color.parseColor("#E85C7A")) }
-            imgImportant?.apply { setImageResource(R.drawable.ic_star_filled); clearColorFilter() }
-            imgAll?.apply { setImageResource(R.drawable.ic_cat_list); setColorFilter(Color.parseColor("#5F6368")) }
-            imgCompleted?.apply { setImageResource(R.drawable.ic_checklist_circle); setColorFilter(Color.parseColor("#52C48A")) }
-        } else {
-            imgToday?.apply { setImageResource(R.drawable.ic_pastel_time); clearColorFilter() }
-            imgUpcoming?.apply { setImageResource(R.drawable.ic_pastel_schedule); clearColorFilter() }
-            imgImportant?.apply { setImageResource(R.drawable.ic_pastel_important); clearColorFilter() }
-            imgAll?.apply { setImageResource(R.drawable.ic_pastel_goals); clearColorFilter() }
-            imgCompleted?.apply { setImageResource(R.drawable.ic_pastel_milestone); clearColorFilter() }
+        val sumImgs = listOf(imgToday, imgUpcoming, imgImportant, imgAll, imgCompleted)
+        val pOrb = (5 * density).toInt()
+        when (mode) {
+            "sorbet" -> {
+                sumImgs.forEach { it?.apply { background = null; setPadding(0, 0, 0, 0); clearColorFilter() } }
+                imgToday?.setImageResource(R.drawable.ic_sorbet_sun)
+                imgUpcoming?.setImageResource(R.drawable.ic_sorbet_calendar)
+                imgImportant?.setImageResource(R.drawable.ic_sorbet_star)
+                imgAll?.setImageResource(R.drawable.ic_sorbet_citrus)
+                imgCompleted?.setImageResource(R.drawable.ic_sorbet_ribbon)
+            }
+            "classic" -> {
+                sumImgs.forEach { it?.apply { background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode); setPadding(pOrb, pOrb, pOrb, pOrb) } }
+                imgToday?.apply { setImageResource(R.drawable.ic_calendar); setColorFilter(Color.parseColor("#3B7BF6")) }
+                imgUpcoming?.apply { setImageResource(R.drawable.ic_time); setColorFilter(Color.parseColor("#E85C7A")) }
+                imgImportant?.apply { setImageResource(R.drawable.ic_star_filled); clearColorFilter() }
+                imgAll?.apply { setImageResource(R.drawable.ic_cat_list); setColorFilter(Color.parseColor("#5F6368")) }
+                imgCompleted?.apply { setImageResource(R.drawable.ic_checklist_circle); setColorFilter(Color.parseColor("#52C48A")) }
+            }
+            else -> {
+                sumImgs.forEach { it?.apply { background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode); setPadding(pOrb, pOrb, pOrb, pOrb); clearColorFilter() } }
+                imgToday?.setImageResource(R.drawable.ic_pastel_time)
+                imgUpcoming?.setImageResource(R.drawable.ic_pastel_schedule)
+                imgImportant?.setImageResource(R.drawable.ic_pastel_important)
+                imgAll?.setImageResource(R.drawable.ic_pastel_goals)
+                imgCompleted?.setImageResource(R.drawable.ic_pastel_milestone)
+            }
         }
     }
 
@@ -365,7 +372,16 @@ class MainActivity : AppCompatActivity() {
                     val name = card.findViewById<TextView>(R.id.txt_dash_cat_name)
                     val count = card.findViewById<TextView>(R.id.txt_dash_cat_count)
 
-                    icon.setImageResource(CategoryProfile.iconResFor(profile.iconKey))
+                    val tMode = currentThemeMode()
+                    icon.setImageResource(CategoryProfile.iconResFor(profile.iconKey, tMode))
+                    if (tMode == "sorbet") {
+                        icon.background = null
+                        icon.setPadding(0, 0, 0, 0)
+                    } else {
+                        icon.background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, tMode)
+                        val pOrb = (5 * density).toInt()
+                        icon.setPadding(pOrb, pOrb, pOrb, pOrb)
+                    }
                     icon.clearColorFilter()
                     name.text = profile.name
                     count.text = repo.countByCategory(profile.name).toString()
@@ -529,13 +545,15 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, android.graphics.Typeface.BOLD)
             setPadding(4, 0, 4, (10 * density).toInt())
             setOnClickListener {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("카테고리 선택")
-                    .setItems(cats.toTypedArray()) { _, which ->
-                        chosenCat = cats[which]
-                        text = "저장할 카테고리: $chosenCat (눌러서 변경)"
-                    }
-                    .show()
+                com.pickle.memowidget.ui.ClayUi.showChoice(
+                    this@MainActivity,
+                    "카테고리 선택",
+                    cats.toTypedArray(),
+                    cats.indexOf(chosenCat)
+                ) { which ->
+                    chosenCat = cats[which]
+                    text = "저장할 카테고리: $chosenCat (눌러서 변경)"
+                }
             }
         }
         val input = com.pickle.memowidget.ui.ClayUi.styleInput(

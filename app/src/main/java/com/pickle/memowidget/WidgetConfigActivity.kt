@@ -38,6 +38,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
         setContentView(R.layout.activity_widget_config)
+        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
 
         appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -115,30 +116,20 @@ class WidgetConfigActivity : AppCompatActivity() {
     private fun showCategoryPicker() {
         val options = (listOf(MemoRepository.FILTER_ALL) + repo.getCategories()).toTypedArray()
         val checkedIndex = options.indexOf(config.category).coerceAtLeast(0)
-        AlertDialog.Builder(this)
-            .setTitle("위젯에 표시할 카테고리")
-            .setSingleChoiceItems(options, checkedIndex) { dialog, which ->
-                config = config.copy(category = options[which])
-                renderPreview()
-                dialog.dismiss()
-            }
-            .setNegativeButton("취소", null)
-            .show()
+        com.pickle.memowidget.ui.ClayUi.showChoice(this, "위젯에 표시할 카테고리", options, checkedIndex) { which ->
+            config = config.copy(category = options[which])
+            renderPreview()
+        }
     }
 
     private fun showThemePicker() {
         val labels = arrayOf("폰 설정 따름", "라이트", "다크")
         val values = arrayOf(WidgetConfig.THEME_SYSTEM, WidgetConfig.THEME_LIGHT, WidgetConfig.THEME_DARK)
         val checkedIndex = values.indexOf(config.themeMode).coerceAtLeast(0)
-        AlertDialog.Builder(this)
-            .setTitle("색상")
-            .setSingleChoiceItems(labels, checkedIndex) { dialog, which ->
-                config = config.copy(themeMode = values[which])
-                renderPreview()
-                dialog.dismiss()
-            }
-            .setNegativeButton("취소", null)
-            .show()
+        com.pickle.memowidget.ui.ClayUi.showChoice(this, "색상", labels, checkedIndex) { which ->
+            config = config.copy(themeMode = values[which])
+            renderPreview()
+        }
     }
 
     private fun renderPreview() {

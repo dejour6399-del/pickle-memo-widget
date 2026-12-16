@@ -42,6 +42,7 @@ class MemoDetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_memo_detail)
+        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
         repo = MemoRepository(this)
         vault = com.pickle.memowidget.data.AccountVault(this)
         memoId = intent.getStringExtra(EXTRA_MEMO_ID).orEmpty()
@@ -119,17 +120,17 @@ class MemoDetailActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_detail_delete).setOnClickListener {
             val m = currentMemo ?: return@setOnClickListener
-            AlertDialog.Builder(this)
-                .setTitle("휴지통으로 이동")
-                .setMessage("이 메모를 휴지통으로 이동할까요? 휴지통에서 언제든 복원할 수 있어요.")
-                .setPositiveButton("삭제") { _, _ ->
-                    repo.deleteMemos(setOf(m.id))
-                    MemoWidgetProvider.refreshAllWidgets(this)
-                    Toast.makeText(this, "휴지통으로 이동했어요.", Toast.LENGTH_SHORT).show()
-                    finish()
-                }
-                .setNegativeButton("취소", null)
-                .show()
+            com.pickle.memowidget.ui.ClayUi.showConfirm(
+                this,
+                "휴지통으로 이동",
+                "이 메모를 휴지통으로 이동할까요? 휴지통에서 언제든 복원할 수 있어요.",
+                "삭제"
+            ) {
+                repo.deleteMemos(setOf(m.id))
+                MemoWidgetProvider.refreshAllWidgets(this)
+                Toast.makeText(this, "휴지통으로 이동했어요.", Toast.LENGTH_SHORT).show()
+                finish()
+            }
         }
     }
 
@@ -158,26 +159,29 @@ class MemoDetailActivity : AppCompatActivity() {
             hint = "숫자 4자리"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
             filters = arrayOf(android.text.InputFilter.LengthFilter(4))
-            setPadding(48, 24, 48, 12)
+            gravity = android.view.Gravity.CENTER
+            textSize = 18f
         }
+        com.pickle.memowidget.ui.ClayUi.styleInput(input, resources.displayMetrics.density, com.pickle.memowidget.ui.ClayUi.mode(this))
         val title = if (vault.isPinSet()) "잠금 해제" else "PIN 설정"
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setCancelable(false)
-            .setView(input)
-            .setPositiveButton("확인") { _, _ ->
-                val pin = input.text.toString().trim()
-                val ok = if (vault.isPinSet()) vault.verifyPin(pin) else vault.setPin(pin)
-                if (ok) {
-                    unlockedPin = pin
-                    bindMemo()
-                } else {
-                    Toast.makeText(this, "PIN이 일치하지 않아요.", Toast.LENGTH_SHORT).show()
-                    finish()
-                }
+        com.pickle.memowidget.ui.ClayUi.showModal(
+            context = this,
+            title = title,
+            bodyView = input,
+            confirmText = "확인",
+            cancelable = false,
+            onCancel = { finish() }
+        ) { dlg ->
+            val pin = input.text.toString().trim()
+            val ok = if (vault.isPinSet()) vault.verifyPin(pin) else vault.setPin(pin)
+            if (ok) {
+                unlockedPin = pin
+                dlg.dismiss()
+                bindMemo()
+            } else {
+                Toast.makeText(this, "PIN이 일치하지 않아요.", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("취소") { _, _ -> finish() }
-            .show()
+        }
     }
 
     private fun bindMemo() {
@@ -254,7 +258,7 @@ class MemoDetailActivity : AppCompatActivity() {
         }
 
         val profile = repo.getCategoryProfile(m.category)
-        imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey))
+        imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey, com.pickle.memowidget.ui.ClayUi.mode(this)))
         imgCategoryIcon.clearColorFilter()
         txtCategoryName.text = m.category
 

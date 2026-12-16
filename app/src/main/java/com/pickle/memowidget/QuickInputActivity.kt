@@ -121,6 +121,7 @@ class QuickInputActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_quick_input)
+        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
 
         repo = MemoRepository(this)
 
@@ -274,14 +275,10 @@ class QuickInputActivity : AppCompatActivity() {
         findViewById<View>(R.id.row_repeat).setOnClickListener {
             val rules = arrayOf("반복 안 함", "매일", "매주", "매월")
             val idx = rules.indexOf(selectedRepeatRule).coerceAtLeast(0)
-            AlertDialog.Builder(this)
-                .setTitle("반복")
-                .setSingleChoiceItems(rules, idx) { d, which ->
-                    selectedRepeatRule = rules[which]
-                    updateRepeatUi()
-                    d.dismiss()
-                }
-                .show()
+            com.pickle.memowidget.ui.ClayUi.showChoice(this, "반복", rules, idx) { which ->
+                selectedRepeatRule = rules[which]
+                updateRepeatUi()
+            }
         }
 
         findViewById<View>(R.id.row_category).setOnClickListener {
@@ -371,6 +368,11 @@ class QuickInputActivity : AppCompatActivity() {
 
     private fun showCameraPopup(anchor: View) {
         val popupView = LayoutInflater.from(this).inflate(R.layout.popup_camera_menu, null)
+        val _d = resources.displayMetrics.density
+        val _m = com.pickle.memowidget.ui.ClayUi.mode(this)
+        popupView.background = com.pickle.memowidget.ui.ClayUi.pillowCard(_d, _m, 24f)
+        popupView.findViewById<View>(R.id.menu_take_photo)?.background = com.pickle.memowidget.ui.ClayUi.clayPillButton(_d, _m, false)
+        popupView.findViewById<View>(R.id.menu_pick_image)?.background = com.pickle.memowidget.ui.ClayUi.clayPillButton(_d, _m, false)
         val popup = PopupWindow(
             popupView,
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -541,7 +543,7 @@ class QuickInputActivity : AppCompatActivity() {
     private fun updateCategoryUi() {
         val profile = repo.getCategoryProfile(selectedCategory)
         txtCategoryValue.text = profile.name
-        imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey))
+        imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey, com.pickle.memowidget.ui.ClayUi.mode(this)))
         imgCategoryIcon.clearColorFilter()
     }
 
