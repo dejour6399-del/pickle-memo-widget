@@ -3,7 +3,10 @@ package com.pickle.memowidget
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
@@ -13,8 +16,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.pickle.memowidget.data.AccountVault
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.model.MemoItem
+import com.pickle.memowidget.ui.ClayUi
 import com.pickle.memowidget.widget.MemoWidgetProvider
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -163,9 +168,14 @@ class MemoListActivity : AppCompatActivity() {
             MODE_TODAY -> visible.filter { it.dateIso == today }
             MODE_UPCOMING -> visible.filter { it.dateIso.isNotBlank() && it.dateIso > today }
             MODE_IMPORTANT -> visible.filter { it.isStarred }
-            MODE_COMPLETED -> visible.filter { it.isDone }
+            // 완료됨 화면은 모든 카테고리(계정 포함)의 완료 항목을 보여줍니다.
+            // (계정 항목은 카드에서 잠금 표시만 되고 내용은 PIN 확인 후 열립니다.)
+            MODE_COMPLETED -> all.filter { it.isDone }
             MODE_CATEGORY -> all.filter { it.category == categoryName }
             else -> visible
+        }
+        if (mode == MODE_COMPLETED && sortField == SORT_DATE) {
+            return base.sortedByDescending { it.completedAtIso ?: it.updatedAtIso }
         }
         return when (sortField) {
             SORT_TITLE -> if (sortAsc) base.sortedBy { it.content } else base.sortedByDescending { it.content }
@@ -176,8 +186,13 @@ class MemoListActivity : AppCompatActivity() {
     }
 
     private fun renderList() {
+        val tMode = ClayUi.mode(this)
+        val density = resources.displayMetrics.density
+        val muted = Color.parseColor(ClayUi.mutedHex(tMode))
+        val completedTab = mode == MODE_COMPLETED
+
         txtHeaderTitle.text = if (selectionMode) "${selectedIds.size}개 선택됨" else screenTitle
-        barQuickAdd.visibility = if (selectionMode) View.GONE else View.VISIBLE
+        barQuickAdd.visibility = if (selectionMode || completedTab) View.GONE else View.VISIBLE
         barDeleteSelected.visibility = if (selectionMode) View.VISIBLE else View.GONE
         txtDeleteSelected.text = if (selectedIds.isEmpty()) "삭제할 항목을 선택하세요" else "${selectedIds.size}개 삭제"
 
@@ -188,38 +203,67 @@ class MemoListActivity : AppCompatActivity() {
         val active = items.filter { !it.isDone }
         val completed = items.filter { it.isDone }
 
-        if (mode != MODE_COMPLETED) {
+        if (completedTab) {
+            // 완료됨 화면: 토글과 무관하게 완료 항목을 그대로 보여줍니다.
+            completed.forEach { memo ->
+                containerList.addView(buildCard(inflater, memo))
+            }
+        } else {
             active.forEach { memo ->
                 containerList.addView(buildCard(inflater, memo))
             }
-        }
 
-        if (showCompleted && completed.isNotEmpty()) {
-            val sectionHeader = TextView(this).apply {
-                text = "완료됨"
-                textSize = 13f
-                setTextColor(Color.parseColor("#6E7178"))
-                setPadding(12, 28, 12, 10)
-            }
-            containerList.addView(sectionHeader)
-            completed.forEach { memo ->
-                containerList.addView(buildCard(inflater, memo))
+            if (completed.isNotEmpty()) {
+                val toggleBtn = TextView(this).apply {
+                    text = if (showCompleted) "완료된 메모 ${completed.size}개 숨기기 ▴" else "완료된 메모 ${completed.size}개 보기 ▾"
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(muted)
+                    gravity = Gravity.CENTER
+                    background = ClayUi.clayPillButton(density, tMode, primary = false)
+                    setPadding((16 * density).toInt(), (10 * density).toInt(), (16 * density).toInt(), (11 * density).toInt())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        topMargin = (14 * density).toInt()
+                        bottomMargin = (10 * density).toInt()
+                    }
+                    setOnClickListener {
+                        showCompleted = !showCompleted
+                        renderList()
+                    }
+                }
+                containerList.addView(toggleBtn)
+
+                if (showCompleted) {
+                    completed.forEach { memo ->
+                        containerList.addView(buildCard(inflater, memo))
+                    }
+                }
             }
         }
 
         if (containerList.childCount == 0) {
             val empty = TextView(this).apply {
-                text = "표시할 메모가 없습니다."
-                setTextColor(Color.parseColor("#8B7366"))
+                text = if (completedTab) "완료된 메모가 없습니다." else "표시할 메모가 없습니다."
+                setTextColor(muted)
                 textSize = 14f
                 setPadding(16, 64, 16, 64)
-                gravity = android.view.Gravity.CENTER
+                gravity = Gravity.CENTER
             }
             containerList.addView(empty)
         }
     }
 
     private fun buildCard(inflater: LayoutInflater, memo: MemoItem): View {
+        val tMode = ClayUi.mode(this)
+        val density = resources.displayMetrics.density
+        val ink = Color.parseColor(ClayUi.inkHex(tMode))
+        val muted = Color.parseColor(ClayUi.mutedHex(tMode))
+        val lockedAccount = memo.category == AccountVault.ACCOUNT_CATEGORY &&
+            !AccountVault.isSessionUnlocked
+
         val view = inflater.inflate(R.layout.item_memo_card, containerList, false)
         val imgCheck = view.findViewById<ImageView>(R.id.img_card_check)
         val txtTitle = view.findViewById<TextView>(R.id.txt_card_title)
@@ -234,10 +278,26 @@ class MemoListActivity : AppCompatActivity() {
             imgCheck.setImageResource(if (memo.isDone) R.drawable.ic_sub_checked else R.drawable.ic_sub_unchecked)
         }
 
-        txtTitle.text = if (memo.isStarred) "${memo.content} ★" else memo.content
-        txtTitle.setTextColor(Color.parseColor(if (memo.isDone) "#8B7366" else "#4A342A"))
+        txtTitle.text = when {
+            lockedAccount -> "계정 메모 (잠금)"
+            memo.isStarred -> "${memo.content} ★"
+            else -> memo.content
+        }
+        txtTitle.setTextColor(if (memo.isDone) muted else ink)
+        txtTitle.paintFlags = if (memo.isDone) {
+            txtTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        } else {
+            txtTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+        }
 
-        txtDate.visibility = View.GONE
+        if (memo.isDone) {
+            val whenText = memo.formattedCompletedDate().ifBlank { "완료됨" }
+            txtDate.text = "${memo.category} · $whenText"
+            txtDate.setTextColor(muted)
+            txtDate.visibility = View.VISIBLE
+        } else {
+            txtDate.visibility = View.GONE
+        }
 
         subContainer.removeAllViews()
         if (memo.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
@@ -279,12 +339,77 @@ class MemoListActivity : AppCompatActivity() {
             imgThumb.visibility = View.GONE
         }
 
+        if (memo.isDone && !selectionMode) {
+            val contentColumn = subContainer.parent as? LinearLayout
+            if (contentColumn != null) {
+                val actionRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.END
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        topMargin = (10 * density).toInt()
+                    }
+                }
+
+                val btnRestore = TextView(this).apply {
+                    text = "복원"
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    gravity = Gravity.CENTER
+                    background = ClayUi.clayPillButton(density, tMode, primary = true)
+                    setPadding((18 * density).toInt(), (8 * density).toInt(), (18 * density).toInt(), (9 * density).toInt())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        marginEnd = (8 * density).toInt()
+                    }
+                    setOnClickListener {
+                        repo.toggleDone(memo.id)
+                        MemoWidgetProvider.refreshAllWidgets(this@MemoListActivity)
+                        Toast.makeText(this@MemoListActivity, "할 일로 복원했어요.", Toast.LENGTH_SHORT).show()
+                        renderList()
+                    }
+                }
+
+                val btnTrash = TextView(this).apply {
+                    text = "휴지통"
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(muted)
+                    gravity = Gravity.CENTER
+                    background = ClayUi.clayPillButton(density, tMode, primary = false)
+                    setPadding((16 * density).toInt(), (8 * density).toInt(), (16 * density).toInt(), (9 * density).toInt())
+                    setOnClickListener {
+                        repo.deleteMemos(setOf(memo.id))
+                        MemoWidgetProvider.refreshAllWidgets(this@MemoListActivity)
+                        Toast.makeText(this@MemoListActivity, "휴지통으로 이동했어요.", Toast.LENGTH_SHORT).show()
+                        renderList()
+                    }
+                }
+
+                actionRow.addView(btnRestore)
+                actionRow.addView(btnTrash)
+                contentColumn.addView(actionRow)
+            }
+        }
+
         imgCheck.setOnClickListener {
             if (selectionMode) {
                 toggleSelection(memo.id)
             } else {
-                repo.toggleDone(memo.id)
+                val updated = repo.toggleDone(memo.id)
                 MemoWidgetProvider.refreshAllWidgets(this)
+                if (updated != null) {
+                    Toast.makeText(
+                        this,
+                        if (updated.isDone) "완료됨으로 이동했어요." else "할 일로 복원했어요.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
                 renderList()
             }
         }

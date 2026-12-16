@@ -177,18 +177,24 @@ class MemoRepository(context: Context) {
     fun countByCategory(category: String): Int =
         getAllMemos().count { it.category == category && !it.isDone }
 
+    // 목록 화면(오늘·예정·중요·전체)과 숫자가 어긋나지 않도록 계정 카테고리는 빼고 셉니다.
+    private fun getVisibleMemos(): List<MemoItem> =
+        getAllMemos().filter { it.category != AccountVault.ACCOUNT_CATEGORY }
+
     fun countToday(): Int {
         val today = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-        return getAllMemos().count { !it.isDone && it.dateIso == today }
+        return getVisibleMemos().count { !it.isDone && it.dateIso == today }
     }
 
     fun countUpcoming(): Int {
         val today = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-        return getAllMemos().count { !it.isDone && it.dateIso.isNotBlank() && it.dateIso > today }
+        return getVisibleMemos().count { !it.isDone && it.dateIso.isNotBlank() && it.dateIso > today }
     }
 
-    fun countImportant(): Int = getAllMemos().count { !it.isDone && it.isStarred }
-    fun countActiveAll(): Int = getAllMemos().count { !it.isDone }
+    fun countImportant(): Int = getVisibleMemos().count { !it.isDone && it.isStarred }
+    fun countActiveAll(): Int = getVisibleMemos().count { !it.isDone }
+
+    // 완료됨 화면은 계정 항목까지 보여주므로, 숫자도 전체 완료 항목 기준으로 셉니다.
     fun countCompleted(): Int = getAllMemos().count { it.isDone }
 
     fun addMemo(
