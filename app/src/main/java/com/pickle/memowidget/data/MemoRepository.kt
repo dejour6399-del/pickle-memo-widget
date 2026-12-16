@@ -13,7 +13,8 @@ import java.time.format.DateTimeFormatter
 
 class MemoRepository(context: Context) {
 
-    private val prefs = context.getSharedPreferences("pickle_memo_prefs", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("pickle_memo_prefs", Context.MODE_PRIVATE)
 
     // ---------- 카테고리 프로필 ----------
 
@@ -26,10 +27,16 @@ class MemoRepository(context: Context) {
                 list.add(CategoryProfile.fromJson(arr.getJSONObject(i)))
             }
             if (list.isNotEmpty()) {
+                var changed = false
                 if (list.none { it.name == AccountVault.ACCOUNT_CATEGORY }) {
                     list.add(CategoryProfile(AccountVault.ACCOUNT_CATEGORY, "#52D6C7", "bell"))
-                    saveProfiles(list)
+                    changed = true
                 }
+                if (list.none { it.name == GEM_WORK_CATEGORY }) {
+                    list.add(CategoryProfile(GEM_WORK_CATEGORY, "#8FB8D8", "work"))
+                    changed = true
+                }
+                if (changed) saveProfiles(list)
                 return list
             }
         }
@@ -205,64 +212,121 @@ class MemoRepository(context: Context) {
             category = category,
             isStarred = isStarred,
             subItems = subItems,
-            photoPaths = photoPaths
+            photoPaths = photoPaths,
+            isDriveDirty = (category == GEM_WORK_CATEGORY)
         )
         val current = getRawMemos().toMutableList()
         current.add(0, newItem)
         saveAll(current)
         setLastSelectedCategory(category)
+        if (category == GEM_WORK_CATEGORY) {
+            DriveSyncManager.syncPendingAsync(appContext)
+        }
         return newItem
     }
 
     fun updateMemo(updated: MemoItem): MemoItem {
         val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-        val finalItem = updated.copy(updatedAtIso = nowIso)
         val current = getRawMemos().toMutableList()
         val idx = current.indexOfFirst { it.id == updated.id }
-        if (idx != -1) {
-            current[idx] = finalItem
-            saveAll(current)
+        if (idx == -1) return updated
+
+        val old = current[idx]
+        val wasGem = old.category == GEM_WORK_CATEGORY
+        val isGem = updated.category == GEM_WORK_CATEGORY
+        val finalItem = updated.copy(
+            updatedAtIso = nowIso,
+            isDriveDirty = if (isGem) true else false
+        )
+        current[idx] = finalItem
+        saveAll(current)
+
+        if (wasGem && !isGem) {
+            addPendingDriveDeleteId(finalItem.id)
+        }
+        if (wasGem || isGem) {
+            DriveSyncManager.syncPendingAsync(appContext)
         }
         return finalItem
     }
 
-    fun toggleDone(id: String): MemoItem? {
+    fun toggleDone(id: String, autoSyncDrive: Boolean = true): MemoItem? {
         val current = getRawMemos().toMutableList()
         val idx = current.indexOfFirst { it.id == id }
         if (idx == -1) return null
         val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
         val nextDone = !current[idx].isDone
+        val isGem = current[idx].category == GEM_WORK_CATEGORY
         val updated = current[idx].copy(
             isDone = nextDone,
             completedAtIso = if (nextDone) nowIso else null,
-            updatedAtIso = nowIso
+            updatedAtIso = nowIso,
+            isDriveDirty = if (isGem) true else current[idx].isDriveDirty
         )
         current[idx] = updated
         saveAll(current)
+        if (isGem && autoSyncDrive) {
+            DriveSyncManager.syncPendingAsync(appContext)
+        }
         return updated
     }
 
     fun deleteMemos(ids: Set<String>) {
         val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+        var touchedGem = false
         val updated = getRawMemos().map {
-            if (ids.contains(it.id)) it.copy(isDeleted = true, deletedAtIso = nowIso) else it
+            if (ids.contains(it.id)) {
+                val isGem = it.category == GEM_WORK_CATEGORY
+                if (isGem) touchedGem = true
+                it.copy(
+                    isDeleted = true,
+                    deletedAtIso = nowIso,
+                    updatedAtIso = nowIso,
+                    isDriveDirty = if (isGem) true else it.isDriveDirty
+                )
+            } else it
         }
         saveAll(updated)
+        if (touchedGem) DriveSyncManager.syncPendingAsync(appContext)
     }
 
     fun restoreMemo(id: String) {
+        val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+        var touchedGem = false
         val updated = getRawMemos().map {
-            if (it.id == id) it.copy(isDeleted = false, deletedAtIso = null) else it
+            if (it.id == id) {
+                val isGem = it.category == GEM_WORK_CATEGORY
+                if (isGem) touchedGem = true
+                it.copy(
+                    isDeleted = false,
+                    deletedAtIso = null,
+                    updatedAtIso = nowIso,
+                    isDriveDirty = if (isGem) true else it.isDriveDirty
+                )
+            } else it
         }
         saveAll(updated)
+        if (touchedGem) DriveSyncManager.syncPendingAsync(appContext)
     }
 
     fun permanentlyDeleteMemo(id: String) {
-        saveAll(getRawMemos().filterNot { it.id == id })
+        val raw = getRawMemos()
+        val target = raw.firstOrNull { it.id == id }
+        saveAll(raw.filterNot { it.id == id })
+        if (target?.category == GEM_WORK_CATEGORY) {
+            addPendingDriveDeleteId(id)
+            DriveSyncManager.syncPendingAsync(appContext)
+        }
     }
 
     fun emptyTrash() {
-        saveAll(getRawMemos().filterNot { it.isDeleted })
+        val raw = getRawMemos()
+        val gemIds = raw.filter { it.isDeleted && it.category == GEM_WORK_CATEGORY }.map { it.id }
+        saveAll(raw.filterNot { it.isDeleted })
+        if (gemIds.isNotEmpty()) {
+            gemIds.forEach { addPendingDriveDeleteId(it) }
+            DriveSyncManager.syncPendingAsync(appContext)
+        }
     }
 
     fun bulkImportLines(rawText: String, category: String): Int {
@@ -289,7 +353,8 @@ class MemoRepository(context: Context) {
                             dateIso = "",
                             createdAtIso = nowIso,
                             updatedAtIso = nowIso,
-                            category = category
+                            category = category,
+                            isDriveDirty = (category == GEM_WORK_CATEGORY)
                         )
                     )
                 }
@@ -298,6 +363,9 @@ class MemoRepository(context: Context) {
         if (createdItems.isEmpty()) return 0
         existing.addAll(0, createdItems)
         saveAll(existing)
+        if (category == GEM_WORK_CATEGORY) {
+            DriveSyncManager.syncPendingAsync(appContext)
+        }
         return createdItems.size
     }
 
@@ -348,6 +416,44 @@ class MemoRepository(context: Context) {
             current[idx] = current[idx].copy(isSyncedToNotion = true, notionPageId = notionPageId)
             saveAll(current)
         }
+    }
+
+    // ---------- Gem's 업무 Drive 동기화 ----------
+
+    fun getDriveWebhookUrl(): String = prefs.getString(KEY_DRIVE_WEBHOOK_URL, "") ?: ""
+    fun getDriveWebhookSecret(): String = prefs.getString(KEY_DRIVE_WEBHOOK_SECRET, "") ?: ""
+
+    fun saveDriveWebhookConfig(url: String, secret: String) {
+        prefs.edit()
+            .putString(KEY_DRIVE_WEBHOOK_URL, url.trim())
+            .putString(KEY_DRIVE_WEBHOOK_SECRET, secret.trim())
+            .apply()
+    }
+
+    fun getDirtyDriveMemos(): List<MemoItem> =
+        getRawMemos().filter { it.category == GEM_WORK_CATEGORY && it.isDriveDirty }
+
+    fun markDriveSynced(id: String) {
+        val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+        val current = getRawMemos().toMutableList()
+        val idx = current.indexOfFirst { it.id == id }
+        if (idx != -1) {
+            current[idx] = current[idx].copy(isDriveDirty = false, driveSyncedAtIso = nowIso)
+            saveAll(current)
+        }
+    }
+
+    fun getPendingDriveDeleteIds(): Set<String> =
+        prefs.getStringSet(KEY_DRIVE_PENDING_DELETES, emptySet())?.toSet() ?: emptySet()
+
+    fun addPendingDriveDeleteId(id: String) {
+        val next = getPendingDriveDeleteIds().toMutableSet().apply { add(id) }
+        prefs.edit().putStringSet(KEY_DRIVE_PENDING_DELETES, next).apply()
+    }
+
+    fun removePendingDriveDeleteId(id: String) {
+        val next = getPendingDriveDeleteIds().toMutableSet().apply { remove(id) }
+        prefs.edit().putStringSet(KEY_DRIVE_PENDING_DELETES, next).apply()
     }
 
     // ---------- 최근 검색어 ----------
@@ -405,9 +511,11 @@ class MemoRepository(context: Context) {
 
     companion object {
         const val FILTER_ALL = "전체"
+        const val GEM_WORK_CATEGORY = "Gem's 업무"
         val DEFAULT_PROFILES = listOf(
             CategoryProfile("할 일", "#DC9496", "bell"),
             CategoryProfile("아이디어", "#E8B96A", "bulb"),
+            CategoryProfile(GEM_WORK_CATEGORY, "#8FB8D8", "work"),
             CategoryProfile("계정", "#E5A07D", "bell"),
             CategoryProfile("미분류", "#B4A3CF", "list")
         )
@@ -418,5 +526,8 @@ class MemoRepository(context: Context) {
         private const val KEY_RECENT_SEARCHES = "recent_searches_json"
         private const val KEY_NOTION_TOKEN = "notion_token"
         private const val KEY_NOTION_DB_ID = "notion_database_id"
+        private const val KEY_DRIVE_WEBHOOK_URL = "drive_webhook_url"
+        private const val KEY_DRIVE_WEBHOOK_SECRET = "drive_webhook_secret"
+        private const val KEY_DRIVE_PENDING_DELETES = "drive_pending_delete_ids"
     }
 }

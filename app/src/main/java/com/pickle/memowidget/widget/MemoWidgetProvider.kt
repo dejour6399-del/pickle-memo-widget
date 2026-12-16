@@ -31,8 +31,17 @@ class MemoWidgetProvider : AppWidgetProvider() {
         when (intent.action) {
             ACTION_TOGGLE_DONE -> {
                 val memoId = intent.getStringExtra(EXTRA_MEMO_ID) ?: return
-                MemoRepository(context).toggleDone(memoId)
+                val repo = MemoRepository(context)
+                val updated = repo.toggleDone(memoId, autoSyncDrive = false)
                 refreshAllWidgets(context)
+                if (updated?.category == MemoRepository.GEM_WORK_CATEGORY) {
+                    val pendingResult = goAsync()
+                    com.pickle.memowidget.data.DriveSyncManager.syncPendingAsync(
+                        context.applicationContext
+                    ) { _, _ ->
+                        pendingResult.finish()
+                    }
+                }
             }
             ACTION_CYCLE_CATEGORY -> {
                 val widgetId = intent.getIntExtra(

@@ -204,6 +204,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         addPillItem("지금 동기화") { syncPendingToNotion() }
+        addPillItem("Gem's 업무 Drive 동기화") { syncAllGemWorkToDrive() }
         addPillItem("테마 전환") { cycleDashboardTheme() }
         addPillItem("카테고리 추가") { startActivity(Intent(this, CategoryEditActivity::class.java)) }
         addPillItem("메모 일괄 가져오기") { showBulkImportDialog() }
@@ -212,6 +213,7 @@ class MainActivity : AppCompatActivity() {
         addPillItem(trashLabel) { startActivity(Intent(this, TrashActivity::class.java)) }
         addPillItem("계정 잠금 PIN (4자리)") { showAccountPinDialog() }
         addPillItem("노션 연동 설정") { showNotionSettingsDialog() }
+        addPillItem("Drive 연동 설정 (Gem's 업무)") { showDriveSettingsDialog() }
 
         popup.showAsDropDown(anchor, (-210 * density).toInt(), (8 * density).toInt())
     }
@@ -628,7 +630,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val pending = repo.getAllMemos().filter { !it.isSyncedToNotion && it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY }
+        val pending = repo.getAllMemos().filter {
+            !it.isSyncedToNotion &&
+                it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
+                it.category != MemoRepository.GEM_WORK_CATEGORY
+        }
         if (pending.isEmpty()) {
             Toast.makeText(this, "모든 메모가 이미 동기화되었습니다.", Toast.LENGTH_SHORT).show()
             return
@@ -686,6 +692,73 @@ class MainActivity : AppCompatActivity() {
             repo.saveNotionConfig(editToken.text.toString(), editDbId.text.toString())
             dlg.dismiss()
             Toast.makeText(this, "설정이 저장되었습니다.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun syncAllGemWorkToDrive() {
+        if (repo.getDriveWebhookUrl().isBlank() || repo.getDriveWebhookSecret().isBlank()) {
+            Toast.makeText(this, "먼저 Drive 연동 설정을 입력해 주세요.", Toast.LENGTH_SHORT).show()
+            showDriveSettingsDialog()
+            return
+        }
+        lifecycleScope.launch {
+            com.pickle.memowidget.data.DriveSyncManager.syncAllGemWorkNow(this@MainActivity)
+                .onSuccess { count ->
+                    Toast.makeText(this@MainActivity, "Gem's 업무 ${count}건 Drive 동기화 완료", Toast.LENGTH_SHORT).show()
+                }
+                .onFailure { err ->
+                    Toast.makeText(this@MainActivity, "Drive 동기화 실패: ${err.message}", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
+
+    private fun showDriveSettingsDialog() {
+        val density = resources.displayMetrics.density
+        val mode = currentThemeMode()
+        val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        val editUrl = com.pickle.memowidget.ui.ClayUi.styleInput(
+            EditText(this).apply {
+                hint = "GAS Web App URL (https://script.google.com/macros/s/.../exec)"
+                setText(repo.getDriveWebhookUrl())
+                textSize = 13f
+                isSingleLine = true
+            }, density, mode
+        )
+        val editSecret = com.pickle.memowidget.ui.ClayUi.styleInput(
+            EditText(this).apply {
+                hint = "Webhook Secret Token"
+                setText(repo.getDriveWebhookSecret())
+                textSize = 14f
+                isSingleLine = true
+            }, density, mode
+        )
+        container.addView(editUrl)
+        container.addView(editSecret, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = (10 * density).toInt() })
+
+        com.pickle.memowidget.ui.ClayUi.showModal(
+            context = this,
+            title = "Drive 연동 설정 (Gem's 업무)",
+            bodyView = container,
+            confirmText = "저장 후 테스트"
+        ) { dlg ->
+            val url = editUrl.text.toString().trim()
+            val secret = editSecret.text.toString().trim()
+            repo.saveDriveWebhookConfig(url, secret)
+            dlg.dismiss()
+            lifecycleScope.launch {
+                com.pickle.memowidget.data.DriveWebhookClient.testConnection(url, secret)
+                    .onSuccess { msg ->
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                        com.pickle.memowidget.data.DriveSyncManager.syncPendingAsync(this@MainActivity)
+                    }
+                    .onFailure { err ->
+                        Toast.makeText(this@MainActivity, "저장됨 · 연결 확인 실패: ${err.message}", Toast.LENGTH_LONG).show()
+                    }
+            }
         }
     }
 }

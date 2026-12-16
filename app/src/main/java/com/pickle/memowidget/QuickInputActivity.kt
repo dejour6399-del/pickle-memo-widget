@@ -488,7 +488,10 @@ class QuickInputActivity : AppCompatActivity() {
 
         MemoWidgetProvider.refreshAllWidgets(this)
 
-        if (existing == null) {
+        if (existing == null &&
+            saved.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
+            saved.category != com.pickle.memowidget.data.MemoRepository.GEM_WORK_CATEGORY
+        ) {
             val token = repo.getNotionToken()
             val dbId = repo.getNotionDatabaseId()
             if (token.isNotBlank() && dbId.isNotBlank()) {
