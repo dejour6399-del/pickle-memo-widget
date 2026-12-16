@@ -286,8 +286,8 @@ class MainActivity : AppCompatActivity() {
             elevation = 4f * density
         }
         findViewById<View>(R.id.bar_quick_add)?.apply {
-            background = com.pickle.memowidget.ui.ClayUi.pillowCard(density, mode, 29f)
-            elevation = 6f * density
+            background = com.pickle.memowidget.ui.ClayUi.cleanPill(density, mode)
+            elevation = 0f
         }
         findViewById<ImageView>(R.id.img_quick_add_plus)?.apply {
             background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode)

@@ -140,6 +140,26 @@ object ClayUi {
         }
     }
 
+    /**
+     * Single-layer rounded pill for bottom bars (no lip, no hard shadow):
+     * 28dp corners, soft surface fill and a subtle 1.2dp border per theme.
+     */
+    fun cleanPill(density: Float, mode: String): Drawable {
+        val r = 28f * density
+        val strokeW = (1.2f * density).toInt().coerceAtLeast(1)
+        val (fillCol, strokeCol) = when (mode) {
+            "sorbet" -> "#FFF6E9" to "#F2C9A4"
+            "classic" -> "#FFFFFF" to "#E5E7EB"
+            else -> "#FCF7F0" to "#E5D6C7"
+        }
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = r
+            setColor(Color.parseColor(fillCol))
+            setStroke(strokeW, Color.parseColor(strokeCol))
+        }
+    }
+
     fun clayCircle(density: Float, mode: String): Drawable {
         val lip = (2 * density).toInt().coerceAtLeast(1)
         val strokeW = (1.5f * density).toInt().coerceAtLeast(1)
@@ -317,8 +337,8 @@ object ClayUi {
                 v.background = pillowCard(density, mode, 24f)
                 v.elevation = 5f * density
             } else if (cs != null && cs == pillBgRef) {
-                v.background = pillowCard(density, mode, 28f)
-                v.elevation = 6f * density
+                v.background = cleanPill(density, mode)
+                v.elevation = 0f
             } else if (cs != null && cs == chipBgRef) {
                 v.background = clayChip(density, mode, selected = false)
             }

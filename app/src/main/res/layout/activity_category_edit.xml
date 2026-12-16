@@ -109,7 +109,7 @@
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:background="@drawable/bg_pill_bar"
-        android:elevation="4dp"
+        android:elevation="0dp"
         android:gravity="center"
         android:orientation="horizontal">
 

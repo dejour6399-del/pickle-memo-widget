@@ -158,7 +158,7 @@
         android:layout_marginLeft="8dp"
         android:layout_marginRight="8dp"
         android:background="@drawable/bg_pill_bar"
-        android:elevation="6dp"
+        android:elevation="0dp"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingLeft="12dp"
