@@ -36,7 +36,7 @@
                 android:paddingEnd="10dp"
                 android:text="전체 ▾"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
