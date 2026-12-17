@@ -15,17 +15,23 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.pickle.memowidget.data.AccountVault
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.data.NotionClient
 import com.pickle.memowidget.model.CategoryProfile
 import com.pickle.memowidget.model.MemoItem
+import com.pickle.memowidget.ui.ClayUi
 import com.pickle.memowidget.widget.MemoWidgetProvider
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var repo: MemoRepository
+    private var uiEditMode: Boolean = false
 
+    private lateinit var btnEditUi: TextView
     private lateinit var txtCountToday: TextView
     private lateinit var txtCountUpcoming: TextView
     private lateinit var txtCountImportant: TextView
@@ -39,7 +45,9 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         repo = MemoRepository(this)
+        uiEditMode = repo.isUiEditMode()
 
+        btnEditUi = findViewById(R.id.btn_dash_edit_ui)
         txtCountToday = findViewById(R.id.txt_count_today)
         txtCountUpcoming = findViewById(R.id.txt_count_upcoming)
         txtCountImportant = findViewById(R.id.txt_count_important)
@@ -66,6 +74,10 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.txt_dash_title)?.setOnClickListener {
             cycleDashboardTheme()
+        }
+
+        btnEditUi.setOnClickListener {
+            toggleUiEditMode()
         }
 
         findViewById<View>(R.id.btn_dash_search).setOnClickListener {
@@ -204,6 +216,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         addPillItem("지금 동기화") { syncPendingToNotion() }
+        addPillItem(if (uiEditMode) "✓ UI 편집 모드 끄기" else "✎ UI 편집 모드 켜기") { toggleUiEditMode() }
         addPillItem("Gem's 업무 Drive 동기화") { syncAllGemWorkToDrive() }
         addPillItem("테마 전환") { cycleDashboardTheme() }
         addPillItem("카테고리 추가") { startActivity(Intent(this, CategoryEditActivity::class.java)) }
@@ -218,6 +231,18 @@ class MainActivity : AppCompatActivity() {
         popup.showAsDropDown(anchor, (-210 * density).toInt(), (8 * density).toInt())
     }
 
+    private fun toggleUiEditMode() {
+        uiEditMode = !uiEditMode
+        repo.setUiEditMode(uiEditMode)
+        applyDashboardTheme()
+        refreshDashboard()
+        Toast.makeText(
+            this,
+            if (uiEditMode) "✎ UI 편집 모드 ON — 카테고리를 눌러 편집하거나 순서를 옮기세요." else "UI 편집 모드를 종료했어요.",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
     private fun cycleDashboardTheme() {
         val prefs = getSharedPreferences("pickle_theme_prefs", MODE_PRIVATE)
         val next = when (prefs.getString("theme", "clay")) {
@@ -228,6 +253,7 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putString("theme", next).apply()
         applyDashboardTheme()
         refreshDashboard()
+        MemoWidgetProvider.refreshAllWidgets(this)
         val label = when (next) {
             "sorbet" -> "Sunset Sorbet 테마"
             "classic" -> "클래식 테마"
@@ -276,6 +302,14 @@ class MainActivity : AppCompatActivity() {
                 background = com.pickle.memowidget.ui.ClayUi.pillowCard(density, mode, 26f)
                 elevation = 5f * density
             }
+        }
+        btnEditUi.apply {
+            text = if (uiEditMode) "✓ 편집 완료" else "✎ UI 편집"
+            background = ClayUi.clayChip(density, mode, selected = uiEditMode)
+            setTextColor(
+                if (uiEditMode) Color.WHITE else Color.parseColor(ClayUi.inkHex(mode))
+            )
+            elevation = 3f * density
         }
         findViewById<View>(R.id.btn_dash_search)?.apply {
             background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode)
@@ -385,11 +419,60 @@ class MainActivity : AppCompatActivity() {
                         icon.setPadding(pOrb, pOrb, pOrb, pOrb)
                     }
                     icon.clearColorFilter()
-                    name.text = profile.name
-                    count.text = repo.countByCategory(profile.name).toString()
+                    name.text = if (uiEditMode) "✎ ${profile.name}" else profile.name
+                    count.text = if (uiEditMode) "편집" else repo.countByCategory(profile.name).toString()
+
+                    if (uiEditMode && card is LinearLayout) {
+                        val ctrlRow = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = android.view.Gravity.END
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply { topMargin = (6 * density).toInt() }
+                        }
+                        val btnPrev = TextView(this).apply {
+                            text = "◀"
+                            textSize = 11f
+                            setTextColor(Color.parseColor(ClayUi.inkHex(tMode)))
+                            background = ClayUi.clayChip(density, tMode, selected = false)
+                            setPadding((8 * density).toInt(), (2 * density).toInt(), (8 * density).toInt(), (2 * density).toInt())
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply { marginEnd = (6 * density).toInt() }
+                            setOnClickListener {
+                                if (repo.moveCategory(profile.name, -1)) {
+                                    MemoWidgetProvider.refreshAllWidgets(this@MainActivity)
+                                    renderCategoryCards()
+                                }
+                            }
+                        }
+                        val btnNext = TextView(this).apply {
+                            text = "▶"
+                            textSize = 11f
+                            setTextColor(Color.parseColor(ClayUi.inkHex(tMode)))
+                            background = ClayUi.clayChip(density, tMode, selected = false)
+                            setPadding((8 * density).toInt(), (2 * density).toInt(), (8 * density).toInt(), (2 * density).toInt())
+                            setOnClickListener {
+                                if (repo.moveCategory(profile.name, 1)) {
+                                    MemoWidgetProvider.refreshAllWidgets(this@MainActivity)
+                                    renderCategoryCards()
+                                }
+                            }
+                        }
+                        ctrlRow.addView(btnPrev)
+                        ctrlRow.addView(btnNext)
+                        card.addView(ctrlRow)
+                    }
 
                     card.setOnClickListener {
-                        if (profile.name == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
+                        if (uiEditMode) {
+                            val editIntent = Intent(this, CategoryEditActivity::class.java).apply {
+                                putExtra(CategoryEditActivity.EXTRA_EDIT_CATEGORY_NAME, profile.name)
+                            }
+                            startActivity(editIntent)
+                        } else if (profile.name == AccountVault.ACCOUNT_CATEGORY && !AccountVault.isSessionUnlocked) {
                             promptAccountUnlock {
                                 openList(MemoListActivity.MODE_CATEGORY, profile.name, profile.name)
                             }
@@ -443,7 +526,8 @@ class MainActivity : AppCompatActivity() {
         val imgThumb = view.findViewById<ImageView>(R.id.img_card_thumb)
 
         imgCheck.setImageResource(if (memo.isDone) R.drawable.ic_sub_checked else R.drawable.ic_sub_unchecked)
-        txtTitle.text = if (memo.isStarred) "${memo.content} ★" else memo.content
+        val conflictPrefix = if (memo.hasConflict) "⚠️ [충돌] " else ""
+        txtTitle.text = conflictPrefix + if (memo.isStarred) "${memo.content} ★" else memo.content
 
         txtDate.visibility = View.GONE
 
@@ -584,11 +668,41 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun exportBackupViaShare() {
-        val json = repo.exportBackupJson()
+        // 보안 이중 차단: JSON 백업 내보내기에서 계정(AccountVault.ACCOUNT_CATEGORY) 항목 완전 제외
+        val rawJson = repo.exportBackupJson()
+        val sanitizedJson = try {
+            val root = JSONObject(rawJson)
+            val safeMemos = JSONArray()
+            val memosArr = root.optJSONArray("memos")
+            if (memosArr != null) {
+                for (i in 0 until memosArr.length()) {
+                    val item = memosArr.getJSONObject(i)
+                    if (item.optString("category", "") != AccountVault.ACCOUNT_CATEGORY) {
+                        safeMemos.put(item)
+                    }
+                }
+            }
+            root.put("memos", safeMemos)
+            val safeCats = JSONArray()
+            val catsArr = root.optJSONArray("categories")
+            if (catsArr != null) {
+                for (i in 0 until catsArr.length()) {
+                    val c = catsArr.getJSONObject(i)
+                    if (c.optString("name", "") != AccountVault.ACCOUNT_CATEGORY) {
+                        safeCats.put(c)
+                    }
+                }
+            }
+            root.put("categories", safeCats)
+            root.toString(2)
+        } catch (_: Exception) {
+            rawJson
+        }
+        Toast.makeText(this, "계정 카테고리는 보안상 백업에서 제외되었어요.", Toast.LENGTH_SHORT).show()
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "MY TODO 백업 JSON")
-            putExtra(Intent.EXTRA_TEXT, json)
+            putExtra(Intent.EXTRA_SUBJECT, "MY TODO 백업 JSON (계정 제외)")
+            putExtra(Intent.EXTRA_TEXT, sanitizedJson)
         }
         startActivity(Intent.createChooser(intent, "백업 JSON 공유/저장"))
     }
@@ -623,37 +737,76 @@ class MainActivity : AppCompatActivity() {
 
     private fun syncPendingToNotion() {
         val token = repo.getNotionToken()
-        val dbId = repo.getNotionDatabaseId()
-        if (token.isBlank() || dbId.isBlank()) {
+        val dsId = NotionClient.resolveDataSourceId(repo.getNotionDatabaseId())
+        if (token.isBlank() || dsId.isBlank()) {
             Toast.makeText(this, "먼저 노션 설정을 입력해 주세요.", Toast.LENGTH_SHORT).show()
             showNotionSettingsDialog()
             return
         }
 
-        val pending = repo.getAllMemos().filter {
-            !it.isSyncedToNotion &&
-                it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
+        val syncEligible = repo.getAllMemos().filter {
+            it.category != AccountVault.ACCOUNT_CATEGORY &&
                 it.category != MemoRepository.GEM_WORK_CATEGORY
         }
-        if (pending.isEmpty()) {
-            Toast.makeText(this, "모든 메모가 이미 동기화되었습니다.", Toast.LENGTH_SHORT).show()
+        if (syncEligible.isEmpty()) {
+            Toast.makeText(this, "노션 동기화 대상 메모가 없어요.", Toast.LENGTH_SHORT).show()
             return
         }
 
         lifecycleScope.launch {
-            var successCount = 0
-            pending.forEach { memo ->
-                NotionClient.createMemoPage(token, dbId, memo).onSuccess { pageId ->
-                    repo.markSynced(memo.id, pageId)
-                    successCount++
+            var pushedCount = 0
+            var pulledCount = 0
+            var conflictCount = 0
+
+            // 1) Pull: 이미 연동된 메모의 last_edited_time 비교 및 충돌 감지
+            val syncedWithId = syncEligible.filter { !it.notionPageId.isNullOrBlank() }
+            val needPushIds = mutableSetOf<String>()
+            syncedWithId.forEach { memo ->
+                NotionClient.pullMemoUpdate(token, memo).onSuccess { pullRes ->
+                    when {
+                        pullRes.conflictDetected -> {
+                            repo.markConflict(memo.id, true)
+                            conflictCount++
+                        }
+                        pullRes.updatedFromRemote -> {
+                            repo.applyPulledMemo(pullRes.memo)
+                            pulledCount++
+                        }
+                        pullRes.needsPush -> {
+                            needPushIds.add(memo.id)
+                        }
+                    }
                 }
             }
+
+            // 2) Push (Upsert): 미동기화 또는 로컬 변경 메모만 전송 (충돌 메모는 덮어쓰지 않음)
+            val pushTargets = repo.getAllMemos().filter {
+                it.category != AccountVault.ACCOUNT_CATEGORY &&
+                    it.category != MemoRepository.GEM_WORK_CATEGORY &&
+                    !it.hasConflict &&
+                    (!it.isSyncedToNotion || needPushIds.contains(it.id))
+            }
+            pushTargets.forEach { memo ->
+                NotionClient.upsertMemoPage(token, dsId, memo).onSuccess { syncRes ->
+                    repo.markSynced(
+                        id = memo.id,
+                        notionPageId = syncRes.pageId,
+                        notionLastEditedTime = syncRes.lastEditedTime,
+                        brand = syncRes.classification.brand,
+                        taskType = syncRes.classification.taskType,
+                        contentHash = syncRes.contentHash
+                    )
+                    pushedCount++
+                }
+            }
+
             MemoWidgetProvider.refreshAllWidgets(this@MainActivity)
-            Toast.makeText(
-                this@MainActivity,
-                "${successCount}/${pending.size}건 노션 동기화 완료",
-                Toast.LENGTH_SHORT
-            ).show()
+            refreshDashboard()
+            val msg = buildString {
+                append("노션 양방향 동기화 완료 · 전송 ${pushedCount}건 · 반영 ${pulledCount}건")
+                if (conflictCount > 0) append(" · 충돌 ${conflictCount}건(수동 확인 필요)")
+            }
+            Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -671,8 +824,8 @@ class MainActivity : AppCompatActivity() {
         )
         val editDbId = com.pickle.memowidget.ui.ClayUi.styleInput(
             EditText(this).apply {
-                hint = "Notion Database ID (32자리)"
-                setText(repo.getNotionDatabaseId())
+                hint = "WORK Data Source ID (기본: ${NotionClient.DEFAULT_WORK_DATA_SOURCE_ID})"
+                setText(repo.getNotionDatabaseId().ifBlank { NotionClient.DEFAULT_WORK_DATA_SOURCE_ID })
                 textSize = 14f
                 isSingleLine = true
             }, density, mode

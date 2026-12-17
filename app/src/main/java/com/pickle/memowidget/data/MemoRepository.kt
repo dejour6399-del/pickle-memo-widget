@@ -80,6 +80,24 @@ class MemoRepository(context: Context) {
         return true
     }
 
+    fun moveCategory(name: String, delta: Int): Boolean {
+        val current = getCategoryProfiles().toMutableList()
+        val idx = current.indexOfFirst { it.name == name }
+        if (idx == -1) return false
+        val target = (idx + delta).coerceIn(0, current.lastIndex)
+        if (target == idx) return false
+        val item = current.removeAt(idx)
+        current.add(target, item)
+        saveProfiles(current)
+        return true
+    }
+
+    fun isUiEditMode(): Boolean = prefs.getBoolean(KEY_UI_EDIT_MODE, false)
+
+    fun setUiEditMode(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_UI_EDIT_MODE, enabled).apply()
+    }
+
     private fun saveProfiles(list: List<CategoryProfile>) {
         val arr = JSONArray()
         list.forEach { arr.put(it.toJson()) }
@@ -107,7 +125,8 @@ class MemoRepository(context: Context) {
     }
 
     fun cycleWidgetCategory(widgetId: Int): WidgetConfig {
-        val options = listOf(FILTER_ALL) + getCategories()
+        val visibleCats = getCategories().filter { it != AccountVault.ACCOUNT_CATEGORY }
+        val options = listOf(FILTER_ALL) + visibleCats
         val current = getWidgetConfig(widgetId)
         val nextIdx = (options.indexOf(current.category) + 1) % options.size
         val updated = current.copy(category = options[nextIdx])
@@ -208,7 +227,7 @@ class MemoRepository(context: Context) {
         photoPaths: List<String> = emptyList()
     ): MemoItem {
         val nowIso = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-        val newItem = MemoItem(
+        val baseItem = MemoItem(
             content = content.trim(),
             dateIso = dateIso,
             timeText = timeText,
@@ -216,10 +235,17 @@ class MemoRepository(context: Context) {
             createdAtIso = nowIso,
             updatedAtIso = nowIso,
             category = category,
+            source = MemoItem.SOURCE_MY_TODO,
             isStarred = isStarred,
             subItems = subItems,
             photoPaths = photoPaths,
             isDriveDirty = (category == GEM_WORK_CATEGORY)
+        )
+        val classified = NotionClient.classifyMemo(baseItem)
+        val newItem = baseItem.copy(
+            brand = classified.brand,
+            taskType = classified.taskType,
+            contentHash = baseItem.computeContentHash()
         )
         val current = getRawMemos().toMutableList()
         current.add(0, newItem)
@@ -240,8 +266,13 @@ class MemoRepository(context: Context) {
         val old = current[idx]
         val wasGem = old.category == GEM_WORK_CATEGORY
         val isGem = updated.category == GEM_WORK_CATEGORY
+        val classified = NotionClient.classifyMemo(updated)
         val finalItem = updated.copy(
+            brand = classified.brand,
+            taskType = classified.taskType,
+            contentHash = updated.computeContentHash(),
             updatedAtIso = nowIso,
+            isSyncedToNotion = false,
             isDriveDirty = if (isGem) true else false
         )
         current[idx] = finalItem
@@ -267,6 +298,7 @@ class MemoRepository(context: Context) {
             isDone = nextDone,
             completedAtIso = if (nextDone) nowIso else null,
             updatedAtIso = nowIso,
+            isSyncedToNotion = false,
             isDriveDirty = if (isGem) true else current[idx].isDriveDirty
         )
         current[idx] = updated
@@ -378,10 +410,15 @@ class MemoRepository(context: Context) {
     fun exportBackupJson(): String {
         val root = JSONObject()
         val catArr = JSONArray()
-        getCategoryProfiles().forEach { catArr.put(it.toJson()) }
+        getCategoryProfiles()
+            .filter { it.name != AccountVault.ACCOUNT_CATEGORY }
+            .forEach { catArr.put(it.toJson()) }
         root.put("categories", catArr)
         val memoArr = JSONArray()
-        getRawMemos().forEach { memoArr.put(it.toJson()) }
+        // 보안 규칙: 계정 카테고리는 JSON 백업 내보내기에서 완전 제외
+        getRawMemos()
+            .filter { it.category != AccountVault.ACCOUNT_CATEGORY }
+            .forEach { memoArr.put(it.toJson()) }
         root.put("memos", memoArr)
         return root.toString(2)
     }
@@ -415,11 +452,45 @@ class MemoRepository(context: Context) {
         return added
     }
 
-    fun markSynced(id: String, notionPageId: String) {
+    fun markSynced(
+        id: String,
+        notionPageId: String,
+        notionLastEditedTime: String? = null,
+        brand: String? = null,
+        taskType: String? = null,
+        contentHash: String? = null
+    ) {
         val current = getRawMemos().toMutableList()
         val idx = current.indexOfFirst { it.id == id }
         if (idx != -1) {
-            current[idx] = current[idx].copy(isSyncedToNotion = true, notionPageId = notionPageId)
+            val old = current[idx]
+            current[idx] = old.copy(
+                isSyncedToNotion = true,
+                notionPageId = notionPageId,
+                notionLastEditedTime = notionLastEditedTime ?: old.notionLastEditedTime,
+                brand = brand ?: old.brand,
+                taskType = taskType ?: old.taskType,
+                contentHash = contentHash ?: old.contentHash,
+                hasConflict = false
+            )
+            saveAll(current)
+        }
+    }
+
+    fun applyPulledMemo(pulled: MemoItem) {
+        val current = getRawMemos().toMutableList()
+        val idx = current.indexOfFirst { it.id == pulled.id }
+        if (idx != -1) {
+            current[idx] = pulled
+            saveAll(current)
+        }
+    }
+
+    fun markConflict(id: String, hasConflict: Boolean) {
+        val current = getRawMemos().toMutableList()
+        val idx = current.indexOfFirst { it.id == id }
+        if (idx != -1) {
+            current[idx] = current[idx].copy(hasConflict = hasConflict)
             saveAll(current)
         }
     }
@@ -535,5 +606,6 @@ class MemoRepository(context: Context) {
         private const val KEY_DRIVE_WEBHOOK_URL = "drive_webhook_url"
         private const val KEY_DRIVE_WEBHOOK_SECRET = "drive_webhook_secret"
         private const val KEY_DRIVE_PENDING_DELETES = "drive_pending_delete_ids"
+        private const val KEY_UI_EDIT_MODE = "ui_edit_mode_enabled"
     }
 }
