@@ -1,5 +1,5 @@
 /* MY TODO PWA — 캐시 우선(cache-first) 서비스워커 */
-var CACHE = 'mytodo-pwa-v1';
+var CACHE = 'mytodo-pwa-v2';
 var ASSETS = [
   './',
   './index.html',
