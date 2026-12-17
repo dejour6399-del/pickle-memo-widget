@@ -58,6 +58,7 @@
                 android:paddingRight="20dp">
 
                 <LinearLayout
+                    android:id="@+id/row_notion_sync"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
@@ -66,13 +67,28 @@
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="노션 동기화"
-                        android:textColor="@color/app_ink"
-                        android:textSize="16sp" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="노션 동기화"
+                            android:textColor="@color/app_ink"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/txt_notion_sync_sub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="지금 동기화 · 연동 설정"
+                            android:textColor="#3E91FF"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/sw_notion_sync"

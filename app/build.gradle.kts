@@ -11,8 +11,8 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 39
-        versionName = "1.0.0-ui-v3"
+        versionCode = 40
+        versionName = "1.0.1-notion-settings"
     }
 
     signingConfigs {

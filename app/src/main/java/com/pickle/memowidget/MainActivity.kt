@@ -19,7 +19,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.pickle.memowidget.data.MemoRepository
-import com.pickle.memowidget.data.NotionClient
 import com.pickle.memowidget.model.CategoryProfile
 import com.pickle.memowidget.model.MemoItem
 import com.pickle.memowidget.widget.MemoWidgetProvider
@@ -212,28 +211,6 @@ class MainActivity : AppCompatActivity() {
         return row
     }
 
-    /** 카테고리 드로어의 동작 행(노션 동기화·노션 설정)을 만든다. */
-    private fun buildDrawerActionRow(label: String, onClick: () -> Unit): View {
-        val d = resources.displayMetrics.density
-        return TextView(this).apply {
-            text = label
-            setTextColor(DarkUi.ink)
-            textSize = 13.5f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding((12 * d).toInt(), (11 * d).toInt(), (12 * d).toInt(), (11 * d).toInt())
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = (6 * d).toInt() }
-            background = DarkUi.circle(DarkUi.cardHi)
-            setOnClickListener {
-                findViewById<View>(R.id.drawer_backdrop)?.visibility = View.GONE
-                onClick()
-            }
-        }
-    }
-
     private fun showDashboardMenu(@Suppress("UNUSED_PARAMETER") anchor: View) {
         val backdrop = findViewById<View>(R.id.drawer_backdrop) ?: return
         val sumBox = findViewById<LinearLayout>(R.id.drawer_summary_container) ?: return
@@ -274,12 +251,7 @@ class MainActivity : AppCompatActivity() {
             })
         }
 
-        // 노션 동기화·노션 설정은 드로어 안의 동작 행으로 유지한다.
-        val actionBox = findViewById<LinearLayout>(R.id.drawer_actions_container)
-        actionBox?.removeAllViews()
-        actionBox?.addView(buildDrawerActionRow("노션 지금 동기화") { syncPendingToNotion() })
-        actionBox?.addView(buildDrawerActionRow("노션 연동 설정") { showNotionSettingsDialog() })
-
+        // 노션 동기화·노션 설정은 드로어에서 뺐다 → 리마인더 설정의 '노션 동기화' 행에서 처리한다.
         val openSettings = {
             backdrop.visibility = View.GONE
             settingsLauncher.launch(Intent(this, SettingsActivity::class.java))
@@ -596,114 +568,6 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Toast.makeText(this, "올바른 JSON 형식이 아니에요.", Toast.LENGTH_SHORT).show()
             }
-        }
-    }
-
-    private fun syncPendingToNotion() {
-        val token = repo.getNotionToken()
-        val dsId = NotionClient.resolveDataSourceId(repo.getNotionDatabaseId())
-        if (token.isBlank() || dsId.isBlank()) {
-            Toast.makeText(this, "먼저 노션 설정을 입력해 주세요.", Toast.LENGTH_SHORT).show()
-            showNotionSettingsDialog()
-            return
-        }
-
-        val syncEligible = repo.getAllMemos().filter {
-            it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
-                it.category != MemoRepository.GEM_WORK_CATEGORY
-        }
-        if (syncEligible.isEmpty()) {
-            Toast.makeText(this, "동기화할 메모가 없습니다.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        lifecycleScope.launch {
-            var pushedCount = 0
-            var pulledCount = 0
-            var conflictCount = 0
-
-            // 1) 이미 연결된 페이지는 노션 변경을 먼저 당겨온다 (양방향 동기화)
-            val syncedWithId = syncEligible.filter { !it.notionPageId.isNullOrBlank() }
-            val needPushIds = mutableSetOf<String>()
-            syncedWithId.forEach { memo ->
-                NotionClient.pullMemoUpdate(token, memo).onSuccess { pullRes ->
-                    when {
-                        pullRes.conflictDetected -> {
-                            repo.markConflict(memo.id, true)
-                            conflictCount++
-                        }
-                        pullRes.updatedFromRemote -> {
-                            repo.applyPulledMemo(pullRes.memo)
-                            pulledCount++
-                        }
-                        pullRes.needsPush -> {
-                            needPushIds.add(memo.id)
-                        }
-                    }
-                }
-            }
-
-            // 2) 새 메모·바뀐 메모를 노션으로 올린다
-            val pushTargets = repo.getAllMemos().filter {
-                it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
-                    it.category != MemoRepository.GEM_WORK_CATEGORY &&
-                    !it.hasConflict &&
-                    (!it.isSyncedToNotion || needPushIds.contains(it.id))
-            }
-            pushTargets.forEach { memo ->
-                NotionClient.upsertMemoPage(token, dsId, memo).onSuccess { syncRes ->
-                    repo.markSynced(
-                        id = memo.id,
-                        notionPageId = syncRes.pageId,
-                        notionLastEditedTime = syncRes.lastEditedTime,
-                        brand = syncRes.classification.brand,
-                        taskType = syncRes.classification.taskType,
-                        contentHash = syncRes.contentHash
-                    )
-                    pushedCount++
-                }
-            }
-
-            MemoWidgetProvider.refreshAllWidgets(this@MainActivity)
-            refreshDashboard()
-            val msg = buildString {
-                append("노션 동기화 완료 · 전송 ${pushedCount}건 · 반영 ${pulledCount}건")
-                if (conflictCount > 0) append(" · 충돌 ${conflictCount}건")
-            }
-            Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun showNotionSettingsDialog() {
-        val density = resources.displayMetrics.density
-        val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val editToken = DarkUi.styleInput(EditText(this).apply {
-                hint = "Notion Integration Token (secret_...)"
-                setText(repo.getNotionToken())
-                textSize = 14f
-                isSingleLine = true
-            }, density)
-        val editDbId = DarkUi.styleInput(EditText(this).apply {
-                hint = "Notion Database ID (32자리)"
-                setText(repo.getNotionDatabaseId())
-                textSize = 14f
-                isSingleLine = true
-            }, density)
-        container.addView(editToken)
-        container.addView(editDbId, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = (10 * density).toInt() })
-
-        DarkUi.showModal(
-            context = this,
-            title = "노션 연동 설정",
-            bodyView = container,
-            confirmText = "저장"
-        ) { dlg ->
-            repo.saveNotionConfig(editToken.text.toString(), editDbId.text.toString())
-            dlg.dismiss()
-            Toast.makeText(this, "설정이 저장되었습니다.", Toast.LENGTH_SHORT).show()
         }
     }
 
