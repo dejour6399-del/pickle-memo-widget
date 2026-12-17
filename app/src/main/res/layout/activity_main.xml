@@ -72,7 +72,7 @@
         android:layout_below="@id/dash_top_bar"
         android:layout_marginTop="8dp"
         android:clipToPadding="false"
-        android:paddingBottom="80dp"
+        android:paddingBottom="116dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -418,11 +418,14 @@
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
         android:layout_marginEnd="4dp"
+        android:layout_marginBottom="36dp"
         android:background="@drawable/bg_fab"
         android:contentDescription="메모 추가"
-        android:elevation="6dp"
+        android:elevation="0dp"
+        android:outlineProvider="none"
         android:padding="16dp"
-        android:src="@drawable/ic_plus" />
+        android:src="@drawable/ic_plus"
+        android:stateListAnimator="@null" />
 
     <!-- 점 3개(⋮) 클릭 시 열리는 사이드 드로어 패널 (48706.jpg) -->
     <FrameLayout
