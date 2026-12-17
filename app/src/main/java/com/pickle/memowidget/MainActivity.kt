@@ -290,8 +290,12 @@ class MainActivity : AppCompatActivity() {
             elevation = 0f
         }
         findViewById<ImageView>(R.id.img_quick_add_plus)?.apply {
-            background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode)
-            setColorFilter(Color.parseColor(com.pickle.memowidget.ui.ClayUi.inkHex(mode)))
+            // 핵심: 메인 + 버튼은 테마와 무관하게 파스텔 핑크 FAB(bg_fab + ic_plus)을 유지한다.
+            setBackgroundResource(R.drawable.bg_fab)
+            setImageResource(R.drawable.ic_plus)
+            clearColorFilter()
+            setPadding((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
+            elevation = 0f
         }
 
         val imgToday = findViewById<ImageView>(R.id.img_sum_today)
