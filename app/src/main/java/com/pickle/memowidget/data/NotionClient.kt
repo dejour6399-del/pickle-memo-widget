@@ -399,10 +399,9 @@ object NotionClient {
             LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
         }
         val summaryText = buildString {
-            append("[프로젝트: ").append(classification.notionField).append("] ")
-            append("[날짜: ").append(safeDate).append("] ")
-            append("[브랜드: ").append(classification.brand).append("] ")
-            append("[태그: ").append(memo.category).append("] ")
+            append("[프로젝트] ").append(classification.notionField).append("\n")
+            append("[날짜] ").append(safeDate).append("\n")
+            append("[태그] ").append(classification.brand).append(", ").append(memo.category).append("\n")
             append("[sync-key: ").append(clientUuid).append("] ")
             append("[hash: ").append(contentHash).append("]")
             if (memo.photoPaths.isNotEmpty()) {
