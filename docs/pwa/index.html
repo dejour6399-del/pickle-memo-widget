@@ -379,6 +379,7 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   [hidden], .hidden { display: none !important; }
+  .sr-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
 <body>
@@ -924,7 +925,7 @@
         '<p class="sheet-desc">메모와 카테고리를 파일 하나로 내보내거나, 그 파일에서 다시 불러올 수 있어요. 내용은 이 기기의 브라우저에만 저장됩니다.</p>' +
         '<button class="big-btn primary" data-act="export-backup">파일로 내보내기</button>' +
         '<button class="big-btn" data-act="pick-import">JSON 파일에서 불러오기</button>' +
-        '<input id="import-file" type="file" accept="application/json,.json" hidden>' +
+        '<input id="import-file" class="sr-file" type="file" accept="application/json,.json" aria-label="JSON 백업 파일 선택">' +
         '<button class="big-btn ghost" data-act="sheet-close">닫기</button>' +
         '</div></div>';
     } else if (ms.kind === 'catselect') {
