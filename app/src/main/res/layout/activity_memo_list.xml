@@ -3,6 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/app_bg"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:paddingLeft="16dp"
     android:paddingTop="14dp"
     android:paddingRight="16dp"
@@ -81,7 +83,9 @@
         android:id="@+id/list_bottom_slot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true">
+        android:layout_alignParentBottom="true"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <ImageView
             android:id="@+id/bar_list_quick_add"
@@ -89,11 +93,14 @@
             android:layout_height="56dp"
             android:layout_gravity="end|bottom"
             android:layout_marginEnd="4dp"
+            android:layout_marginBottom="36dp"
             android:background="@drawable/bg_fab"
             android:contentDescription="메모 추가"
-            android:elevation="6dp"
+            android:elevation="0dp"
+            android:outlineProvider="none"
             android:padding="16dp"
-            android:src="@drawable/ic_plus" />
+            android:src="@drawable/ic_plus"
+            android:stateListAnimator="@null" />
 
         <LinearLayout
             android:id="@+id/bar_delete_selected"
