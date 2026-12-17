@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F0E7"
+    android:background="@color/app_bg"
     android:clipChildren="false"
     android:clipToPadding="false"
     android:paddingLeft="16dp"
@@ -24,8 +24,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="새 메모"
-            android:textColor="#4A342A"
+            android:text="새 리마인더"
+            android:textColor="@color/app_ink"
             android:textSize="21sp"
             android:textStyle="bold" />
 
@@ -67,8 +67,8 @@
                 android:imeOptions="actionDone"
                 android:inputType="textCapSentences|textMultiLine"
                 android:minHeight="44dp"
-                android:textColor="#4A342A"
-                android:textColorHint="#9A9CA2"
+                android:textColor="@color/app_ink"
+                android:textColorHint="@color/app_ink3"
                 android:textSize="18sp" />
 
             <LinearLayout
@@ -111,9 +111,10 @@
 
                 <ImageView
                     android:id="@+id/btn_camera_menu"
+                    android:visibility="visible"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:contentDescription="사진 첨부"
+                    android:contentDescription="이미지·파일 첨부"
                     android:padding="4dp"
                     android:src="@drawable/ic_camera" />
             </LinearLayout>
@@ -121,7 +122,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#EFEFF2" />
+                android:background="@color/app_divider" />
 
             <!-- 날짜 행 -->
             <LinearLayout
@@ -144,7 +145,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="오늘"
-                    android:textColor="#4A342A"
+                    android:textColor="@color/app_ink"
                     android:textSize="16sp" />
 
                 <TextView
@@ -192,7 +193,7 @@
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
                             android:text="내일"
-                            android:textColor="#222222"
+                            android:textColor="@color/app_ink"
                             android:textSize="13sp" />
 
                         <TextView
@@ -205,7 +206,7 @@
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
                             android:text="3일 후"
-                            android:textColor="#222222"
+                            android:textColor="@color/app_ink"
                             android:textSize="13sp" />
 
                         <TextView
@@ -218,7 +219,7 @@
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
                             android:text="1주 후"
-                            android:textColor="#222222"
+                            android:textColor="@color/app_ink"
                             android:textSize="13sp" />
 
                         <TextView
@@ -231,7 +232,7 @@
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
                             android:text="1개월 후"
-                            android:textColor="#222222"
+                            android:textColor="@color/app_ink"
                             android:textSize="13sp" />
 
                         <ImageView
@@ -250,7 +251,7 @@
                 android:id="@+id/divider_time"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#EFEFF2"
+                android:background="@color/app_divider"
                 android:visibility="gone" />
 
             <!-- 시간 행 (기본 숨김 · 1개월 후 옆 시계 버튼으로 표시) -->
@@ -275,7 +276,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="시간"
-                    android:textColor="#8B7366"
+                    android:textColor="@color/app_muted"
                     android:textSize="16sp" />
 
                 <TextView
@@ -291,7 +292,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#EFEFF2" />
+                android:background="@color/app_divider" />
 
             <!-- 반복 행 -->
             <LinearLayout
@@ -314,14 +315,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="반복 안 함"
-                    android:textColor="#8B7366"
+                    android:textColor="@color/app_muted"
                     android:textSize="16sp" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#EFEFF2" />
+                android:background="@color/app_divider" />
 
             <!-- 카테고리 행 (장소 제외) -->
             <LinearLayout
@@ -345,7 +346,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="할 일"
-                    android:textColor="#4A342A"
+                    android:textColor="@color/app_ink"
                     android:textSize="16sp" />
             </LinearLayout>
         </LinearLayout>
@@ -370,14 +371,14 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="취소"
-            android:textColor="#4A342A"
+            android:textColor="@color/app_ink"
             android:textSize="16sp"
             android:textStyle="bold" />
 
         <View
             android:layout_width="1dp"
             android:layout_height="20dp"
-            android:background="#E3E4E8" />
+            android:background="@color/app_divider" />
 
         <TextView
             android:id="@+id/btn_pill_save"
@@ -386,7 +387,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="저장"
-            android:textColor="#B0B3B8"
+            android:textColor="@color/app_ink3"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>

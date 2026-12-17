@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">MY TODO</string>
+    <string name="app_name">TODO</string>
     <string name="widget_description">삼성 리마인더 스타일의 빠른 메모 위젯입니다.</string>
 </resources>
