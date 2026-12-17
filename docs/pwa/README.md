@@ -19,11 +19,11 @@
 - `index.html` — 화면·기능 전부 (단일 파일)
 - `gifs/gif_*.gif` — 안드로이드 앱 `res/raw` 에서 그대로 복사한 Lordicon GIF 아이콘 35종 (80×80, 오프라인 동작)
 - `manifest.webmanifest` — 앱 이름·테마/배경 색(`#F6F6F8` / `#FFFFFF`)·standalone
-- `sw.js` — 캐시 우선 서비스워커 (`mytodo-pwa-v4`, HTML·CSS·JS·아이콘·GIF 전부 사전 캐시)
+- `sw.js` — 캐시 우선 서비스워커 (`mytodo-pwa-v5`, HTML·CSS·JS·아이콘·GIF 전부 사전 캐시)
 - `icon-180.png`, `icon-192.png`, `icon-512.png` — 앱 아이콘
 
 ## 고칠 때
 - 이 폴더는 GitHub Pages가 서빙하는 `docs/` 아래에 있어 `docs/pwa/` 경로 그대로 `/pwa/` 주소로 열립니다.
   (`docs/index.html`은 MY TODO 시안 파일이며 이 앱과 별개입니다.)
-- 파일을 고친 뒤에는 `sw.js`의 `CACHE` 이름(`mytodo-pwa-v4`)을 올려야 아이폰에 새 버전이 반영됩니다.
+- 파일을 고친 뒤에는 `sw.js`의 `CACHE` 이름(`mytodo-pwa-v5`)을 올려야 아이폰에 새 버전이 반영됩니다.
 - GIF를 추가하거나 바꾸면 `sw.js`의 `GIFS` 목록에도 넣어야 오프라인에서 빠지지 않습니다.
