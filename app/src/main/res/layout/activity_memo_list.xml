@@ -95,10 +95,13 @@
                 android:textSize="15sp" />
 
             <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:id="@+id/img_list_quick_add_plus"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_fab"
                 android:contentDescription="추가"
-                android:src="@drawable/ic_add_circle_dark" />
+                android:padding="4dp"
+                android:src="@drawable/ic_plus" />
         </LinearLayout>
 
         <LinearLayout
