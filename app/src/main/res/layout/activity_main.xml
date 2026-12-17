@@ -3,7 +3,7 @@
     android:id="@+id/dash_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F0E7"
+    android:background="@color/app_bg"
     android:clipChildren="false"
     android:clipToPadding="false"
     android:paddingLeft="16dp"
@@ -34,7 +34,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:text="MY TODO"
-                android:textColor="#4A342A"
+                android:textColor="@color/app_ink"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:textColor="#8B7366"
+                android:textColor="@color/app_muted"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -69,10 +69,10 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@id/bar_quick_add"
         android:layout_below="@id/dash_top_bar"
         android:layout_marginTop="8dp"
-        android:layout_marginBottom="10dp"
+        android:clipToPadding="false"
+        android:paddingBottom="80dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -103,7 +103,7 @@
                         android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
                         android:padding="5dp"
-                        android:src="@drawable/ic_pastel_time" />
+                        android:src="@drawable/ic_calendar" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -116,7 +116,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="오늘"
-                            android:textColor="#44474E"
+                            android:textColor="@color/app_ink"
                             android:textSize="13sp" />
 
                         <TextView
@@ -124,7 +124,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textColor="#4A342A"
+                            android:textColor="@color/app_ink"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -147,7 +147,7 @@
                         android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
                         android:padding="5dp"
-                        android:src="@drawable/ic_pastel_schedule" />
+                        android:src="@drawable/ic_time" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -160,7 +160,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="예정"
-                            android:textColor="#44474E"
+                            android:textColor="@color/app_ink"
                             android:textSize="13sp" />
 
                         <TextView
@@ -168,7 +168,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textColor="#4A342A"
+                            android:textColor="@color/app_ink"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -190,7 +190,7 @@
                         android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
                         android:padding="5dp"
-                        android:src="@drawable/ic_pastel_important" />
+                        android:src="@drawable/ic_star_filled" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -203,7 +203,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="중요"
-                            android:textColor="#44474E"
+                            android:textColor="@color/app_ink"
                             android:textSize="13sp" />
 
                         <TextView
@@ -211,14 +211,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textColor="#4A342A"
+                            android:textColor="@color/app_ink"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 요약 카드 2행: 전체 / 완료됨 (장소 제외) -->
+            <!-- 요약 카드 2행: 전체 / 알림 없음 / 완료됨 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -228,79 +228,168 @@
                 <LinearLayout
                     android:id="@+id/card_summary_all"
                     android:layout_width="0dp"
-                    android:layout_height="76dp"
+                    android:layout_height="94dp"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_white"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:orientation="vertical"
+                    android:padding="14dp">
 
                     <ImageView
                         android:id="@+id/img_sum_all"
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:layout_marginEnd="10dp"
                         android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
                         android:padding="5dp"
-                        android:src="@drawable/ic_pastel_goals" />
+                        android:src="@drawable/ic_cat_list" />
 
-                    <TextView
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="전체"
-                        android:textColor="#44474E"
-                        android:textSize="14sp" />
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/txt_count_all"
-                        android:layout_width="wrap_content"
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="전체"
+                            android:textColor="@color/app_ink"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/txt_count_all"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:textColor="@color/app_ink"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/card_summary_no_alarm"
+                    android:layout_width="0dp"
+                    android:layout_height="94dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_white"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:id="@+id/img_sum_no_alarm"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_circle_white"
+                        android:contentDescription="@null"
+                        android:padding="5dp"
+                        android:src="@drawable/ic_cat_list" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="0"
-                        android:textColor="#4A342A"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="알림 없음"
+                            android:textColor="@color/app_ink"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/txt_count_no_alarm"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:textColor="@color/app_ink"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/card_summary_completed"
                     android:layout_width="0dp"
-                    android:layout_height="76dp"
+                    android:layout_height="94dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_white"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:orientation="vertical"
+                    android:padding="14dp">
 
                     <ImageView
                         android:id="@+id/img_sum_completed"
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:layout_marginEnd="10dp"
                         android:background="@drawable/bg_circle_white"
                         android:contentDescription="@null"
                         android:padding="5dp"
-                        android:src="@drawable/ic_pastel_milestone" />
+                        android:src="@drawable/ic_detail_done" />
 
-                    <TextView
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="완료됨"
-                        android:textColor="#44474E"
-                        android:textSize="14sp" />
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/txt_count_completed"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="0"
-                        android:textColor="#4A342A"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="완료됨"
+                            android:textColor="@color/app_ink"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/txt_count_completed"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:textColor="@color/app_ink"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- 카테고리 접기/펼치기 구분선 -->
+            <LinearLayout
+                android:id="@+id/btn_toggle_categories"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/app_divider" />
+
+                <ImageView
+                    android:id="@+id/img_toggle_categories"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_circle_white"
+                    android:contentDescription="카테고리 접기 펼치기"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_chevron_up" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/app_divider" />
             </LinearLayout>
 
             <!-- 카테고리 가로 스크롤 카드 -->
@@ -321,37 +410,17 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 하단 플로팅 빠른 추가 바 -->
-    <LinearLayout
+    <!-- 하단 + 추가 버튼 -->
+    <ImageView
         android:id="@+id/bar_quick_add"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:layout_marginLeft="16dp"
-        android:layout_marginRight="16dp"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_pill_bar"
-        android:elevation="0dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="20dp"
-        android:paddingRight="16dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="메모 추가"
-            android:textColor="#8B7366"
-            android:textSize="15sp" />
-
-        <ImageView
-            android:id="@+id/img_quick_add_plus"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_fab"
-            android:contentDescription="새 메모"
-            android:padding="4dp"
-            android:src="@drawable/ic_plus" />
-    </LinearLayout>
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/bg_fab"
+        android:contentDescription="메모 추가"
+        android:elevation="6dp"
+        android:padding="16dp"
+        android:src="@drawable/ic_plus" />
 </RelativeLayout>

@@ -25,8 +25,8 @@
         android:imeOptions="actionNext"
         android:inputType="textCapSentences"
         android:singleLine="true"
-        android:textColor="#4A342A"
-        android:textColorHint="#9A9CA2"
+        android:textColor="@color/app_ink"
+        android:textColorHint="@color/app_ink3"
         android:textSize="15sp" />
 
     <ImageView

@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F0E7"
+    android:background="@color/app_bg"
     android:paddingLeft="16dp"
     android:paddingTop="14dp"
     android:paddingRight="16dp"
@@ -30,9 +30,19 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="할 일"
-            android:textColor="#4A342A"
+            android:textColor="@color/app_ink"
             android:textSize="20sp"
             android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btn_list_lock"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="지금 잠그기"
+            android:padding="7dp"
+            android:src="@drawable/ic_lock"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/btn_list_search"
@@ -73,36 +83,17 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true">
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/bar_list_quick_add"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginLeft="16dp"
-            android:layout_marginRight="16dp"
-            android:background="@drawable/bg_pill_bar"
-            android:elevation="0dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingLeft="20dp"
-            android:paddingRight="16dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="메모 추가"
-                android:textColor="#8B7366"
-                android:textSize="15sp" />
-
-            <ImageView
-                android:id="@+id/img_list_quick_add_plus"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="@drawable/bg_fab"
-                android:contentDescription="추가"
-                android:padding="4dp"
-                android:src="@drawable/ic_plus" />
-        </LinearLayout>
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="end|bottom"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_fab"
+            android:contentDescription="메모 추가"
+            android:elevation="6dp"
+            android:padding="16dp"
+            android:src="@drawable/ic_plus" />
 
         <LinearLayout
             android:id="@+id/bar_delete_selected"
@@ -119,7 +110,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="모두 삭제"
-                android:textColor="#D48487"
+                android:textColor="#3E91FF"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>

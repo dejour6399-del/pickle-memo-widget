@@ -1,5 +1,7 @@
 package com.pickle.memowidget
 
+import com.pickle.memowidget.ui.DarkUi
+
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -13,6 +15,7 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.pickle.memowidget.data.MemoRepository
@@ -24,19 +27,44 @@ import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
+    private val settingsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            when (result.data?.getStringExtra(SettingsActivity.EXTRA_ACTION)) {
+                SettingsActivity.ACTION_DRIVE_SYNC -> syncAllGemWorkToDrive()
+                SettingsActivity.ACTION_DRIVE_SETTINGS -> showDriveSettingsDialog()
+                SettingsActivity.ACTION_ACCOUNT_PIN -> showAccountPinDialog()
+                SettingsActivity.ACTION_BULK_IMPORT -> showBulkImportDialog()
+                SettingsActivity.ACTION_EXPORT_BACKUP -> exportBackupViaShare()
+                SettingsActivity.ACTION_RESTORE_BACKUP -> showRestoreBackupDialog()
+            }
+        }
+    }
+
     private lateinit var repo: MemoRepository
 
     private lateinit var txtCountToday: TextView
     private lateinit var txtCountUpcoming: TextView
     private lateinit var txtCountImportant: TextView
     private lateinit var txtCountAll: TextView
+    private lateinit var txtCountNoAlarm: TextView
     private lateinit var txtCountCompleted: TextView
     private lateinit var containerCategoryCards: LinearLayout
+    private lateinit var imgToggleCategories: ImageView
+    private var categoriesExpanded: Boolean = true
     private lateinit var containerRecentMemos: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        // 알람 알림 권한 (안드로이드 13 이상). 이미 골랐으면 다시 뜨지 않는다.
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
 
         repo = MemoRepository(this)
 
@@ -44,8 +72,10 @@ class MainActivity : AppCompatActivity() {
         txtCountUpcoming = findViewById(R.id.txt_count_upcoming)
         txtCountImportant = findViewById(R.id.txt_count_important)
         txtCountAll = findViewById(R.id.txt_count_all)
+        txtCountNoAlarm = findViewById(R.id.txt_count_no_alarm)
         txtCountCompleted = findViewById(R.id.txt_count_completed)
         containerCategoryCards = findViewById(R.id.container_category_cards)
+        imgToggleCategories = findViewById(R.id.img_toggle_categories)
         containerRecentMemos = findViewById(R.id.container_recent_memos)
 
         findViewById<View>(R.id.card_summary_today).setOnClickListener {
@@ -60,12 +90,16 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.card_summary_all).setOnClickListener {
             openList(MemoListActivity.MODE_ALL, "전체")
         }
+        findViewById<View>(R.id.card_summary_no_alarm).setOnClickListener {
+            openList(MemoListActivity.MODE_NO_ALARM, "알림 없음")
+        }
+        findViewById<View>(R.id.btn_toggle_categories).setOnClickListener {
+            categoriesExpanded = !categoriesExpanded
+            containerCategoryCards.visibility = if (categoriesExpanded) View.VISIBLE else View.GONE
+            imgToggleCategories.rotation = if (categoriesExpanded) 0f else 180f
+        }
         findViewById<View>(R.id.card_summary_completed).setOnClickListener {
             openList(MemoListActivity.MODE_COMPLETED, "완료됨")
-        }
-
-        findViewById<TextView>(R.id.txt_dash_title)?.setOnClickListener {
-            cycleDashboardTheme()
         }
 
         findViewById<View>(R.id.btn_dash_search).setOnClickListener {
@@ -73,7 +107,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.btn_dash_more).setOnClickListener { anchor ->
-            showThemedDashboardMenu(anchor)
+            showDashboardMenu(anchor)
         }
 
         findViewById<View>(R.id.bar_quick_add).setOnClickListener {
@@ -83,41 +117,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        com.pickle.memowidget.data.AccountVault.isSessionUnlocked = false
-        applyDashboardTheme()
+        // 대시보드로 돌아왔다 = 계정 카테고리를 나왔다 → 자동 잠금
+        com.pickle.memowidget.data.AccountVault.lockSession()
+        applyDashboardStyle()
         refreshDashboard()
-    }
-
-    private fun promptAccountUnlock(onUnlocked: () -> Unit) {
-        val vault = com.pickle.memowidget.data.AccountVault(this)
-        val density = resources.displayMetrics.density
-        val input = com.pickle.memowidget.ui.ClayUi.styleInput(
-            android.widget.EditText(this).apply {
-                hint = "숫자 4자리"
-                inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
-                filters = arrayOf(android.text.InputFilter.LengthFilter(4))
-                gravity = android.view.Gravity.CENTER
-                textSize = 18f
-            },
-            density,
-            currentThemeMode()
-        )
-        val dlgTitle = if (vault.isPinSet()) "잠금 해제" else "PIN 설정"
-        com.pickle.memowidget.ui.ClayUi.showModal(
-            context = this,
-            title = dlgTitle,
-            bodyView = input,
-            confirmText = "확인"
-        ) { dlg ->
-            val pin = input.text.toString().trim()
-            val ok = if (vault.isPinSet()) vault.verifyPin(pin) else vault.setPin(pin)
-            if (ok) {
-                dlg.dismiss()
-                onUnlocked()
-            } else {
-                Toast.makeText(this, "PIN이 일치하지 않아요.", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
     private fun openList(mode: String, title: String, categoryName: String? = null) {
@@ -131,205 +134,69 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun showThemedDashboardMenu(anchor: View) {
-        val density = resources.displayMetrics.density
-        val mode = currentThemeMode()
-        val ink = Color.parseColor(com.pickle.memowidget.ui.ClayUi.inkHex(mode))
-        val muted = Color.parseColor(com.pickle.memowidget.ui.ClayUi.mutedHex(mode))
-        val trashCount = repo.countTrashed()
-        val trashLabel = if (trashCount > 0) "휴지통 ($trashCount)" else "휴지통"
-        val nextThemeLabel = when (mode) {
-            "clay" -> "테마 전환 (→ Sunset Sorbet)"
-            "sorbet" -> "테마 전환 (→ 클래식)"
-            else -> "테마 전환 (→ Soft Clay)"
-        }
-
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            val p = (16 * density).toInt()
-            setPadding(p, p, p, (14 * density).toInt())
-            background = com.pickle.memowidget.ui.ClayUi.pillowCard(density, mode, 28f)
-            elevation = 14f * density
-        }
-
-        val popup = android.widget.PopupWindow(
-            container,
-            (256 * density).toInt(),
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            true
-        ).apply {
-            isOutsideTouchable = true
-            elevation = 16f * density
-            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
-        }
-
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding((6 * density).toInt(), 0, (6 * density).toInt(), (10 * density).toInt())
-        }
-        header.addView(TextView(this).apply {
-            text = "더보기 도구"
-            textSize = 15f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ink)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        })
-        header.addView(TextView(this).apply {
-            text = "닫기"
-            textSize = 13f
-            setTextColor(muted)
-            setOnClickListener { popup.dismiss() }
-        })
-        container.addView(header)
-
-        fun addPillItem(label: String, onClick: () -> Unit) {
-            val tv = TextView(this).apply {
-                text = label
-                textSize = 13.5f
-                setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(ink)
-                background = com.pickle.memowidget.ui.ClayUi.clayPillButton(density, mode, primary = false)
-                setPadding((16 * density).toInt(), (11 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = (7 * density).toInt() }
-                setOnClickListener {
-                    popup.dismiss()
-                    onClick()
+    /** 카테고리 관리: 이름·색·아이콘 바꾸기, 순서, 삭제, 추가 */
+    private fun showCategoryManager() {
+        val names = repo.getCategories()
+        val options = (names + "+ 카테고리 추가").toTypedArray()
+        DarkUi.showChoice(this, "카테고리 관리", options) { which ->
+            if (which == names.size) { startActivity(Intent(this, CategoryEditActivity::class.java)); return@showChoice }
+            val name = names[which]
+            DarkUi.showChoice(this, name, arrayOf("이름·색·아이콘 바꾸기", "위로 옮기기", "아래로 옮기기", "삭제")) { act ->
+                when (act) {
+                    0 -> startActivity(Intent(this, CategoryEditActivity::class.java)
+                        .putExtra(CategoryEditActivity.EXTRA_EDIT_CATEGORY_NAME, name))
+                    1, 2 -> { repo.moveCategory(name, if (act == 1) -1 else 1); refreshDashboard(); showCategoryManager() }
+                    3 -> {
+                        val ok = repo.deleteCategory(name)
+                        android.widget.Toast.makeText(this,
+                            if (ok) "'$name' 카테고리를 지웠어요" else "메모가 있거나 보호된 카테고리라 지울 수 없어요",
+                            android.widget.Toast.LENGTH_SHORT).show()
+                        refreshDashboard()
+                    }
                 }
             }
-            container.addView(tv)
         }
-
-        addPillItem("지금 동기화") { syncPendingToNotion() }
-        addPillItem("Gem's 업무 Drive 동기화") { syncAllGemWorkToDrive() }
-        addPillItem("테마 전환") { cycleDashboardTheme() }
-        addPillItem("카테고리 추가") { startActivity(Intent(this, CategoryEditActivity::class.java)) }
-        addPillItem("메모 일괄 가져오기") { showBulkImportDialog() }
-        addPillItem("JSON 백업 내보내기") { exportBackupViaShare() }
-        addPillItem("JSON 백업 복원") { showRestoreBackupDialog() }
-        addPillItem(trashLabel) { startActivity(Intent(this, TrashActivity::class.java)) }
-        addPillItem("계정 잠금 PIN (4자리)") { showAccountPinDialog() }
-        addPillItem("노션 연동 설정") { showNotionSettingsDialog() }
-        addPillItem("Drive 연동 설정 (Gem's 업무)") { showDriveSettingsDialog() }
-
-        popup.showAsDropDown(anchor, (-210 * density).toInt(), (8 * density).toInt())
     }
 
-    private fun cycleDashboardTheme() {
-        val prefs = getSharedPreferences("pickle_theme_prefs", MODE_PRIVATE)
-        val next = when (prefs.getString("theme", "clay")) {
-            "clay" -> "sorbet"
-            "sorbet" -> "classic"
-            else -> "clay"
+    private fun showDashboardMenu(anchor: View) {
+        val items = mutableListOf<Pair<String, () -> Unit>>()
+        repo.getCategoryProfiles().forEach { profile ->
+            val cnt = repo.countByCategory(profile.name)
+            items.add("${profile.name} ($cnt)" to {
+                if (profile.name == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
+                    com.pickle.memowidget.ui.promptAccountUnlock(this) {
+                        openList(MemoListActivity.MODE_CATEGORY, profile.name, profile.name)
+                    }
+                } else {
+                    openList(MemoListActivity.MODE_CATEGORY, profile.name, profile.name)
+                }
+            })
         }
-        prefs.edit().putString("theme", next).apply()
-        applyDashboardTheme()
-        refreshDashboard()
-        val label = when (next) {
-            "sorbet" -> "Sunset Sorbet 테마"
-            "classic" -> "클래식 테마"
-            else -> "Soft Clay 테마"
-        }
-        Toast.makeText(this, label, Toast.LENGTH_SHORT).show()
+        items.add("카테고리 관리" to { showCategoryManager() })
+        items.add("노션 지금 동기화" to { syncPendingToNotion() })
+        items.add("노션 연동 설정" to { showNotionSettingsDialog() })
+        items.add("리마인더 설정" to { settingsLauncher.launch(Intent(this, SettingsActivity::class.java)) })
+        DarkUi.showMenu(this, anchor, "카테고리", items)
     }
 
-    private fun currentThemeMode(): String =
-        getSharedPreferences("pickle_theme_prefs", MODE_PRIVATE).getString("theme", "clay") ?: "clay"
-
-    private fun makeThemedCardDrawable(): android.graphics.drawable.Drawable =
-        com.pickle.memowidget.ui.ClayUi.pillowCard(resources.displayMetrics.density, currentThemeMode(), 26f)
-
-    private fun applyDashboardTheme() {
-        val mode = getSharedPreferences("pickle_theme_prefs", MODE_PRIVATE).getString("theme", "clay") ?: "clay"
-        val (bgHex, cardHex, strokeHex, titleHex, dateHex) = when (mode) {
-            "sorbet" -> arrayOf("#FDE8D2", "#FFF8EE", "#F2C9A4", "#5A3320", "#8C583E")
-            "classic" -> arrayOf("#F2F2F4", "#FFFFFF", "#E5E7EB", "#111111", "#6B7280")
-            else -> arrayOf("#F7F0E7", "#FCF7F0", "#EDE2D5", "#4A342A", "#8B7366")
-        }
+    private fun applyDashboardStyle() {
+        DarkUi.applyActivityTheme(this)
         val density = resources.displayMetrics.density
-        val radius = (if (mode == "classic") 20f else 24f) * density
-        if (mode == "sorbet") {
-            findViewById<View>(R.id.dash_root)?.background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#FDE8D2"), Color.parseColor("#FAD4B4"))
-            )
-            window.statusBarColor = Color.parseColor("#FDE8D2")
-        } else {
-            findViewById<View>(R.id.dash_root)?.setBackgroundColor(Color.parseColor(bgHex))
-            window.statusBarColor = Color.parseColor(bgHex)
-        }
-        findViewById<TextView>(R.id.txt_dash_title)?.setTextColor(Color.parseColor(titleHex))
-        findViewById<TextView>(R.id.txt_dash_date)?.setTextColor(Color.parseColor(dateHex))
-
-        val cardIds = intArrayOf(
-            R.id.card_summary_today,
-            R.id.card_summary_upcoming,
-            R.id.card_summary_important,
-            R.id.card_summary_all,
-            R.id.card_summary_completed
-        )
-        cardIds.forEach { cid ->
-            findViewById<View>(cid)?.apply {
-                background = com.pickle.memowidget.ui.ClayUi.pillowCard(density, mode, 26f)
-                elevation = 5f * density
-            }
-        }
-        findViewById<View>(R.id.btn_dash_search)?.apply {
-            background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode)
-            elevation = 4f * density
-        }
-        findViewById<View>(R.id.btn_dash_more)?.apply {
-            background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode)
-            elevation = 4f * density
-        }
-        findViewById<View>(R.id.bar_quick_add)?.apply {
-            background = com.pickle.memowidget.ui.ClayUi.cleanPill(density, mode)
-            elevation = 0f
-        }
-        findViewById<ImageView>(R.id.img_quick_add_plus)?.apply {
-            // 핵심: 메인 + 버튼은 테마와 무관하게 파스텔 핑크 FAB(bg_fab + ic_plus)을 유지한다.
-            setBackgroundResource(R.drawable.bg_fab)
-            setImageResource(R.drawable.ic_plus)
-            clearColorFilter()
-            setPadding((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
-            elevation = 0f
-        }
-
-        val imgToday = findViewById<ImageView>(R.id.img_sum_today)
-        val imgUpcoming = findViewById<ImageView>(R.id.img_sum_upcoming)
-        val imgImportant = findViewById<ImageView>(R.id.img_sum_important)
-        val imgAll = findViewById<ImageView>(R.id.img_sum_all)
-        val imgCompleted = findViewById<ImageView>(R.id.img_sum_completed)
-
-        val sumImgs = listOf(imgToday, imgUpcoming, imgImportant, imgAll, imgCompleted)
-        val pOrb = (5 * density).toInt()
-        when (mode) {
-            "sorbet" -> {
-                sumImgs.forEach { it?.apply { background = null; setPadding(0, 0, 0, 0); clearColorFilter() } }
-                imgToday?.setImageResource(R.drawable.ic_sorbet_sun)
-                imgUpcoming?.setImageResource(R.drawable.ic_sorbet_calendar)
-                imgImportant?.setImageResource(R.drawable.ic_sorbet_star)
-                imgAll?.setImageResource(R.drawable.ic_sorbet_citrus)
-                imgCompleted?.setImageResource(R.drawable.ic_sorbet_ribbon)
-            }
-            "classic" -> {
-                sumImgs.forEach { it?.apply { background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode); setPadding(pOrb, pOrb, pOrb, pOrb) } }
-                imgToday?.apply { setImageResource(R.drawable.ic_calendar); setColorFilter(Color.parseColor("#3B7BF6")) }
-                imgUpcoming?.apply { setImageResource(R.drawable.ic_time); setColorFilter(Color.parseColor("#E85C7A")) }
-                imgImportant?.apply { setImageResource(R.drawable.ic_star_filled); clearColorFilter() }
-                imgAll?.apply { setImageResource(R.drawable.ic_cat_list); setColorFilter(Color.parseColor("#5F6368")) }
-                imgCompleted?.apply { setImageResource(R.drawable.ic_checklist_circle); setColorFilter(Color.parseColor("#52C48A")) }
-            }
-            else -> {
-                sumImgs.forEach { it?.apply { background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode); setPadding(pOrb, pOrb, pOrb, pOrb); clearColorFilter() } }
-                imgToday?.setImageResource(R.drawable.ic_pastel_time)
-                imgUpcoming?.setImageResource(R.drawable.ic_pastel_schedule)
-                imgImportant?.setImageResource(R.drawable.ic_pastel_important)
-                imgAll?.setImageResource(R.drawable.ic_pastel_goals)
-                imgCompleted?.setImageResource(R.drawable.ic_pastel_milestone)
+        listOf(
+            R.id.card_summary_today, R.id.card_summary_upcoming, R.id.card_summary_important,
+            R.id.card_summary_all, R.id.card_summary_no_alarm, R.id.card_summary_completed
+        ).forEach { findViewById<View>(it)?.background = DarkUi.card(density) }
+        // 요약 카드 아이콘: 파스텔 원형 배경 + Lordicon GIF
+        listOf(
+            R.id.img_sum_today to (R.raw.gif_364_calendar_dots to "#75B2F8"),
+            R.id.img_sum_upcoming to (R.raw.gif_45_clock to "#F47B7B"),
+            R.id.img_sum_important to (R.raw.gif_237_star to "#F8CF47"),
+            R.id.img_sum_all to (R.raw.gif_12_layers to "#57D2C6"),
+            R.id.img_sum_no_alarm to (R.raw.gif_400_bookmark to "#A0A4AE"),
+            R.id.img_sum_completed to (R.raw.gif_4489_check_circle_empty to "#B2DC72")
+        ).forEach { (id, pair) ->
+            findViewById<ImageView>(id)?.let { iv ->
+                DarkUi.bindGifRawIcon(iv, pair.first, pair.second)
             }
         }
     }
@@ -341,6 +208,7 @@ class MainActivity : AppCompatActivity() {
         txtCountUpcoming.text = repo.countUpcoming().toString()
         txtCountImportant.text = repo.countImportant().toString()
         txtCountAll.text = repo.countActiveAll().toString()
+        txtCountNoAlarm.text = repo.countNoAlarm().toString()
         txtCountCompleted.text = repo.countCompleted().toString()
 
         renderCategoryCards()
@@ -362,44 +230,41 @@ class MainActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = gap }
             }
-            for (col in 0 until 2) {
+            for (col in 0 until 3) {
                 if (idx + col < profiles.size) {
                     val profile = profiles[idx + col]
                     val card = inflater.inflate(R.layout.item_dashboard_category_card, row, false)
-                    card.background = makeThemedCardDrawable()
+                    card.background = DarkUi.card(density)
                     card.layoutParams = LinearLayout.LayoutParams(
                         0,
                         LinearLayout.LayoutParams.WRAP_CONTENT,
                         1f
                     ).apply {
-                        if (col == 0) marginEnd = gap / 2 else marginStart = gap / 2
+                        if (col > 0) marginStart = gap / 2
+                        if (col < 2) marginEnd = gap / 2
                     }
                     val icon = card.findViewById<ImageView>(R.id.img_dash_cat_icon)
                     val name = card.findViewById<TextView>(R.id.txt_dash_cat_name)
                     val count = card.findViewById<TextView>(R.id.txt_dash_cat_count)
 
-                    val tMode = currentThemeMode()
-                    icon.setImageResource(CategoryProfile.iconResFor(profile.iconKey, tMode))
-                    if (tMode == "sorbet") {
-                        icon.background = null
-                        icon.setPadding(0, 0, 0, 0)
-                    } else {
-                        icon.background = com.pickle.memowidget.ui.ClayUi.clayCircle(density, tMode)
-                        val pOrb = (5 * density).toInt()
-                        icon.setPadding(pOrb, pOrb, pOrb, pOrb)
-                    }
-                    icon.clearColorFilter()
+                    DarkUi.bindCategoryIcon(icon, profile.iconKey, profile.colorHex)
                     name.text = profile.name
                     count.text = repo.countByCategory(profile.name).toString()
 
                     card.setOnClickListener {
                         if (profile.name == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
-                            promptAccountUnlock {
+                            com.pickle.memowidget.ui.promptAccountUnlock(this) {
                                 openList(MemoListActivity.MODE_CATEGORY, profile.name, profile.name)
                             }
                         } else {
                             openList(MemoListActivity.MODE_CATEGORY, profile.name, profile.name)
                         }
+                    }
+                    // 길게 누르면 카테고리 이름·색·아이콘 편집
+                    card.setOnLongClickListener {
+                        startActivity(Intent(this, CategoryEditActivity::class.java)
+                            .putExtra(CategoryEditActivity.EXTRA_EDIT_CATEGORY_NAME, profile.name))
+                        true
                     }
                     row.addView(card)
                 } else {
@@ -410,7 +275,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             containerCategoryCards.addView(row)
-            idx += 2
+            idx += 3
         }
     }
 
@@ -422,7 +287,7 @@ class MainActivity : AppCompatActivity() {
         if (activeMemos.isEmpty()) {
             val empty = TextView(this).apply {
                 text = "아래 '메모 추가'를 눌러 첫 메모를 적어보세요."
-                setTextColor(Color.parseColor("#8B7366"))
+                setTextColor(com.pickle.memowidget.ui.DarkUi.muted)
                 textSize = 14f
                 setPadding(16, 48, 16, 48)
                 gravity = android.view.Gravity.CENTER
@@ -439,7 +304,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildMemoCardView(inflater: LayoutInflater, memo: MemoItem): View {
         val view = inflater.inflate(R.layout.item_memo_card, containerRecentMemos, false)
-        view.background = makeThemedCardDrawable()
+        view.background = DarkUi.card(resources.displayMetrics.density)
         val imgCheck = view.findViewById<ImageView>(R.id.img_card_check)
         val txtTitle = view.findViewById<TextView>(R.id.txt_card_title)
         val txtDate = view.findViewById<TextView>(R.id.txt_card_date)
@@ -457,7 +322,7 @@ class MainActivity : AppCompatActivity() {
             subContainer.addView(TextView(this).apply {
                 text = "잠금됨 (눌러서 확인)"
                 textSize = 12f
-                setTextColor(Color.parseColor("#8B7366"))
+                setTextColor(com.pickle.memowidget.ui.DarkUi.muted)
                 setPadding(0, 4, 0, 2)
             })
         } else if (memo.subItems.isNotEmpty()) {
@@ -468,7 +333,7 @@ class MainActivity : AppCompatActivity() {
                 val tv = TextView(this).apply {
                     text = (if (sub.isDone) "✔ " else "○ ") + displaySub
                     textSize = 13f
-                    setTextColor(Color.parseColor(if (sub.isDone) "#9A9CA2" else "#44474E"))
+                    setTextColor((if (sub.isDone) com.pickle.memowidget.ui.DarkUi.ink3 else com.pickle.memowidget.ui.DarkUi.ink))
                     setPadding(0, 4, 0, 2)
                 }
                 subContainer.addView(tv)
@@ -510,21 +375,17 @@ class MainActivity : AppCompatActivity() {
     private fun showAccountPinDialog() {
         val vault = com.pickle.memowidget.data.AccountVault(this)
         val density = resources.displayMetrics.density
-        val input = com.pickle.memowidget.ui.ClayUi.styleInput(
-            EditText(this).apply {
+        val input = DarkUi.styleInput(EditText(this).apply {
                 hint = "숫자 4자리"
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
                 filters = arrayOf(android.text.InputFilter.LengthFilter(4))
                 gravity = android.view.Gravity.CENTER
                 textSize = 18f
-            },
-            density,
-            currentThemeMode()
-        )
-        com.pickle.memowidget.ui.ClayUi.showModal(
+            }, density)
+        DarkUi.showModal(
             context = this,
             title = if (vault.isPinSet()) "계정 잠금 PIN 변경" else "계정 잠금 PIN 설정",
-            subtitle = "계정 메모는 휴대폰 내부에 암호화 저장되며 노션 동기화에서 제외됩니다.",
+            subtitle = "4자리 비밀번호",
             bodyView = input,
             confirmText = "저장"
         ) { dlg ->
@@ -540,18 +401,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun showBulkImportDialog() {
         val density = resources.displayMetrics.density
-        val mode = currentThemeMode()
         val cats = repo.getCategories()
         var chosenCat = cats.firstOrNull() ?: "할 일"
         val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val catLabel = TextView(this).apply {
             text = "저장할 카테고리: $chosenCat (눌러서 변경)"
-            setTextColor(Color.parseColor(com.pickle.memowidget.ui.ClayUi.accentHex(mode)))
+            setTextColor(DarkUi.accent)
             textSize = 13.5f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setPadding(4, 0, 4, (10 * density).toInt())
             setOnClickListener {
-                com.pickle.memowidget.ui.ClayUi.showChoice(
+                DarkUi.showChoice(
                     this@MainActivity,
                     "카테고리 선택",
                     cats.toTypedArray(),
@@ -562,18 +422,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        val input = com.pickle.memowidget.ui.ClayUi.styleInput(
-            EditText(this).apply {
+        val input = DarkUi.styleInput(EditText(this).apply {
                 hint = "한 줄에 메모 1개씩 붙여넣으세요\n(- 로 시작하는 줄은 하위 체크리스트)"
                 minLines = 5
                 textSize = 13.5f
                 gravity = android.view.Gravity.TOP or android.view.Gravity.START
-            }, density, mode
-        )
+            }, density)
         container.addView(catLabel)
         container.addView(input)
 
-        com.pickle.memowidget.ui.ClayUi.showModal(
+        DarkUi.showModal(
             context = this,
             title = "메모 일괄 가져오기",
             bodyView = container,
@@ -599,15 +457,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun showRestoreBackupDialog() {
         val density = resources.displayMetrics.density
-        val input = com.pickle.memowidget.ui.ClayUi.styleInput(
-            EditText(this).apply {
+        val input = DarkUi.styleInput(EditText(this).apply {
                 hint = "백업해 둔 JSON 텍스트를 붙여넣으세요"
                 minLines = 5
                 textSize = 13.5f
                 gravity = android.view.Gravity.TOP or android.view.Gravity.START
-            }, density, currentThemeMode()
-        )
-        com.pickle.memowidget.ui.ClayUi.showModal(
+            }, density)
+        DarkUi.showModal(
             context = this,
             title = "JSON 백업 복원",
             bodyView = input,
@@ -639,7 +495,7 @@ class MainActivity : AppCompatActivity() {
                 it.category != MemoRepository.GEM_WORK_CATEGORY
         }
         if (syncEligible.isEmpty()) {
-            Toast.makeText(this, "모든 메모가 이미 동기화되었습니다.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "동기화할 메모가 없습니다.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -648,6 +504,7 @@ class MainActivity : AppCompatActivity() {
             var pulledCount = 0
             var conflictCount = 0
 
+            // 1) 이미 연결된 페이지는 노션 변경을 먼저 당겨온다 (양방향 동기화)
             val syncedWithId = syncEligible.filter { !it.notionPageId.isNullOrBlank() }
             val needPushIds = mutableSetOf<String>()
             syncedWithId.forEach { memo ->
@@ -668,6 +525,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            // 2) 새 메모·바뀐 메모를 노션으로 올린다
             val pushTargets = repo.getAllMemos().filter {
                 it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
                     it.category != MemoRepository.GEM_WORK_CATEGORY &&
@@ -700,31 +558,26 @@ class MainActivity : AppCompatActivity() {
 
     private fun showNotionSettingsDialog() {
         val density = resources.displayMetrics.density
-        val mode = currentThemeMode()
         val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val editToken = com.pickle.memowidget.ui.ClayUi.styleInput(
-            EditText(this).apply {
+        val editToken = DarkUi.styleInput(EditText(this).apply {
                 hint = "Notion Integration Token (secret_...)"
                 setText(repo.getNotionToken())
                 textSize = 14f
                 isSingleLine = true
-            }, density, mode
-        )
-        val editDbId = com.pickle.memowidget.ui.ClayUi.styleInput(
-            EditText(this).apply {
+            }, density)
+        val editDbId = DarkUi.styleInput(EditText(this).apply {
                 hint = "Notion Database ID (32자리)"
                 setText(repo.getNotionDatabaseId())
                 textSize = 14f
                 isSingleLine = true
-            }, density, mode
-        )
+            }, density)
         container.addView(editToken)
         container.addView(editDbId, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = (10 * density).toInt() })
 
-        com.pickle.memowidget.ui.ClayUi.showModal(
+        DarkUi.showModal(
             context = this,
             title = "노션 연동 설정",
             bodyView = container,
@@ -755,32 +608,27 @@ class MainActivity : AppCompatActivity() {
 
     private fun showDriveSettingsDialog() {
         val density = resources.displayMetrics.density
-        val mode = currentThemeMode()
         val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
-        val editUrl = com.pickle.memowidget.ui.ClayUi.styleInput(
-            EditText(this).apply {
+        val editUrl = DarkUi.styleInput(EditText(this).apply {
                 hint = "GAS Web App URL (https://script.google.com/macros/s/.../exec)"
                 setText(repo.getDriveWebhookUrl())
                 textSize = 13f
                 isSingleLine = true
-            }, density, mode
-        )
-        val editSecret = com.pickle.memowidget.ui.ClayUi.styleInput(
-            EditText(this).apply {
+            }, density)
+        val editSecret = DarkUi.styleInput(EditText(this).apply {
                 hint = "Webhook Secret Token"
                 setText(repo.getDriveWebhookSecret())
                 textSize = 14f
                 isSingleLine = true
-            }, density, mode
-        )
+            }, density)
         container.addView(editUrl)
         container.addView(editSecret, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = (10 * density).toInt() })
 
-        com.pickle.memowidget.ui.ClayUi.showModal(
+        DarkUi.showModal(
             context = this,
             title = "Drive 연동 설정 (Gem's 업무)",
             bodyView = container,

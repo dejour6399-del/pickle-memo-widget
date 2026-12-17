@@ -4,13 +4,18 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Paint
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
+import android.text.style.StrikethroughSpan
+import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.pickle.memowidget.R
+import com.pickle.memowidget.data.AccountVault
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.model.MemoItem
 import com.pickle.memowidget.model.WidgetConfig
+import java.time.LocalDate
 
 class MemoWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
@@ -27,7 +32,7 @@ private class MemoRemoteViewsFactory(
     private val appWidgetId: Int
 ) : RemoteViewsService.RemoteViewsFactory {
 
-    private var items: List<MemoItem> = emptyList()
+    private var rows: List<WidgetRow> = emptyList()
     private var config: WidgetConfig = WidgetConfig()
 
     override fun onCreate() { loadData() }
@@ -36,57 +41,67 @@ private class MemoRemoteViewsFactory(
     private fun loadData() {
         val repo = MemoRepository(context)
         config = repo.getWidgetConfig(appWidgetId)
-        items = repo.getMemosForWidget(config).filter { it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY }.take(30)
+        // 계정 메모도 제목만 보인다 (내용은 위젯에 그리지 않음)
+        // 보안 규칙: 계정 카테고리 메모는 홈 위젯에 그리지 않는다 (잠금이 풀려 있어도 노출 금지)
+        val memos = repo.getMemosForWidget(config)
+            .filter { it.category != AccountVault.ACCOUNT_CATEGORY }
+        rows = WidgetRows.build(memos, config, LocalDate.now()).take(60)
     }
 
-    override fun onDestroy() { items = emptyList() }
-    override fun getCount(): Int = items.size
+    override fun onDestroy() { rows = emptyList() }
+    override fun getCount(): Int = rows.size
 
     override fun getViewAt(position: Int): RemoteViews {
-        val item = items[position]
         val isDark = config.isDarkTheme(context)
+        val ink = if (isDark) Color.WHITE else Color.parseColor("#262626")
+        val line = if (isDark) Color.parseColor("#33FFFFFF") else Color.parseColor("#26000000")
+        return when (val row = rows.getOrNull(position)) {
+            is WidgetRow.Header -> RemoteViews(context.packageName, R.layout.widget_item_section).apply {
+                setViewVisibility(R.id.section_divider, if (row.divider) View.VISIBLE else View.GONE)
+                setInt(R.id.section_divider, "setBackgroundColor", line)
+                setTextViewText(R.id.section_title, row.title)
+                setTextColor(R.id.section_title, ink)
+            }
+            is WidgetRow.Divider -> RemoteViews(context.packageName, R.layout.widget_item_section).apply {
+                setInt(R.id.section_divider, "setBackgroundColor", line)
+                setViewVisibility(R.id.section_title, View.GONE)
+            }
+            is WidgetRow.Item -> itemView(row.memo, isDark, ink)
+            null -> RemoteViews(context.packageName, R.layout.widget_item_section)
+        }
+    }
+
+    private fun itemView(item: MemoItem, isDark: Boolean, ink: Int): RemoteViews {
         val rv = RemoteViews(context.packageName, R.layout.widget_item_memo)
-
-        val circleRes = when {
-            item.isDone -> R.drawable.ic_circle_checked
-            isDark -> R.drawable.ic_circle_unchecked
-            else -> R.drawable.ic_circle_unchecked_dark
+        rv.setImageViewResource(
+            R.id.item_check_circle,
+            when {
+                item.isDone -> R.drawable.ic_circle_checked
+                isDark -> R.drawable.ic_circle_unchecked
+                else -> R.drawable.ic_circle_unchecked_dark
+            }
+        )
+        // 줄긋기·별 색은 글자 꾸밈(span)으로 넣는다. 글자 그리기 설정(paint flags)을 덮어쓰면 글자가 흐려진다.
+        val text = SpannableStringBuilder(item.content.replace('\n', ' '))
+        if (item.isDone) text.setSpan(StrikethroughSpan(), 0, text.length, 0)
+        if (item.isStarred) {
+            val start = text.length
+            text.append("  ★")
+            text.setSpan(ForegroundColorSpan(Color.parseColor("#FFC107")), start, text.length, 0)
         }
-        rv.setImageViewResource(R.id.item_check_circle, circleRes)
-
-        val isAccountLocked = item.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY
-        val suffix = buildString {
-            // no lock icon on widget
-            if (item.isStarred) append(" ★")
-            if (!isAccountLocked && item.subItems.isNotEmpty()) append(" ☑${item.subItems.size}")
-            if (!isAccountLocked && item.photoPaths.isNotEmpty()) append(" 📷")
-        }
-        rv.setTextViewText(R.id.item_content, item.content + suffix)
-
-        val textColor = when {
-            item.isDone && isDark -> Color.parseColor("#88FFFFFF")
-            item.isDone && !isDark -> Color.parseColor("#88111111")
-            isDark -> Color.WHITE
-            else -> Color.parseColor("#4A342A")
-        }
-        rv.setTextColor(R.id.item_content, textColor)
-
-        val flags = if (item.isDone) {
-            Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG
-        } else {
-            Paint.ANTI_ALIAS_FLAG
-        }
-        rv.setInt(R.id.item_content, "setPaintFlags", flags)
-
-        val fillInIntent = Intent().apply {
-            putExtra(MemoWidgetProvider.EXTRA_MEMO_ID, item.id)
-        }
-        rv.setOnClickFillInIntent(R.id.item_root, fillInIntent)
+        if (item.photoPaths.isNotEmpty() && item.category != AccountVault.ACCOUNT_CATEGORY) text.append("  🖼")
+        rv.setTextViewText(R.id.item_content, text)
+        rv.setTextColor(R.id.item_content, if (item.isDone) (ink and 0x00FFFFFF) or (0x88 shl 24) else ink)
+        // 동그라미 = 완료, 글자 = 메모 열기
+        rv.setOnClickFillInIntent(R.id.item_check_circle, Intent().putExtra(MemoWidgetProvider.EXTRA_MEMO_ID, item.id))
+        rv.setOnClickFillInIntent(R.id.item_content, Intent()
+            .putExtra(MemoWidgetProvider.EXTRA_MEMO_ID, item.id)
+            .putExtra(WidgetItemClickActivity.EXTRA_OPEN, true))
         return rv
     }
 
     override fun getLoadingView(): RemoteViews? = null
-    override fun getViewTypeCount(): Int = 1
+    override fun getViewTypeCount(): Int = 2
     override fun getItemId(position: Int): Long = position.toLong()
-    override fun hasStableIds(): Boolean = true
+    override fun hasStableIds(): Boolean = false
 }

@@ -1,5 +1,7 @@
 package com.pickle.memowidget
 
+import com.pickle.memowidget.ui.DarkUi
+
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.Color
@@ -38,7 +40,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
         setContentView(R.layout.activity_widget_config)
-        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
+        DarkUi.applyActivityTheme(this)
 
         appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -70,12 +72,21 @@ class WidgetConfigActivity : AppCompatActivity() {
         val switchCompleted = findViewById<SwitchCompat>(R.id.switch_cfg_show_completed)
         val switchBg = findViewById<SwitchCompat>(R.id.switch_cfg_bg)
 
+        // 예전 '다크 모드 따르기' 값은 지금 보이는 색으로 고정해서 보여준다.
+        if (config.themeMode == WidgetConfig.THEME_SYSTEM) {
+            config = config.copy(themeMode = if (config.isDarkTheme(this)) WidgetConfig.THEME_DARK else WidgetConfig.THEME_LIGHT)
+        }
+
         switchPin.isChecked = config.pinImportant
         switchCompleted.isChecked = config.showCompleted
         switchBg.isChecked = config.bgEnabled
         seekOpacity.progress = config.opacityPercent
+        seekOpacity.isEnabled = config.bgEnabled
 
         findViewById<View>(R.id.row_cfg_category).setOnClickListener { showCategoryPicker() }
+        findViewById<View>(R.id.row_cfg_sort).setOnClickListener { showSortPicker() }
+        findViewById<View>(R.id.row_cfg_sections).setOnClickListener { showSectionsPicker() }
+        findViewById<View>(R.id.row_cfg_noalarm).setOnClickListener { showNoAlarmPicker() }
         findViewById<View>(R.id.row_cfg_theme).setOnClickListener { showThemePicker() }
 
         switchPin.setOnCheckedChangeListener { _, checked ->
@@ -91,8 +102,6 @@ class WidgetConfigActivity : AppCompatActivity() {
             seekOpacity.isEnabled = checked
             renderPreview()
         }
-
-        seekOpacity.isEnabled = config.bgEnabled
         seekOpacity.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 config = config.copy(opacityPercent = progress)
@@ -114,41 +123,86 @@ class WidgetConfigActivity : AppCompatActivity() {
     }
 
     private fun showCategoryPicker() {
-        val options = (listOf(MemoRepository.FILTER_ALL) + repo.getCategories()).toTypedArray()
+        val options = (listOf(MemoRepository.FILTER_ALL) +
+            repo.getCategories().filter { it != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY }).toTypedArray()
         val checkedIndex = options.indexOf(config.category).coerceAtLeast(0)
-        com.pickle.memowidget.ui.ClayUi.showChoice(this, "위젯에 표시할 카테고리", options, checkedIndex) { which ->
+        DarkUi.showChoice(this, "위젯에 표시할 카테고리", options, checkedIndex) { which ->
             config = config.copy(category = options[which])
             renderPreview()
         }
     }
 
+    private fun showSortPicker() {
+        val modes = arrayOf(WidgetConfig.SORT_ALARM_ASC, WidgetConfig.SORT_ALARM_DESC, WidgetConfig.SORT_CREATED)
+        val labels = modes.map { WidgetConfig.sortLabel(it) }.toTypedArray()
+        DarkUi.showChoice(this, "정렬", labels, modes.indexOf(config.sortMode).coerceAtLeast(0)) { which ->
+            config = config.copy(sortMode = modes[which])
+            renderPreview()
+        }
+    }
+
+    /** 중요(맨 위 고정) + 날짜 묶음을 골라 켜고 끈다. */
+    private fun showSectionsPicker() {
+        val names = listOf("중요") + WidgetConfig.SECTIONS
+        val checked = names.map { if (it == "중요") config.pinImportant else it !in config.hiddenSections }.toBooleanArray()
+        AlertDialog.Builder(this)
+            .setTitle("표시할 묶음")
+            .setMultiChoiceItems(names.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+            .setNegativeButton("취소", null)
+            .setPositiveButton("확인") { _, _ ->
+                config = config.copy(
+                    pinImportant = checked[0],
+                    hiddenSections = names.filterIndexed { i, n -> i > 0 && !checked[i] }.toSet()
+                )
+                findViewById<SwitchCompat>(R.id.switch_cfg_pin_important).isChecked = config.pinImportant
+                renderPreview()
+            }
+            .show()
+    }
+
+    private fun showNoAlarmPicker() {
+        val cats = repo.getCategories().filter { it != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY }
+        val checked = cats.map { config.noAlarmCategories.isEmpty() || it in config.noAlarmCategories }.toBooleanArray()
+        AlertDialog.Builder(this)
+            .setTitle("알림 없음에 보일 카테고리")
+            .setMultiChoiceItems(cats.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+            .setNegativeButton("취소", null)
+            .setPositiveButton("확인") { _, _ ->
+                val picked = cats.filterIndexed { i, _ -> checked[i] }.toSet()
+                config = config.copy(noAlarmCategories = if (picked.size == cats.size) emptySet() else picked)
+                renderPreview()
+            }
+            .show()
+    }
+
     private fun showThemePicker() {
-        val labels = arrayOf("폰 설정 따름", "라이트", "다크")
-        val values = arrayOf(WidgetConfig.THEME_SYSTEM, WidgetConfig.THEME_LIGHT, WidgetConfig.THEME_DARK)
-        val checkedIndex = values.indexOf(config.themeMode).coerceAtLeast(0)
-        com.pickle.memowidget.ui.ClayUi.showChoice(this, "색상", labels, checkedIndex) { which ->
-            config = config.copy(themeMode = values[which])
+        val modes = arrayOf(WidgetConfig.THEME_LIGHT, WidgetConfig.THEME_DARK)
+        DarkUi.showChoice(this, "색상", arrayOf("라이트", "다크"), modes.indexOf(config.themeMode).coerceAtLeast(0)) { which ->
+            config = config.copy(themeMode = modes[which])
             renderPreview()
         }
     }
 
     private fun renderPreview() {
         txtCategoryValue.text = config.category
-        txtOpacityValue.text = if (config.bgEnabled) "${config.opacityPercent}%" else "꺼짐"
-        txtThemeValue.text = config.themeLabel()
+        txtOpacityValue.text = "${config.opacityPercent}%"
+        txtThemeValue.text = if (config.isDarkTheme(this)) "다크" else "라이트"
+        findViewById<TextView>(R.id.txt_cfg_sort_value).text = WidgetConfig.sortLabel(config.sortMode)
+        val shown = (if (config.pinImportant) listOf("중요") else emptyList()) + WidgetConfig.SECTIONS.filter { it !in config.hiddenSections }
+        findViewById<TextView>(R.id.txt_cfg_noalarm_value).text =
+            if (config.noAlarmCategories.isEmpty()) "모두" else config.noAlarmCategories.joinToString(" · ")
+        findViewById<TextView>(R.id.txt_cfg_sections_value).text =
+            if (shown.size == WidgetConfig.SECTIONS.size + 1) "전체" else shown.joinToString(" · ").ifEmpty { "없음" }
 
         val isDark = config.isDarkTheme(this)
-        val bgColor = if (isDark) Color.parseColor("#181A18") else Color.parseColor("#FFFFFF")
-        val alpha = if (config.bgEnabled) (config.opacityPercent * 255) / 100 else 0
+        previewBg.setColorFilter(if (isDark) Color.BLACK else Color.parseColor("#DEDAD0"))
+        previewBg.imageAlpha = if (config.bgEnabled) MemoWidgetProvider.backgroundAlpha(config.opacityPercent) else 0
 
-        previewBg.setColorFilter(bgColor)
-        previewBg.imageAlpha = alpha
-
-        val textColor = if (isDark) Color.WHITE else Color.parseColor("#4A342A")
-        val dividerColor = if (isDark) Color.parseColor("#26FFFFFF") else Color.parseColor("#1F000000")
+        val textColor = if (isDark) Color.WHITE else Color.parseColor("#262626")
+        val dividerColor = if (isDark) Color.parseColor("#33FFFFFF") else Color.parseColor("#26000000")
         val circleRes = if (isDark) R.drawable.ic_circle_unchecked else R.drawable.ic_circle_unchecked_dark
 
-        previewHeader.text = "${config.category} ▾"
+        previewHeader.text = MemoWidgetProvider.headerText(config.category)
         previewHeader.setTextColor(textColor)
         previewDivider.setBackgroundColor(dividerColor)
 
@@ -162,8 +216,8 @@ class WidgetConfigActivity : AppCompatActivity() {
             previewItem1.text = sampleMemos[0].content + if (sampleMemos[0].isStarred) " ★" else ""
             previewItem2.text = sampleMemos.getOrNull(1)?.content ?: "새 메모를 추가해 보세요"
         } else {
-            previewItem1.text = "노션 API 연결 테스트 ★"
-            previewItem2.text = "스튜디오 할 일 화면 연동 확인"
+            previewItem1.text = "장보기 목록 ★"
+            previewItem2.text = "병원 예약 확인"
         }
     }
 }

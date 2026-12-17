@@ -61,6 +61,19 @@ class MemoWidgetProvider : AppWidgetProvider() {
         const val ACTION_CYCLE_CATEGORY = "com.pickle.memowidget.ACTION_CYCLE_CATEGORY"
         const val EXTRA_MEMO_ID = "extra_memo_id"
 
+        /** 삼성 리마인더처럼 슬라이더 가운데(50)에서도 글자가 또렷하게 배경을 진하게 깐다. 0이면 완전히 투명. */
+        fun backgroundAlpha(opacityPercent: Int): Int {
+            val s = opacityPercent.coerceIn(0, 100) / 100f
+            return ((1 - (1 - s) * (1 - s)) * 255).toInt()
+        }
+
+        fun headerText(category: String): CharSequence {
+            val name = if (category == MemoRepository.FILTER_ALL) "전체 리마인더" else category
+            return android.text.SpannableStringBuilder("$name  ▼").apply {
+                setSpan(android.text.style.RelativeSizeSpan(0.6f), name.length, length, 0)
+            }
+        }
+
         fun refreshAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val component = ComponentName(context, MemoWidgetProvider::class.java)
@@ -87,25 +100,26 @@ class MemoWidgetProvider : AppWidgetProvider() {
             val isDark = config.isDarkTheme(context)
             val views = RemoteViews(context.packageName, R.layout.widget_memo)
 
-            val bgColor = if (isDark) Color.parseColor("#181A18") else Color.parseColor("#FFFFFF")
-            val bgAlpha = if (config.bgEnabled) ((config.opacityPercent.coerceIn(0, 100) * 255) / 100) else 0
+            val bgColor = if (isDark) Color.BLACK else Color.parseColor("#DEDAD0")
+            val bgAlpha = if (config.bgEnabled) backgroundAlpha(config.opacityPercent) else 0
             views.setInt(R.id.widget_bg_image, "setColorFilter", bgColor)
             views.setInt(R.id.widget_bg_image, "setImageAlpha", bgAlpha)
 
-            val primaryTextColor = if (isDark) Color.WHITE else Color.parseColor("#4A342A")
+            val primaryTextColor = if (isDark) Color.WHITE else Color.parseColor("#262626")
             val secondaryTextColor = if (isDark) Color.parseColor("#CCFFFFFF") else Color.parseColor("#666666")
-            val dividerColor = if (isDark) Color.parseColor("#26FFFFFF") else Color.parseColor("#1F000000")
+            val dividerColor = if (isDark) Color.parseColor("#33FFFFFF") else Color.parseColor("#26000000")
 
-            views.setTextViewText(R.id.widget_category_header, "${config.category} ▾")
+            views.setTextViewText(R.id.widget_category_header, headerText(config.category))
             views.setTextColor(R.id.widget_category_header, primaryTextColor)
             views.setTextColor(R.id.widget_empty_view, secondaryTextColor)
             views.setInt(R.id.widget_divider, "setBackgroundColor", dividerColor)
 
-            val cycleIntent = Intent(context, MemoWidgetProvider::class.java).apply {
-                action = ACTION_CYCLE_CATEGORY
+            val cycleIntent = Intent(context, WidgetCategoryPickerActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                data = Uri.parse("pickle-widget:$appWidgetId")
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             }
-            val cyclePending = PendingIntent.getBroadcast(
+            val cyclePending = PendingIntent.getActivity(
                 context, 1000 + appWidgetId, cycleIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -143,10 +157,10 @@ class MemoWidgetProvider : AppWidgetProvider() {
             views.setRemoteAdapter(R.id.widget_memo_list, serviceIntent)
             views.setEmptyView(R.id.widget_memo_list, R.id.widget_empty_view)
 
-            val toggleTemplate = Intent(context, MemoWidgetProvider::class.java).apply {
-                action = ACTION_TOGGLE_DONE
+            val toggleTemplate = Intent(context, WidgetItemClickActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION
             }
-            val togglePending = PendingIntent.getBroadcast(
+            val togglePending = PendingIntent.getActivity(
                 context, 3000 + appWidgetId, toggleTemplate,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )

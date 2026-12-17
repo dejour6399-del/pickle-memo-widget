@@ -1,5 +1,7 @@
 package com.pickle.memowidget
 
+import com.pickle.memowidget.ui.DarkUi
+
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -51,20 +53,13 @@ class CategoryEditActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btn_cat_edit_cancel).setOnClickListener { finish() }
         findViewById<TextView>(R.id.btn_cat_edit_save).setOnClickListener { saveCategory() }
 
-        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
+        DarkUi.applyActivityTheme(this)
         renderAll()
     }
 
     private fun renderAll() {
         val density = resources.displayMetrics.density
-        val mode = com.pickle.memowidget.ui.ClayUi.mode(this)
-        imgPreviewIcon.setImageResource(CategoryProfile.iconResFor(selectedIcon, mode))
-        imgPreviewIcon.clearColorFilter()
-        (imgPreviewIcon.parent as? android.view.View)?.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(Color.parseColor(com.pickle.memowidget.ui.ClayUi.surface1Hex(mode)))
-            setStroke((3f * density).toInt().coerceAtLeast(2), Color.parseColor(selectedColor))
-        }
+        DarkUi.bindCategoryIcon(imgPreviewIcon, selectedIcon, selectedColor)
 
         renderColors()
         renderIcons()
@@ -94,7 +89,7 @@ class CategoryEditActivity : AppCompatActivity() {
                     shape = GradientDrawable.OVAL
                     setColor(Color.parseColor(hex))
                     if (isSel) {
-                        setStroke(ringStroke, Color.parseColor(com.pickle.memowidget.ui.ClayUi.inkHex(com.pickle.memowidget.ui.ClayUi.mode(this@CategoryEditActivity))))
+                        setStroke(ringStroke, DarkUi.ink)
                     }
                 }
                 setOnClickListener {
@@ -109,11 +104,11 @@ class CategoryEditActivity : AppCompatActivity() {
 
     private fun renderIcons() {
         gridIcons.removeAllViews()
+        gridIcons.columnCount = 7
         val density = resources.displayMetrics.density
-        val mode = com.pickle.memowidget.ui.ClayUi.mode(this)
-        val cellSize = (46 * density).toInt()
-        val pad = if (mode == "sorbet") (4 * density).toInt() else (7 * density).toInt()
-        val keys = if (mode == "sorbet") CategoryProfile.SORBET_ICON_KEYS else CategoryProfile.ICON_KEYS
+        val cellSize = (42 * density).toInt()
+        val pad = (8 * density).toInt()
+        val keys = CategoryProfile.ICON_KEYS
 
         keys.forEach { key ->
             val isSelected = (key == selectedIcon)
@@ -121,21 +116,17 @@ class CategoryEditActivity : AppCompatActivity() {
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = cellSize
                     height = cellSize
-                    setMargins(6, 6, 6, 6)
+                    setMargins(5, 5, 5, 5)
                 }
-                setPadding(pad, pad, pad, pad)
-                setImageResource(CategoryProfile.iconResFor(key, mode))
-                clearColorFilter()
-                background = if (isSelected) {
-                    GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(Color.parseColor(com.pickle.memowidget.ui.ClayUi.accentSoftHex(mode)))
-                        setStroke((2 * density).toInt().coerceAtLeast(2), Color.parseColor(com.pickle.memowidget.ui.ClayUi.accentStrongHex(mode)))
-                    }
-                } else if (mode == "sorbet") {
-                    null
+                val rawRes = CategoryProfile.gifRawResFor(key)
+                if (rawRes != null) {
+                    DarkUi.bindGifRawIcon(this, rawRes, if (isSelected) selectedColor else "#E6E8EE")
+                    if (!isSelected) background = DarkUi.circle(DarkUi.cardHi)
                 } else {
-                    com.pickle.memowidget.ui.ClayUi.clayCircle(density, mode)
+                    setPadding(pad, pad, pad, pad)
+                    setImageResource(CategoryProfile.iconResFor(key))
+                    setColorFilter(DarkUi.ink)
+                    background = if (isSelected) DarkUi.pastelCircle(runCatching { Color.parseColor(selectedColor) }.getOrDefault(DarkUi.accent), density) else DarkUi.circle(DarkUi.cardHi)
                 }
                 setOnClickListener {
                     selectedIcon = key

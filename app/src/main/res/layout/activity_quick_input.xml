@@ -297,6 +297,7 @@
             <!-- 반복 행 -->
             <LinearLayout
                 android:id="@+id/row_repeat"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:gravity="center_vertical"
@@ -322,7 +323,8 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/app_divider" />
+                android:background="@color/app_divider"
+                android:visibility="gone" />
 
             <!-- 카테고리 행 (장소 제외) -->
             <LinearLayout

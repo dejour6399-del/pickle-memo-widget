@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F0E7"
+    android:background="@color/app_bg"
     android:paddingLeft="16dp"
     android:paddingTop="14dp"
     android:paddingRight="16dp"
@@ -63,7 +63,7 @@
                     android:layout_height="wrap_content"
                     android:background="@null"
                     android:inputType="textMultiLine|textCapSentences"
-                    android:textColor="#4A342A"
+                    android:textColor="@color/app_ink"
                     android:textIsSelectable="true"
                     android:textSize="19sp"
                     android:textStyle="bold" />
@@ -104,7 +104,7 @@
                         android:id="@+id/txt_detail_schedule"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#475569"
+                        android:textColor="@color/app_ink"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -113,7 +113,7 @@
                     android:layout_height="1dp"
                     android:layout_marginTop="16dp"
                     android:layout_marginBottom="14dp"
-                    android:background="#EFEFF2" />
+                    android:background="@color/app_divider" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -133,7 +133,7 @@
                         android:id="@+id/txt_detail_cat_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#4A342A"
+                        android:textColor="@color/app_ink"
                         android:textSize="16sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -145,7 +145,7 @@
                 android:layout_marginTop="12dp"
                 android:gravity="end"
                 android:paddingEnd="8dp"
-                android:textColor="#8B7366"
+                android:textColor="@color/app_muted"
                 android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
@@ -184,7 +184,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="할 일 완료"
-                android:textColor="#222222"
+                android:textColor="@color/app_ink"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -207,7 +207,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="편집"
-                android:textColor="#222222"
+                android:textColor="@color/app_ink"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -230,7 +230,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="공유"
-                android:textColor="#222222"
+                android:textColor="@color/app_ink"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -253,7 +253,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="삭제"
-                android:textColor="#222222"
+                android:textColor="@color/app_ink"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>

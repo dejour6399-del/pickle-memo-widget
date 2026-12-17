@@ -1,5 +1,7 @@
 package com.pickle.memowidget
 
+import com.pickle.memowidget.ui.DarkUi
+
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -26,7 +28,6 @@ class MemoDetailActivity : AppCompatActivity() {
     private var currentMemo: MemoItem? = null
 
     private lateinit var vault: com.pickle.memowidget.data.AccountVault
-    private var unlockedPin: String? = null
     private var isBinding: Boolean = false
     private lateinit var btnStar: ImageView
     private lateinit var txtTitle: android.widget.EditText
@@ -42,7 +43,7 @@ class MemoDetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_memo_detail)
-        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
+        DarkUi.applyActivityTheme(this)
         repo = MemoRepository(this)
         vault = com.pickle.memowidget.data.AccountVault(this)
         memoId = intent.getStringExtra(EXTRA_MEMO_ID).orEmpty()
@@ -120,7 +121,7 @@ class MemoDetailActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_detail_delete).setOnClickListener {
             val m = currentMemo ?: return@setOnClickListener
-            com.pickle.memowidget.ui.ClayUi.showConfirm(
+            DarkUi.showConfirm(
                 this,
                 "휴지통으로 이동",
                 "이 메모를 휴지통으로 이동할까요? 휴지통에서 언제든 복원할 수 있어요.",
@@ -143,44 +144,17 @@ class MemoDetailActivity : AppCompatActivity() {
             return
         }
         if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
+            // 제목은 보여도 되고, 하위 내용(비밀번호 등)은 PIN 전까지 숨긴다.
             isBinding = true
-            txtTitle.setText("")
+            txtTitle.setText(m.content)
             isBinding = false
             containerSubItems.removeAllViews()
             containerSubItems.visibility = View.GONE
-            promptPinForAccount()
+            com.pickle.memowidget.ui.promptAccountUnlock(this, cancelable = false, onCancel = { finish() }) {
+                bindMemo()
+            }
         } else {
             bindMemo()
-        }
-    }
-
-    private fun promptPinForAccount() {
-        val input = android.widget.EditText(this).apply {
-            hint = "숫자 4자리"
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            filters = arrayOf(android.text.InputFilter.LengthFilter(4))
-            gravity = android.view.Gravity.CENTER
-            textSize = 18f
-        }
-        com.pickle.memowidget.ui.ClayUi.styleInput(input, resources.displayMetrics.density, com.pickle.memowidget.ui.ClayUi.mode(this))
-        val title = if (vault.isPinSet()) "잠금 해제" else "PIN 설정"
-        com.pickle.memowidget.ui.ClayUi.showModal(
-            context = this,
-            title = title,
-            bodyView = input,
-            confirmText = "확인",
-            cancelable = false,
-            onCancel = { finish() }
-        ) { dlg ->
-            val pin = input.text.toString().trim()
-            val ok = if (vault.isPinSet()) vault.verifyPin(pin) else vault.setPin(pin)
-            if (ok) {
-                unlockedPin = pin
-                dlg.dismiss()
-                bindMemo()
-            } else {
-                Toast.makeText(this, "PIN이 일치하지 않아요.", Toast.LENGTH_SHORT).show()
-            }
         }
     }
 
@@ -197,7 +171,7 @@ class MemoDetailActivity : AppCompatActivity() {
         } else {
             txtTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         }
-        txtTitle.setTextColor(Color.parseColor(if (m.isDone) "#9CA3AF" else "#4A342A"))
+        txtTitle.setTextColor((if (m.isDone) com.pickle.memowidget.ui.DarkUi.ink3 else com.pickle.memowidget.ui.DarkUi.ink))
         txtDoneLabel.text = if (m.isDone) "완료 취소" else "할 일 완료"
 
         containerSubItems.removeAllViews()
@@ -217,7 +191,7 @@ class MemoDetailActivity : AppCompatActivity() {
                     sub.text
                 }
                 txt.text = displaySub
-                txt.setTextColor(Color.parseColor(if (sub.isDone) "#9CA3AF" else "#222222"))
+                txt.setTextColor((if (sub.isDone) com.pickle.memowidget.ui.DarkUi.ink3 else com.pickle.memowidget.ui.DarkUi.ink))
                 row.setOnClickListener {
                     val updatedSubs = m.subItems.toMutableList()
                     updatedSubs[idx] = sub.copy(isDone = !sub.isDone)
@@ -248,8 +222,8 @@ class MemoDetailActivity : AppCompatActivity() {
             }
         }
 
-        val schedParts = listOf(m.timeText, if (m.repeatRule != "반복 안 함") m.repeatRule else "")
-            .filter { it.isNotBlank() }
+        // 반복 설정은 이번 버전에서 숨김 (저장된 값은 그대로 둔다)
+        val schedParts = listOf(m.timeText).filter { it.isNotBlank() }
         if (schedParts.isEmpty()) {
             rowSchedule.visibility = View.GONE
         } else {
@@ -258,8 +232,7 @@ class MemoDetailActivity : AppCompatActivity() {
         }
 
         val profile = repo.getCategoryProfile(m.category)
-        imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey, com.pickle.memowidget.ui.ClayUi.mode(this)))
-        imgCategoryIcon.clearColorFilter()
+        DarkUi.bindCategoryIcon(imgCategoryIcon, profile.iconKey, profile.colorHex)
         txtCategoryName.text = m.category
 
         val createdRaw = m.createdAtIso.take(10)

@@ -27,7 +27,7 @@
             android:id="@+id/txt_card_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#4A342A"
+            android:textColor="@color/app_ink"
             android:textSize="15sp" />
 
         <TextView
@@ -35,7 +35,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="#8B7366"
+            android:textColor="@color/app_muted"
             android:textSize="12sp"
             android:visibility="gone" />
 
@@ -53,7 +53,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_marginStart="10dp"
-        android:background="#E8E9EC"
+        android:background="@color/app_divider"
         android:contentDescription="첨부 사진"
         android:scaleType="centerCrop"
         android:visibility="gone" />
