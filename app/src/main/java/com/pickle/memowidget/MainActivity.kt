@@ -158,11 +158,112 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showDashboardMenu(anchor: View) {
-        val items = mutableListOf<Pair<String, () -> Unit>>()
+    private fun buildDrawerRow(
+        label: String,
+        count: Int,
+        rawRes: Int?,
+        fallbackRes: Int,
+        colorHex: String,
+        onClick: () -> Unit
+    ): View {
+        val d = resources.displayMetrics.density
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((10 * d).toInt(), (9 * d).toInt(), (10 * d).toInt(), (9 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (2 * d).toInt() }
+            setOnClickListener {
+                findViewById<View>(R.id.drawer_backdrop)?.visibility = View.GONE
+                onClick()
+            }
+        }
+        val iv = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams((32 * d).toInt(), (32 * d).toInt()).apply {
+                marginEnd = (12 * d).toInt()
+            }
+        }
+        if (rawRes != null) {
+            DarkUi.bindGifRawIcon(iv, rawRes, colorHex)
+        } else {
+            iv.setImageResource(fallbackRes)
+            iv.setColorFilter(DarkUi.ink)
+            iv.background = DarkUi.pastelCircle(Color.parseColor(colorHex), d)
+            val pd = (6 * d).toInt()
+            iv.setPadding(pd, pd, pd, pd)
+        }
+        val tvName = TextView(this).apply {
+            text = label
+            setTextColor(DarkUi.ink)
+            textSize = 14.5f
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val tvCount = TextView(this).apply {
+            text = count.toString()
+            setTextColor(DarkUi.muted)
+            textSize = 13.5f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        row.addView(iv)
+        row.addView(tvName)
+        row.addView(tvCount)
+        return row
+    }
+
+    /** 카테고리 드로어의 동작 행(노션 동기화·노션 설정)을 만든다. */
+    private fun buildDrawerActionRow(label: String, onClick: () -> Unit): View {
+        val d = resources.displayMetrics.density
+        return TextView(this).apply {
+            text = label
+            setTextColor(DarkUi.ink)
+            textSize = 13.5f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((12 * d).toInt(), (11 * d).toInt(), (12 * d).toInt(), (11 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (6 * d).toInt() }
+            background = DarkUi.circle(DarkUi.cardHi)
+            setOnClickListener {
+                findViewById<View>(R.id.drawer_backdrop)?.visibility = View.GONE
+                onClick()
+            }
+        }
+    }
+
+    private fun showDashboardMenu(@Suppress("UNUSED_PARAMETER") anchor: View) {
+        val backdrop = findViewById<View>(R.id.drawer_backdrop) ?: return
+        val sumBox = findViewById<LinearLayout>(R.id.drawer_summary_container) ?: return
+        val catBox = findViewById<LinearLayout>(R.id.drawer_categories_container) ?: return
+
+        sumBox.removeAllViews()
+        sumBox.addView(buildDrawerRow("오늘", repo.countToday(), R.raw.gif_364_calendar_dots, R.drawable.ic_calendar, "#75B2F8") {
+            openList(MemoListActivity.MODE_TODAY, "오늘")
+        })
+        sumBox.addView(buildDrawerRow("예정", repo.countUpcoming(), R.raw.gif_45_clock, R.drawable.ic_time, "#F47B7B") {
+            openList(MemoListActivity.MODE_UPCOMING, "예정")
+        })
+        sumBox.addView(buildDrawerRow("중요", repo.countImportant(), R.raw.gif_237_star, R.drawable.ic_star_filled, "#F8CF47") {
+            openList(MemoListActivity.MODE_IMPORTANT, "중요")
+        })
+        sumBox.addView(buildDrawerRow("전체", repo.countActiveAll(), R.raw.gif_12_layers, R.drawable.ic_cat_list, "#57D2C6") {
+            openList(MemoListActivity.MODE_ALL, "전체")
+        })
+        sumBox.addView(buildDrawerRow("알림 없음", repo.countNoAlarm(), R.raw.gif_400_bookmark, R.drawable.ic_cat_list, "#A0A4AE") {
+            openList(MemoListActivity.MODE_NO_ALARM, "알림 없음")
+        })
+        sumBox.addView(buildDrawerRow("완료됨", repo.countCompleted(), R.raw.gif_4489_check_circle_empty, R.drawable.ic_detail_done, "#B2DC72") {
+            openList(MemoListActivity.MODE_COMPLETED, "완료됨")
+        })
+
+        catBox.removeAllViews()
         repo.getCategoryProfiles().forEach { profile ->
-            val cnt = repo.countByCategory(profile.name)
-            items.add("${profile.name} ($cnt)" to {
+            val effectiveKey = if (profile.name == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && profile.iconKey == "bell") "gif_94_lock" else profile.iconKey
+            val rawRes = CategoryProfile.gifRawResFor(effectiveKey)
+            catBox.addView(buildDrawerRow(profile.name, repo.countByCategory(profile.name), rawRes, CategoryProfile.iconResFor(profile.iconKey), profile.colorHex) {
                 if (profile.name == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
                     com.pickle.memowidget.ui.promptAccountUnlock(this) {
                         openList(MemoListActivity.MODE_CATEGORY, profile.name, profile.name)
@@ -172,11 +273,27 @@ class MainActivity : AppCompatActivity() {
                 }
             })
         }
-        items.add("카테고리 관리" to { showCategoryManager() })
-        items.add("노션 지금 동기화" to { syncPendingToNotion() })
-        items.add("노션 연동 설정" to { showNotionSettingsDialog() })
-        items.add("리마인더 설정" to { settingsLauncher.launch(Intent(this, SettingsActivity::class.java)) })
-        DarkUi.showMenu(this, anchor, "카테고리", items)
+
+        // 노션 동기화·노션 설정은 드로어 안의 동작 행으로 유지한다.
+        val actionBox = findViewById<LinearLayout>(R.id.drawer_actions_container)
+        actionBox?.removeAllViews()
+        actionBox?.addView(buildDrawerActionRow("노션 지금 동기화") { syncPendingToNotion() })
+        actionBox?.addView(buildDrawerActionRow("노션 연동 설정") { showNotionSettingsDialog() })
+
+        val openSettings = {
+            backdrop.visibility = View.GONE
+            settingsLauncher.launch(Intent(this, SettingsActivity::class.java))
+        }
+        backdrop.setOnClickListener { backdrop.visibility = View.GONE }
+        findViewById<View>(R.id.btn_drawer_settings)?.setOnClickListener { openSettings() }
+        findViewById<View>(R.id.btn_drawer_settings_row)?.setOnClickListener { openSettings() }
+        findViewById<ImageView>(R.id.img_drawer_settings_row)?.setColorFilter(DarkUi.accent)
+        findViewById<View>(R.id.btn_drawer_manage_cats)?.setOnClickListener {
+            backdrop.visibility = View.GONE
+            showCategoryManager()
+        }
+
+        backdrop.visibility = View.VISIBLE
     }
 
     private fun applyDashboardStyle() {
@@ -247,7 +364,8 @@ class MainActivity : AppCompatActivity() {
                     val name = card.findViewById<TextView>(R.id.txt_dash_cat_name)
                     val count = card.findViewById<TextView>(R.id.txt_dash_cat_count)
 
-                    DarkUi.bindCategoryIcon(icon, profile.iconKey, profile.colorHex)
+                    val effectiveKey = if (profile.name == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && profile.iconKey == "bell") "gif_94_lock" else profile.iconKey
+                    DarkUi.bindCategoryIcon(icon, effectiveKey, profile.colorHex)
                     name.text = profile.name
                     count.text = repo.countByCategory(profile.name).toString()
 

@@ -68,7 +68,7 @@ class CategoryEditActivity : AppCompatActivity() {
     private fun renderColors() {
         rowColorPalette.removeAllViews()
         val density = resources.displayMetrics.density
-        val circlePx = (28 * density).toInt()
+        val circlePx = (34 * density).toInt()
         val ringStroke = (2.5f * density).toInt().coerceAtLeast(2)
 
         // Wrap each color circle in an equal-weight container so all 8 fit cleanly with zero clipping
@@ -88,9 +88,7 @@ class CategoryEditActivity : AppCompatActivity() {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(Color.parseColor(hex))
-                    if (isSel) {
-                        setStroke(ringStroke, DarkUi.ink)
-                    }
+                    /* 48708.jpg: 깔끔한 체크 표시만 */
                 }
                 setOnClickListener {
                     selectedColor = hex
@@ -114,14 +112,14 @@ class CategoryEditActivity : AppCompatActivity() {
             val isSelected = (key == selectedIcon)
             val iv = ImageView(this).apply {
                 layoutParams = GridLayout.LayoutParams().apply {
-                    width = cellSize
-                    height = cellSize
-                    setMargins(5, 5, 5, 5)
+                    width = 0
+                    height = (44 * density).toInt()
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(2, 4, 2, 4)
                 }
                 val rawRes = CategoryProfile.gifRawResFor(key)
                 if (rawRes != null) {
-                    DarkUi.bindGifRawIcon(this, rawRes, if (isSelected) selectedColor else "#E6E8EE")
-                    if (!isSelected) background = DarkUi.circle(DarkUi.cardHi)
+                    DarkUi.bindGifOutlineIcon(this, rawRes, selectedColor, isSelected)
                 } else {
                     setPadding(pad, pad, pad, pad)
                     setImageResource(CategoryProfile.iconResFor(key))

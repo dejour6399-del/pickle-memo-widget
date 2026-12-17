@@ -78,7 +78,38 @@ object DarkUi {
                 val src = ImageDecoder.createSource(iv.resources, rawRes)
                 val drawable = ImageDecoder.decodeDrawable(src)
                 iv.setImageDrawable(drawable)
-                if (drawable is AnimatedImageDrawable) drawable.start()
+                if (drawable is AnimatedImageDrawable) { drawable.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE; drawable.start() }
+            }.onFailure {
+                iv.resources.openRawResource(rawRes).use { ins ->
+                    iv.setImageBitmap(BitmapFactory.decodeStream(ins))
+                }
+            }
+        } else {
+            iv.resources.openRawResource(rawRes).use { ins ->
+                iv.setImageBitmap(BitmapFactory.decodeStream(ins))
+            }
+        }
+    }
+
+    /** 카테고리 편집 그리드용 (48708.jpg): 비선택=회색 투명 외곽선, 선택=파스텔 채운 원 + 흰색 아이콘. */
+    fun bindGifOutlineIcon(iv: ImageView, rawRes: Int, colorHex: String, selected: Boolean) {
+        val density = iv.resources.displayMetrics.density
+        val color = runCatching { Color.parseColor(colorHex) }.getOrDefault(accent)
+        if (selected) {
+            iv.background = circle(color)
+            iv.setColorFilter(Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN)
+        } else {
+            iv.background = null
+            iv.setColorFilter(muted, android.graphics.PorterDuff.Mode.SRC_IN)
+        }
+        val p = (9 * density).toInt()
+        iv.setPadding(p, p, p, p)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching {
+                val src = ImageDecoder.createSource(iv.resources, rawRes)
+                val drawable = ImageDecoder.decodeDrawable(src)
+                iv.setImageDrawable(drawable)
+                if (selected && drawable is AnimatedImageDrawable) { drawable.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE; drawable.start() }
             }.onFailure {
                 iv.resources.openRawResource(rawRes).use { ins ->
                     iv.setImageBitmap(BitmapFactory.decodeStream(ins))
