@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MY TODO</title>
 <meta name="description" content="메모와 할 일을 적는 개인 메모장">
-<meta name="theme-color" content="#F1F7F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F6F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,1034 +16,1725 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #F1F7F4;
-    --surface: #FFFFFF;
-    --surface-2: #E5F0EB;
-    --ink: #142420;
-    --ink-2: #566B65;
-    --ink-3: #8A9D98;
-    --line: rgba(20, 36, 32, 0.08);
-    --accent: #2BBE9A;
-    --accent-strong: #1B9E80;
-    --accent-soft: #D9F3EB;
-    --on-accent: #FFFFFF;
-    --danger: #D94949;
-    --star: #F0AE1F;
-    --shadow: 0 1px 2px rgba(20, 36, 32, 0.05), 0 6px 18px rgba(20, 36, 32, 0.06);
-    --radius: 18px;
+    --bg: #F6F6F8;
+    --card: #FFFFFF;
+    --card-hi: #ECECEF;
+    --divider: #DCDCE0;
+    --ink: #111111;
+    --muted: #6B6B70;
+    --ink3: #9A9AA0;
+    --accent: #3E91FF;
+    --unchecked: #8E8E93;
+    --star: #FFB800;
+    --fab-bg: #FCE7F0;
+    --fab-stroke: #F5C6DA;
+    --fab-icon: #E0457B;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0E1513;
-      --surface: #182220;
-      --surface-2: #23322E;
-      --ink: #E7F1ED;
-      --ink-2: #9DB3AC;
-      --ink-3: #6C817B;
-      --line: rgba(231, 241, 237, 0.09);
-      --accent: #45CFA9;
-      --accent-strong: #5CDCB8;
-      --accent-soft: #1B3A32;
-      --on-accent: #05221B;
-      --danger: #F07A7A;
-      --star: #F2B63A;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
-    }
-  }
-
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--bg); }
-  html, body { margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; background: var(--bg); }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    background: var(--bg);
     color: var(--ink);
     font-size: 16px;
-    line-height: 1.45;
+    line-height: 1.4;
     -webkit-font-smoothing: antialiased;
-    -webkit-text-size-adjust: 100%;
-    overscroll-behavior: none;
+    overscroll-behavior-y: none;
     min-height: 100vh;
-    min-height: 100dvh;
   }
-  button, input, textarea { font: inherit; color: inherit; }
-  button {
-    border: 0;
-    background: none;
-    padding: 0;
-    margin: 0;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  [hidden] { display: none !important; }
-  ::placeholder { color: var(--ink-3); opacity: 1; }
+  button, input, textarea { font-family: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+  h1, h2, p { margin: 0; }
+  img { -webkit-user-drag: none; }
+  .ico { display: block; width: 22px; height: 22px; flex: none; }
+  .spacer { flex: 1; }
+  .hr { height: 1px; background: var(--divider); border: 0; }
 
-  .ico { display: inline-flex; align-items: center; justify-content: center; }
-  .ico svg {
-    display: block;
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
+  .app { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; position: relative; background: var(--bg); }
+  .screen { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 
-  .app {
-    max-width: 560px;
-    margin: 0 auto;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-  }
-
+  /* ---------- 상단 바 ---------- */
   .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: calc(env(safe-area-inset-top) + 8px) 10px 8px 20px;
-    background: var(--bg);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    display: flex; align-items: center; flex: none;
+    height: 48px;
+    margin: calc(env(safe-area-inset-top) + 14px) 16px 0;
   }
-  .topbar h1 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
+  .topbar-left { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; padding-left: 4px; }
+  .app-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .topbar-date { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .icon-btn {
-    width: 44px;
-    height: 44px;
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 14px;
-    color: var(--ink-2);
-    transition: background 0.12s ease, transform 0.1s ease;
+    width: 36px; height: 36px; flex: none; padding: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--ink); border-radius: 50%;
   }
-  .icon-btn:active { background: var(--surface-2); transform: scale(0.92); }
-
-  main {
-    flex: 1;
-    padding: 4px 16px calc(env(safe-area-inset-bottom) + 100px);
-  }
-
-  .card {
-    display: flex;
-    align-items: flex-start;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 10px;
-    overflow: hidden;
-  }
-  .card-main {
-    flex: 1;
-    min-width: 0;
-    min-height: 56px;
-    text-align: left;
-    padding: 14px 4px 14px 16px;
-    display: block;
-    transition: background 0.1s ease;
-  }
-  .card-main:active { background: var(--surface-2); }
-  .memo-title {
-    font-size: 16px;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-  }
-  .memo-title.placeholder { color: var(--ink-3); font-weight: 500; }
-  .memo-body {
-    margin-top: 3px;
-    font-size: 14px;
-    color: var(--ink-2);
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-  }
-  .memo-meta {
-    margin-top: 6px;
-    font-size: 12px;
-    color: var(--ink-3);
-  }
-  .star-btn {
-    align-self: flex-start;
-    margin: 6px 4px 0 0;
-    color: var(--ink-3);
-  }
+  .icon-btn svg { width: 100%; height: 100%; }
+  .icon-btn:active { background: var(--card-hi); }
+  .list-top .icon-btn { margin-left: 4px; }
+  .icon-btn-back { width: 34px; height: 34px; padding: 4px; margin-left: 0 !important; margin-right: 6px; }
+  .list-title { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .detail-top { padding: 0 0 0 0; }
+  .detail-top .icon-btn-back { width: 36px; height: 36px; padding: 6px; margin-right: 0; }
+  .star-btn { color: var(--muted); }
   .star-btn.on { color: var(--star); }
-  .star-btn.on .ico svg { fill: currentColor; }
+  .star-btn.on svg path { fill: currentColor; }
+  .quick-top { padding: 0 6px; }
+  .quick-screen-title { flex: 1; font-size: 21px; font-weight: 700; }
+  .search-top .search-input { margin-left: 6px; }
 
-  .todo-add { display: flex; gap: 8px; margin: 4px 0 14px; }
-  .todo-add input {
-    flex: 1;
-    min-width: 0;
-    height: 48px;
-    padding: 0 16px;
-    font-size: 16px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    outline: none;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .todo-add input:focus { border-color: var(--accent); }
-  .add-round {
-    width: 48px;
-    height: 48px;
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 16px;
-    background: var(--accent);
-    color: var(--on-accent);
-    transition: transform 0.1s ease, background 0.12s ease;
-  }
-  .add-round:active { transform: scale(0.93); background: var(--accent-strong); }
-  .add-round .ico svg { width: 24px; height: 24px; stroke-width: 2.2; }
+  /* ---------- 스크롤 영역 ---------- */
+  .scroll { flex: 1; padding: 8px 16px calc(env(safe-area-inset-bottom) + 116px); }
+  .search-scroll, .trash-scroll { padding-top: 8px; }
 
-  .todo {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    min-height: 56px;
-    padding: 4px 4px 4px 6px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 10px;
-  }
-  .check {
-    width: 44px;
-    height: 44px;
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  /* ---------- 배지 (파스텔 원 + GIF) ---------- */
+  .badge {
+    width: 34px; height: 34px; padding: 5px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
     border-radius: 50%;
-    color: var(--ink-3);
-    transition: transform 0.1s ease;
+    background: rgba(var(--r), var(--g), var(--b), 0.19);
+    border: 1.2px solid rgba(var(--r), var(--g), var(--b), 0.33);
   }
-  .check:active { transform: scale(0.88); }
-  .check .ico svg { width: 26px; height: 26px; }
-  .todo.done .check { color: var(--accent); }
-  .todo.done .check .ico svg circle { fill: currentColor; stroke: none; }
-  .todo.done .check .ico svg path { stroke: var(--surface); stroke-width: 2.2; }
-  .todo-text {
-    flex: 1;
-    min-width: 0;
-    padding: 8px 4px;
-    font-size: 16px;
-    overflow-wrap: anywhere;
-  }
-  .todo.done .todo-text {
-    color: var(--ink-3);
-    text-decoration: line-through;
-  }
-  .todo .star-btn { align-self: center; margin: 0; }
-  .todo .del-btn { color: var(--ink-3); }
-  .todo .del-btn:active { color: var(--danger); }
+  .badge img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .badge-sm { width: 20px; height: 20px; padding: 3px; }
 
-  .empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 4px;
-    padding: 64px 24px;
-    color: var(--ink-3);
-    font-size: 14px;
+  /* ---------- 대시보드 ---------- */
+  .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .summary-card {
+    height: 94px; padding: 14px; background: var(--card); border-radius: 20px;
+    display: flex; flex-direction: column; align-items: stretch; text-align: left;
   }
-  .empty .ico svg { width: 42px; height: 42px; stroke-width: 1.4; }
-  .empty p {
-    margin: 8px 0 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink-2);
-  }
+  .summary-card:active { background: #FAFAFB; }
+  .summary-card .badge { margin-right: auto; }
+  .summary-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin-top: auto; padding-top: 10px; }
+  .summary-name { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .summary-count { font-size: 17px; font-weight: 700; color: var(--ink); }
 
+  .cat-toggle { display: flex; align-items: center; width: 100%; margin-top: 12px; }
+  .cat-toggle .line { flex: 1; height: 1px; background: var(--divider); }
+  .cat-toggle .toggle-circle {
+    width: 30px; height: 30px; padding: 6px; margin: 0 10px; flex: none;
+    border-radius: 50%; background: var(--card-hi); color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cat-toggle .toggle-circle svg { width: 100%; height: 100%; transition: transform 0.18s ease; }
+  .cat-toggle.collapsed .toggle-circle svg { transform: rotate(180deg); }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .cat-card {
+    min-height: 78px; padding: 14px; background: var(--card); border-radius: 20px;
+    display: flex; flex-direction: column; align-items: stretch; text-align: left;
+  }
+  .cat-card:active { background: #FAFAFB; }
+  .cat-card .badge { width: 32px; height: 32px; padding: 5px; margin-right: auto; }
+  .cat-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin-top: 10px; }
+  .cat-name { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-count { font-size: 15px; font-weight: 700; color: var(--ink); }
+
+  .recent-list { margin-top: 14px; }
+  .dash-empty { padding: 48px 16px; text-align: center; font-size: 14px; color: var(--muted); }
+
+  /* ---------- 메모 카드 ---------- */
+  .memo-card {
+    display: flex; align-items: flex-start;
+    background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 10px;
+  }
+  .card-check { width: 22px; height: 22px; margin: 1px 14px 0 0; flex: none; display: flex; align-items: flex-start; justify-content: center; }
+  .card-body { flex: 1; min-width: 0; }
+  .card-title { font-size: 15px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .memo-card.done .card-title { color: var(--muted); text-decoration: line-through; }
+  .card-date { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .card-subs { margin-top: 6px; }
+  .card-sub { font-size: 13px; color: var(--ink); padding: 4px 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .card-sub.done { color: var(--ink3); }
+  .done-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .chip-btn { border-radius: 22px; padding: 8px 16px 9px; font-size: 13px; font-weight: 700; color: var(--muted); background: var(--card-hi); }
+  .chip-btn.primary { background: var(--accent); color: #FFFFFF; padding: 8px 18px 9px; }
+  .card-star { width: 32px; height: 32px; margin-left: 6px; padding: 4px; flex: none; color: var(--muted); display: flex; align-items: flex-start; justify-content: center; }
+  .card-star svg { width: 22px; height: 22px; }
+  .card-star.on { color: var(--star); }
+  .card-star.on svg path { fill: currentColor; }
+
+  .chk { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; border: 1.8px solid var(--unchecked); }
+  .chk.done { border: 0; background: var(--accent); }
+  .chk svg { width: 100%; height: 100%; display: block; }
+
+  .list-summary { font-size: 13px; color: var(--muted); padding: 0 0 10px 4px; }
+  .toggle-completed {
+    display: block; width: 100%; margin: 14px 0 10px; padding: 10px 16px 11px;
+    border-radius: 22px; background: var(--card-hi); color: var(--muted);
+    font-size: 13px; font-weight: 700; text-align: center;
+  }
+  .list-empty { padding: 64px 16px; text-align: center; font-size: 14px; color: var(--muted); }
+
+  /* ---------- 추가(+) 버튼 ---------- */
   .fab {
-    position: fixed;
-    z-index: 15;
-    right: 16px;
-    bottom: calc(env(safe-area-inset-bottom) + 78px);
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--on-accent);
-    box-shadow: 0 8px 20px rgba(27, 158, 128, 0.35);
-    transition: transform 0.1s ease;
+    position: fixed; z-index: 30;
+    right: calc((100vw - min(100vw, 560px)) / 2 + 28px);
+    bottom: calc(env(safe-area-inset-bottom) + 30px);
+    width: 56px; height: 56px; padding: 16px; border-radius: 50%;
+    background: var(--fab-bg); border: 1px solid var(--fab-stroke); color: var(--fab-icon);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: none;
   }
-  @media (min-width: 561px) {
-    .fab { right: calc((100vw - 560px) / 2 + 16px); }
-  }
-  .fab:active { transform: scale(0.91); }
-  .fab .ico svg { width: 26px; height: 26px; stroke-width: 2.2; }
+  .fab svg { width: 100%; height: 100%; }
+  .fab:active { transform: scale(0.94); }
 
-  .tabbar {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 0;
-    z-index: 20;
-    width: 100%;
-    max-width: 560px;
-    display: flex;
-    gap: 4px;
-    padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
-    background: var(--surface);
-    border-top: 1px solid var(--line);
+  /* ---------- 상세 ---------- */
+  .detail-scroll { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
+  .detail-card { background: var(--card); border-radius: 20px; padding: 20px; }
+  .detail-title {
+    display: block; width: 100%; border: 0; outline: none; resize: none; background: transparent;
+    padding: 0; font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.45; overflow: hidden;
   }
-  .tab {
-    flex: 1;
-    min-height: 50px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    border-radius: 12px;
-    color: var(--ink-3);
-    font-size: 11px;
-    font-weight: 600;
-    transition: color 0.12s ease, background 0.1s ease;
-  }
-  .tab .ico svg { width: 24px; height: 24px; }
-  .tab:active { background: var(--surface-2); }
-  .tab[aria-current="page"] { color: var(--accent-strong); }
+  .detail-title.done { color: var(--ink3); text-decoration: line-through; }
+  .detail-subs { margin-top: 12px; }
+  .sub-row { display: flex; align-items: flex-start; width: 100%; text-align: left; padding: 5px 0; }
+  .sub-row .chk { margin-right: 10px; margin-top: 1px; }
+  .sub-text { flex: 1; min-width: 0; font-size: 14px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sub-text.done { color: var(--ink3); }
+  .detail-schedule { display: flex; align-items: center; margin-top: 14px; font-size: 14px; color: var(--ink); }
+  .detail-schedule svg { width: 18px; height: 18px; margin-right: 10px; }
+  .detail-hr { height: 1px; background: var(--divider); margin: 16px 0 14px; }
+  .detail-cat { display: flex; align-items: center; }
+  .detail-cat .badge-sm { margin-right: 12px; }
+  .detail-cat-name { font-size: 16px; color: var(--ink); }
 
-  .editor {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    max-width: 560px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-  }
-  .editor-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
-  }
-  .text-btn {
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink-2);
-    transition: background 0.1s ease, transform 0.1s ease;
-  }
-  .text-btn.primary { color: var(--accent-strong); }
-  .text-btn:active { background: var(--surface-2); transform: scale(0.96); }
-  .editor-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 0 20px;
-    overflow: hidden;
-  }
-  #ed-title {
-    width: 100%;
-    padding: 8px 0 10px;
-    border: 0;
-    outline: none;
-    background: transparent;
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--ink);
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  #ed-body {
-    flex: 1;
-    width: 100%;
-    padding: 4px 0 16px;
-    border: 0;
-    outline: none;
-    resize: none;
-    background: transparent;
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--ink);
-  }
-  .editor-foot {
-    display: flex;
-    gap: 8px;
-    padding: 8px 16px calc(env(safe-area-inset-bottom) + 12px);
-    border-top: 1px solid var(--line);
-  }
-  .foot-btn {
-    flex: 1;
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink-2);
-    font-size: 15px;
-    font-weight: 600;
-    transition: background 0.1s ease, transform 0.1s ease;
-  }
-  .foot-btn:active { background: var(--surface-2); transform: scale(0.97); }
-  .foot-btn.on { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
-  .foot-btn.on .ico { color: var(--star); }
-  .foot-btn.on .ico svg { fill: currentColor; }
-  .foot-btn.danger { color: var(--danger); }
+  .pill-bar { position: fixed; z-index: 25; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; background: var(--card); box-sizing: border-box; }
+  .pill-actions { width: calc(min(100vw, 560px) - 48px); height: 68px; padding: 0 12px; border-radius: 28px; bottom: calc(env(safe-area-inset-bottom) + 12px); }
+  .pill-item { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ink); }
+  .pill-item svg { width: 22px; height: 22px; }
+  .pill-label { font-size: 11px; color: var(--ink); line-height: 1.2; }
+  .pill-small { width: 220px; height: 52px; border-radius: 28px; bottom: calc(env(safe-area-inset-bottom) + 16px); }
+  .pill-btn { flex: 1; height: 100%; font-size: 16px; font-weight: 700; color: var(--ink); }
+  .pill-btn.save { color: var(--ink3); }
+  .pill-btn.save.enabled { color: var(--accent); }
+  .pill-div { width: 1px; height: 20px; background: var(--divider); }
 
+  /* ---------- 새 메모 / 편집 ---------- */
+  .quick-scroll { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  .quick-card { background: var(--card); border-radius: 20px; padding: 20px 20px 8px; }
+  .quick-title {
+    display: block; width: 100%; min-height: 44px; border: 0; outline: none; resize: none; background: transparent;
+    padding: 0; font-size: 18px; color: var(--ink); line-height: 1.45; overflow: hidden;
+  }
+  .quick-title::placeholder, .sub-input::placeholder, .cat-name-input::placeholder, .search-input::placeholder { color: var(--ink3); opacity: 1; }
+  .sub-list { margin-top: 4px; }
+  .sub-edit-row { display: flex; align-items: center; padding: 6px 0; }
+  .sub-chk { width: 20px; height: 20px; margin-right: 10px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .sub-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; padding: 0; font-size: 16px; color: var(--ink); }
+  .sub-input.done { color: var(--ink3); }
+  .sub-remove { width: 24px; height: 24px; padding: 2px; flex: none; margin-left: 4px; color: var(--ink3); }
+  .sub-remove svg { width: 100%; height: 100%; }
+  .quick-tools { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 10px 0 12px; }
+  .quick-tools .icon-btn { width: 32px; height: 32px; padding: 4px; }
+  .quick-row { display: flex; align-items: center; height: 54px; }
+  .row-ico { width: 22px; height: 22px; margin-right: 16px; flex: none; display: flex; color: var(--ink); }
+  .row-badge { margin-right: 16px; flex: none; display: flex; }
+  .row-badge .badge { width: 22px; height: 22px; padding: 3px; }
+  .row-val { flex: 1; min-width: 0; font-size: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-val.muted { color: var(--muted); }
+  .row-clear { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; color: #D93025; font-size: 18px; line-height: 1; }
+  .cal-panel { padding-bottom: 12px; }
+  .date-input {
+    display: block; width: 100%; height: 42px; border: 0; border-radius: 14px; background: var(--card-hi);
+    padding: 0 14px; font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none;
+  }
+  .time-pick { margin-top: 10px; }
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-top: 12px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip { flex: none; height: 34px; padding: 0 14px; border-radius: 16px; background: var(--card-hi); font-size: 13px; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+  .chip-ico { width: 34px; padding: 7px; }
+  .chip svg { width: 20px; height: 20px; }
+
+  /* ---------- 카테고리 편집 ---------- */
+  .cat-edit-scroll { padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  .cat-preview-wrap { position: relative; padding-top: 37px; }
+  .cat-edit-card { background: var(--card); border-radius: 20px; padding: 48px 24px 22px; }
+  .cat-edit-label { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+  .cat-name-input { display: block; width: 100%; border: 0; outline: none; background: transparent; padding: 6px 0 8px; font-size: 18px; font-weight: 700; color: var(--ink); }
+  .cat-underline { height: 2px; background: var(--ink); }
+  .cat-preview-badge {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 74px; height: 74px; border-radius: 50%; background: var(--card-hi);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+  }
+  .cat-preview-badge .badge { width: 54px; height: 54px; padding: 9px; }
+  .cat-options-card { background: var(--card); border-radius: 20px; margin-top: 14px; padding: 18px 14px; }
+  .color-row { display: flex; align-items: center; }
+  .color-slot { flex: 1; display: flex; justify-content: center; }
+  .color-circle { width: 34px; height: 34px; border-radius: 50%; color: #FFFFFF; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .cat-options-card .hr { margin: 16px 4px 14px; }
+  .icon-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; --sel-color: #9987F6; }
+  .icon-cell { aspect-ratio: 1 / 1; width: 100%; padding: 9px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .icon-cell img { width: 100%; height: 100%; display: block; object-fit: contain; filter: grayscale(1) opacity(0.55); }
+  .icon-cell.sel { background: var(--sel-color); }
+  .icon-cell.sel img { filter: brightness(0) invert(1); opacity: 1; }
+
+  /* ---------- 서랍 (⋮) ---------- */
+  .drawer-backdrop {
+    position: fixed; z-index: 50; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: min(100vw, 560px); background: rgba(0, 0, 0, 0.4);
+  }
+  .drawer-panel {
+    width: 300px; max-width: 86vw; height: 100%; background: var(--card);
+    border-radius: 0 28px 28px 0; box-sizing: border-box;
+    padding: calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 20px) 16px;
+    display: flex; flex-direction: column;
+  }
+  .drawer-head { display: flex; align-items: center; height: 44px; padding: 0 4px 0 6px; flex: none; }
+  .drawer-title { flex: 1; font-size: 18px; font-weight: 700; }
+  .drawer-head .icon-btn { padding: 7px; }
+  .drawer-panel > .hr { margin: 8px 0; }
+  .drawer-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+  .drawer-row { display: flex; align-items: center; width: 100%; padding: 9px 10px; margin-bottom: 2px; border-radius: 12px; text-align: left; }
+  .drawer-row:active { background: var(--card-hi); }
+  .drawer-row .badge { width: 32px; height: 32px; padding: 5px; margin-right: 12px; }
+  .d-name { flex: 1; min-width: 0; font-size: 14.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-count { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-left: 8px; }
+  .drawer-hr { margin: 10px 0 12px !important; }
+  .drawer-cat-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 6px; }
+  .drawer-cat-head span { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .drawer-cat-head button { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+  .drawer-bottom { width: 100%; height: 46px; margin-top: 8px; padding: 0 14px; border-radius: 16px; background: var(--card-hi); display: flex; align-items: center; flex: none; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .drawer-bottom .di { width: 20px; height: 20px; margin-right: 10px; color: var(--accent); display: flex; }
+
+  /* ---------- 목록 메뉴 팝업 ---------- */
+  .menu-pop {
+    position: fixed; z-index: 45; width: 240px; padding: 8px 0; border-radius: 18px;
+    background: var(--card-hi); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    right: calc((100vw - min(100vw, 560px)) / 2 + 8px);
+  }
+  .menu-item { display: block; width: 100%; text-align: left; padding: 13px 20px; font-size: 13.5px; color: var(--ink); }
+  .menu-item:active { background: #E0E0E4; }
+
+  /* ---------- 검색 ---------- */
+  .search-input { flex: 1; min-width: 0; height: 40px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--card-hi); font-size: 16px; color: var(--ink); outline: none; -webkit-appearance: none; appearance: none; }
+  .search-chips { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
+  .search-chips::-webkit-scrollbar { display: none; }
+  .filter-label { flex: none; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+  .filter-chip { flex: none; height: 34px; padding: 0 14px; border-radius: 16px; background: var(--card-hi); font-size: 13px; color: var(--ink); }
+  .filter-chip.on { background: var(--accent); color: #FFFFFF; }
+  .recent-card { background: var(--card); border-radius: 20px; padding: 6px 0 4px; margin-bottom: 10px; }
+  .recent-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 6px; }
+  .recent-head span { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .recent-head button { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+  .recent-row { display: flex; align-items: center; padding: 0 8px 0 0; }
+  .recent-q { flex: 1; min-width: 0; text-align: left; padding: 12px 16px; font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent-x { width: 36px; height: 36px; flex: none; font-size: 14px; color: var(--muted); }
+
+  /* ---------- 휴지통 ---------- */
+  .trash-card { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 10px; }
+  .trash-title { font-size: 15px; font-weight: 700; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .trash-meta { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .trash-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
+  .trash-restore { padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--accent); }
+  .trash-purge { padding: 6px 12px; font-size: 13px; color: var(--muted); }
+
+  /* ---------- 모달 / 시트 ---------- */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(8, 20, 17, 0.45);
+    position: fixed; z-index: 70; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: min(100vw, 560px); background: rgba(0, 0, 0, 0.4);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
   }
-  .modal {
-    width: 100%;
-    max-width: 320px;
-    padding: 22px 18px 16px;
-    border-radius: 22px;
-    background: var(--surface);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-  }
-  .modal h2 {
-    margin: 0 0 6px;
-    font-size: 17px;
-    font-weight: 700;
-    text-align: center;
-  }
-  .modal p {
-    margin: 0 0 16px;
-    max-height: 30vh;
-    overflow: auto;
-    font-size: 14px;
-    color: var(--ink-2);
-    text-align: center;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .modal-actions { display: flex; gap: 8px; }
-  .modal-actions.stack { flex-direction: column; }
-  .big-btn {
-    flex: 1;
-    min-height: 48px;
-    padding: 0 12px;
-    border-radius: 14px;
-    background: var(--surface-2);
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 600;
-    transition: transform 0.1s ease, opacity 0.1s ease;
-  }
-  .big-btn:active { transform: scale(0.97); opacity: 0.85; }
-  .big-btn.primary { background: var(--accent); color: var(--on-accent); }
-  .big-btn.danger { background: var(--danger); color: #FFFFFF; }
-  .big-btn.ghost { background: transparent; color: var(--ink-2); }
+  .modal { width: 100%; max-width: 330px; background: var(--card); border-radius: 24px; padding: 22px 22px 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22); }
+  .modal-title { font-size: 18px; font-weight: 700; color: var(--ink); text-align: left; }
+  .modal-sub { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .modal-actions { display: flex; margin-top: 10px; }
+  .modal-btn { flex: 1; height: 48px; font-size: 14.5px; font-weight: 700; text-align: center; }
+  .modal-btn.cancel { color: var(--muted); }
+  .modal-btn.confirm { color: var(--accent); }
+  .modal-btn.confirm.danger { color: #D93025; }
 
-  .sheet-wrap {
-    align-items: flex-end;
-    padding: 12px;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
-  }
-  .sheet {
-    width: 100%;
-    max-width: 536px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 22px 18px 16px;
-    border-radius: 24px;
-    background: var(--surface);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-  }
-  .sheet h2 { margin: 0; font-size: 18px; font-weight: 700; }
-  .sheet-desc { margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-  .sheet .big-btn { flex: none; width: 100%; min-height: 52px; }
+  .modal-choice { padding: 0 0 8px; max-width: 320px; max-height: 80vh; overflow-y: auto; }
+  .choice-title { padding: 20px 22px 10px; }
+  .choice-option { display: block; width: 100%; text-align: left; padding: 13px 22px 14px; font-size: 14px; color: var(--ink); }
+  .choice-option.sel { color: var(--accent); font-weight: 700; }
+  .choice-option:active { background: var(--card-hi); }
+
+  .sheet-wrap { align-items: flex-end; padding: 12px; padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+  .sheet { width: 100%; max-width: 536px; margin: 0 auto; background: var(--card); border-radius: 24px; padding: 22px 18px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22); }
+  .sheet-title { font-size: 18px; font-weight: 700; color: var(--ink); }
+  .sheet-desc { font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .big-btn { width: 100%; min-height: 52px; border-radius: 22px; background: var(--card-hi); font-size: 15px; font-weight: 700; color: var(--ink); }
+  .big-btn.primary { background: var(--accent); color: #FFFFFF; }
+  .big-btn.ghost { background: transparent; color: var(--muted); }
+  .sheet-cat { padding: 20px 0 14px; gap: 0; }
+  .sheet-cat .sheet-title { padding: 0 22px 10px; }
+  .cat-select-list { display: flex; flex-direction: column; }
+  .cat-select-row { display: flex; align-items: center; width: 100%; height: 56px; padding: 0 22px; text-align: left; }
+  .cat-select-row:active { background: var(--card-hi); }
+  .cat-select-row .radio { width: 22px; height: 22px; margin-right: 18px; flex: none; color: #6E6E73; display: flex; }
+  .cat-select-row .radio.on { color: var(--accent); }
+  .cat-select-row .badge { width: 26px; height: 26px; padding: 4px; margin-right: 14px; }
+  .cs-name { flex: 1; min-width: 0; font-size: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-count { font-size: 14px; color: var(--muted); margin-left: 8px; }
 
   .toast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(env(safe-area-inset-bottom) + 88px);
-    z-index: 80;
-    max-width: 88vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding: 10px 18px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--bg);
-    font-size: 14px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, 12px);
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 86px); z-index: 90;
+    max-width: 86vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding: 10px 18px; border-radius: 999px; background: #111111; color: #FFFFFF;
+    font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none;
+    transform: translate(-50%, 12px); transition: opacity 0.18s ease, transform 0.18s ease;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <h1 id="view-title">메모</h1>
-    <button id="btn-more" class="icon-btn" type="button" aria-label="백업 및 복원">
-      <span class="ico" data-icon="more"></span>
-    </button>
-  </header>
-  <main id="main">
-    <section id="view-memo" class="view">
-      <div id="memo-list" class="list"></div>
-      <div id="memo-empty" class="empty" hidden>
-        <span class="ico" data-icon="memo"></span>
-        <p>아직 메모가 없어요</p>
-        <span>오른쪽 아래 + 버튼으로 첫 메모를 적어 보세요</span>
-      </div>
-    </section>
-    <section id="view-todo" class="view" hidden>
-      <form id="todo-form" class="todo-add" autocomplete="off">
-        <input id="todo-input" type="text" placeholder="할 일을 입력하세요" maxlength="200" enterkeyhint="done" aria-label="할 일 입력">
-        <button type="submit" class="add-round" aria-label="할 일 추가"><span class="ico" data-icon="plus"></span></button>
-      </form>
-      <div id="todo-list" class="list"></div>
-      <div id="todo-empty" class="empty" hidden>
-        <span class="ico" data-icon="todo"></span>
-        <p>할 일이 없어요</p>
-        <span>위 칸에 할 일을 적고 추가해 보세요</span>
-      </div>
-    </section>
-    <section id="view-star" class="view" hidden>
-      <div id="star-list" class="list"></div>
-      <div id="star-empty" class="empty" hidden>
-        <span class="ico" data-icon="star"></span>
-        <p>중요한 항목이 없어요</p>
-        <span>메모나 할 일의 별표를 누르면 여기에 모여요</span>
-      </div>
-    </section>
-  </main>
+  <div id="screen"></div>
 </div>
-
-<button id="fab" class="fab" type="button" aria-label="새 메모"><span class="ico" data-icon="plus"></span></button>
-
-<nav class="tabbar" aria-label="화면 이동">
-  <button class="tab" type="button" data-tab="memo"><span class="ico" data-icon="memo"></span><span>메모</span></button>
-  <button class="tab" type="button" data-tab="todo"><span class="ico" data-icon="todo"></span><span>할일</span></button>
-  <button class="tab" type="button" data-tab="star"><span class="ico" data-icon="star"></span><span>중요</span></button>
-</nav>
-
-<div id="editor" class="editor" hidden>
-  <div class="editor-bar">
-    <button id="ed-cancel" class="text-btn" type="button">취소</button>
-    <button id="ed-save" class="text-btn primary" type="button">저장</button>
-  </div>
-  <div class="editor-body">
-    <input id="ed-title" type="text" placeholder="제목" maxlength="120" autocomplete="off" enterkeyhint="next">
-    <textarea id="ed-body" placeholder="내용을 입력하세요"></textarea>
-  </div>
-  <div class="editor-foot">
-    <button id="ed-star" class="foot-btn" type="button" aria-pressed="false"><span class="ico" data-icon="star"></span><span>중요</span></button>
-    <button id="ed-delete" class="foot-btn danger" type="button"><span class="ico" data-icon="trash"></span><span>삭제</span></button>
-  </div>
-</div>
-
-<div id="sheet-backup" class="modal-backdrop sheet-wrap" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="backup-title">
-    <h2 id="backup-title">백업 및 복원</h2>
-    <p class="sheet-desc">메모와 할 일을 파일 하나로 내보내거나, 그 파일에서 다시 불러올 수 있어요. 내용은 이 기기의 브라우저에만 저장됩니다.</p>
-    <button id="btn-export" class="big-btn primary" type="button">파일로 내보내기</button>
-    <button id="btn-import" class="big-btn" type="button">파일에서 복원</button>
-    <input id="file-input" type="file" accept="application/json,.json" hidden>
-    <button id="btn-backup-close" class="big-btn ghost" type="button">닫기</button>
-  </div>
-</div>
-
-<div id="modal" class="modal-backdrop" hidden>
-  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-msg">
-    <h2 id="modal-title"></h2>
-    <p id="modal-msg"></p>
-    <div id="modal-actions" class="modal-actions"></div>
-  </div>
-</div>
-
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="drawer-root"></div>
+<div id="popup-root" style="display:none"></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
   'use strict';
 
-  var PREFIX = { memo: 'mytodo.memo.', todo: 'mytodo.todo.' };
-  var VIEW_TITLES = { memo: '메모', todo: '할일', star: '중요' };
-  var state = { view: 'memo', memos: [], todos: [] };
-  var editing = null;
-  var modalResolve = null;
-  var toastTimer = null;
+  /* =========================================================
+     상수 — 안드로이드 MY TODO v1.0.4 와 같은 값
+     ========================================================= */
+  var PALETTE = ['#F47B7B', '#EE9B49', '#F8CF47', '#B2DC72', '#75B2F8', '#57D2C6', '#DF8CD8', '#9987F6'];
 
-  function $(id) { return document.getElementById(id); }
+  var ICON_KEYS = [
+    'gif_1103_confetti', 'gif_1140_warning_triangle', 'gif_12_layers', 'gif_120_folder', 'gif_146_cart',
+    'gif_153_bar_chart_vertical_grow', 'gif_18_location_pin', 'gif_188_microphone', 'gif_19_magnifier', 'gif_237_star',
+    'gif_261_emoji_smile', 'gif_27_globe', 'gif_2815_ghost', 'gif_3090_mail_open_document', 'gif_35_pencil',
+    'gif_364_calendar_dots', 'gif_367_info_circle', 'gif_392_credit_card_back', 'gif_400_bookmark', 'gif_4014_calculator_simple',
+    'gif_4073_email', 'gif_409_wrench', 'gif_4092_book', 'gif_4094_arrow_trending_up', 'gif_4489_check_circle_empty',
+    'gif_4490_check_box_empty', 'gif_45_clock', 'gif_4566_house_medical', 'gif_478_desktop', 'gif_54_image_mountain',
+    'gif_56_file_text', 'gif_61_camera', 'gif_63_home', 'gif_64_wifi', 'gif_94_lock'
+  ];
 
-  var ICONS = {
-    memo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h6.8L18.5 8v11.5a1 1 0 0 1-1 1h-10.5a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z"/><path d="M13.5 3.7V8.3h4.8"/><path d="M8.8 12.5h6.4M8.8 16h4.2"/></svg>',
-    todo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="m8.3 12.2 2.5 2.5 4.9-5.4"/></svg>',
-    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.55 5.17 5.7.83-4.12 4.02.97 5.68L12 16.62l-5.1 2.68.97-5.68L3.75 9.6l5.7-.83L12 3.6Z"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>',
-    circle: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
-    checkDone: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="m8.1 12.3 2.6 2.6 5.2-5.7"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.9h5V7M6.8 7l.85 12.1a1 1 0 0 0 1 .9h6.7a1 1 0 0 0 1-.9L17.2 7"/><path d="M10 11v5.5M14 11v5.5"/></svg>'
+  // 예전 저장된 아이콘 키도 새 GIF 로 연결 (CategoryProfile.gifRawResFor 와 동일)
+  var LEGACY_ICON_MAP = {
+    notes: 'gif_56_file_text', list: 'gif_56_file_text', checklist: 'gif_56_file_text',
+    todo: 'gif_4490_check_box_empty', bell: 'gif_4490_check_box_empty', reminder: 'gif_4490_check_box_empty', phone: 'gif_4490_check_box_empty',
+    ideas: 'gif_4094_arrow_trending_up', bulb: 'gif_4094_arrow_trending_up', bubble: 'gif_4094_arrow_trending_up', mindset: 'gif_4094_arrow_trending_up',
+    work: 'gif_409_wrench', envelope: 'gif_409_wrench', deepwork: 'gif_409_wrench', wrench: 'gif_409_wrench',
+    schedule: 'gif_364_calendar_dots', calendar: 'gif_364_calendar_dots', plan: 'gif_364_calendar_dots',
+    time: 'gif_45_clock', clock: 'gif_45_clock',
+    study: 'gif_4092_book', book: 'gif_4092_book', journal: 'gif_4092_book',
+    pen: 'gif_35_pencil',
+    rest: 'gif_63_home', sun: 'gif_63_home', home: 'gif_63_home', flower: 'gif_63_home',
+    memories: 'gif_61_camera', camera: 'gif_61_camera',
+    cart: 'gif_146_cart', star: 'gif_237_star', lock: 'gif_94_lock',
+    bolt: 'gif_4094_arrow_trending_up', goals: 'gif_4094_arrow_trending_up', milestone: 'gif_4094_arrow_trending_up',
+    growth: 'gif_4094_arrow_trending_up', focus: 'gif_4094_arrow_trending_up', ribbon: 'gif_4094_arrow_trending_up',
+    'break': 'gif_261_emoji_smile', citrus: 'gif_261_emoji_smile', food: 'gif_261_emoji_smile', juice: 'gif_261_emoji_smile',
+    paw: 'gif_261_emoji_smile', selflove: 'gif_261_emoji_smile', heart: 'gif_261_emoji_smile',
+    celebrate: 'gif_1103_confetti', gift: 'gif_1103_confetti', music: 'gif_1103_confetti', vinyl: 'gif_1103_confetti',
+    car: 'gif_27_globe', plane: 'gif_27_globe', travel: 'gif_27_globe', hibiscus: 'gif_27_globe',
+    important: 'gif_237_star', people: 'gif_261_emoji_smile', shopping: 'gif_146_cart',
+    num1: 'gif_12_layers', num2: 'gif_12_layers', num3: 'gif_12_layers', num4: 'gif_12_layers', num5: 'gif_12_layers',
+    num6: 'gif_12_layers', num7: 'gif_12_layers', num8: 'gif_12_layers', num9: 'gif_12_layers', num10: 'gif_12_layers'
   };
 
-  function icon(name) {
-    var s = document.createElement('span');
-    s.className = 'ico';
-    s.innerHTML = ICONS[name] || '';
-    return s;
+  // 따님용 기본 카테고리 4개 (Gem's 업무 제외)
+  var DEFAULT_CATS = [
+    { name: '할 일', colorHex: '#9987F6', iconKey: 'gif_4490_check_box_empty' },
+    { name: '아이디어', colorHex: '#F8CF47', iconKey: 'gif_4094_arrow_trending_up' },
+    { name: '계정', colorHex: '#75B2F8', iconKey: 'gif_94_lock' },
+    { name: '미분류', colorHex: '#F47B7B', iconKey: 'gif_56_file_text' }
+  ];
+
+  var SUMMARY = [
+    { mode: 'today', label: '오늘', gif: 'gif_364_calendar_dots', color: '#75B2F8' },
+    { mode: 'upcoming', label: '예정', gif: 'gif_45_clock', color: '#F47B7B' },
+    { mode: 'important', label: '중요', gif: 'gif_237_star', color: '#F8CF47' },
+    { mode: 'all', label: '전체', gif: 'gif_12_layers', color: '#57D2C6' },
+    { mode: 'no_alarm', label: '알림 없음', gif: 'gif_400_bookmark', color: '#A0A4AE' },
+    { mode: 'completed', label: '완료됨', gif: 'gif_4489_check_circle_empty', color: '#B2DC72' }
+  ];
+
+  var ACCOUNT_CATEGORY = '계정';
+
+  var ICONS = {
+    search: '<path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>',
+    more: '<path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>',
+    back: '<path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>',
+    plus: '<path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>',
+    chevron: '<path d="M18 15l-6-6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.7l-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+    done: '<path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    edit: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    share: '<circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    calendar: '<path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5C3.9 4 3 4.9 3 6v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/>',
+    time: '<path fill="currentColor" d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/>',
+    checklist: '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12.2 10.9 14.6 15.7 9.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    subRemove: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    settings: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    radioOn: '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="5" fill="currentColor"/>',
+    radioOff: '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+  };
+
+  /* =========================================================
+     작은 도우미
+     ========================================================= */
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   }
 
-  /* ---------- 데이터 ---------- */
+  function ico(name) {
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
 
-  function uid() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function toLocalIso(d) {
+    var off = -d.getTimezoneOffset();
+    var s = off >= 0 ? '+' : '-';
+    off = Math.abs(off);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()) +
+      s + pad2(Math.floor(off / 60)) + ':' + pad2(off % 60);
   }
-  function num(v, fallback) {
-    return (typeof v === 'number' && isFinite(v)) ? v : fallback;
+  function isoNow() { return toLocalIso(new Date()); }
+  function dateToIso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayIso() { return dateToIso(new Date()); }
+  function parseIsoDate(s) {
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    return isNaN(d.getTime()) ? null : d;
   }
-  function normalize(kind, v) {
-    var now = Date.now();
-    if (kind === 'memo') {
-      return {
-        id: String(v.id),
-        title: typeof v.title === 'string' ? v.title : '',
-        body: typeof v.body === 'string' ? v.body : '',
-        starred: !!v.starred,
-        createdAt: num(v.createdAt, now),
-        updatedAt: num(v.updatedAt, num(v.createdAt, now))
-      };
+  function addDaysIso(days) { var d = new Date(); d.setDate(d.getDate() + days); return dateToIso(d); }
+  function addMonthsIso(mo) { var d = new Date(); d.setMonth(d.getMonth() + mo); return dateToIso(d); }
+  function parseTime(iso) { var t = Date.parse(iso || ''); return isNaN(t) ? 0 : t; }
+  function fmtKoreanDate(d) {
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + days[d.getDay()] + ')';
+  }
+  function fmtKoreanFull(iso) {
+    var d = parseIsoDate(iso);
+    return d ? (d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일') : '';
+  }
+  function fmtDisplayDate(m) {
+    if (!m.dateIso) return '';
+    var d = parseIsoDate(m.dateIso);
+    if (!d) return '';
+    var base = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    return m.timeText ? base + ', ' + m.timeText : base;
+  }
+  function completedDateText(m) {
+    var raw = m.completedAtIso;
+    if (!raw) return '완료됨';
+    var d = new Date(raw);
+    if (isNaN(d.getTime())) return '완료됨';
+    var h = d.getHours();
+    var ap = h < 12 ? '오전' : '오후';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return '완료 날짜: ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ap + ' ' + h12 + ':' + pad2(d.getMinutes());
+  }
+  function timeTextFromInput(v) {
+    var p = String(v || '').split(':');
+    if (p.length < 2) return '';
+    var h = parseInt(p[0], 10), mi = parseInt(p[1], 10);
+    if (isNaN(h) || isNaN(mi)) return '';
+    var ap = h < 12 ? '오전' : '오후';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return ap + ' ' + h12 + ':' + pad2(mi);
+  }
+  function inputValueFromTimeText(t) {
+    var m = /^(오전|오후)\s*(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
+    if (!m) return '';
+    var h = parseInt(m[2], 10) % 12;
+    if (m[1] === '오후') h += 12;
+    return pad2(h) + ':' + m[3];
+  }
+
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6) return { r: 117, g: 178, b: 248 };
+    return { r: parseInt(h.slice(0, 2), 16) || 0, g: parseInt(h.slice(2, 4), 16) || 0, b: parseInt(h.slice(4, 6), 16) || 0 };
+  }
+  function rgbVars(hex) { var c = hexToRgb(hex); return '--r:' + c.r + ';--g:' + c.g + ';--b:' + c.b; }
+
+  function iconKeyToGif(key) {
+    if (!key) return 'gif_4490_check_box_empty';
+    if (ICON_KEYS.indexOf(key) >= 0) return key;
+    return LEGACY_ICON_MAP[key] || 'gif_4490_check_box_empty';
+  }
+  function catIconKey(cat) {
+    if (!cat) return 'gif_4490_check_box_empty';
+    if (cat.name === ACCOUNT_CATEGORY && cat.iconKey === 'bell') return 'gif_94_lock';
+    return iconKeyToGif(cat.iconKey);
+  }
+  function badgeHtml(colorHex, iconKey) {
+    var gif = iconKeyToGif(iconKey);
+    return '<span class="badge" style="' + rgbVars(colorHex) + '"><img src="./gifs/' + gif + '.gif" alt="" draggable="false"></span>';
+  }
+  function chkCircle(done, size) {
+    size = size || 20;
+    if (done) {
+      return '<span class="chk done" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12.2 10.5 15.2 16.5 9.2" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     }
+    return '<span class="chk" style="width:' + size + 'px;height:' + size + 'px"></span>';
+  }
+
+  /* =========================================================
+     저장소 — 항목별 localStorage 키
+       memos:   mytodo.memo.<id>
+       cats:    mytodo.cat.<id>
+       meta:    mytodo.meta  (마지막 카테고리·최근 검색·접기 상태)
+     ========================================================= */
+  var LS = window.localStorage;
+  var K = { memo: 'mytodo.memo.', cat: 'mytodo.cat.', todo: 'mytodo.todo.', meta: 'mytodo.meta' };
+
+  function allKeys() { var out = []; for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k) out.push(k); } return out; }
+  function readJson(key) { try { var v = LS.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function writeJson(key, val) { try { LS.setItem(key, JSON.stringify(val)); } catch (e) { showToast('저장 공간이 부족해요'); } }
+
+  function computeHash(m) {
+    var raw = (String(m.content || '').trim().toLowerCase().replace(/\s+/g, ' ')) + '|' + (m.id || '');
+    var h = 5381;
+    for (var i = 0; i < raw.length; i++) { h = ((h * 33) ^ raw.charCodeAt(i)) >>> 0; }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
+
+  function normalizeSub(s) {
+    return { id: (s && s.id) ? String(s.id) : uid(), text: (s && typeof s.text === 'string') ? s.text : '', isDone: !!(s && s.isDone) };
+  }
+
+  function normalizeMemo(obj) {
+    obj = obj || {};
+    var now = isoNow();
+    var id = obj.id ? String(obj.id) : uid();
+    var subs = Array.isArray(obj.subItems) ? obj.subItems.filter(function (x) { return x && typeof x === 'object'; }).map(normalizeSub) : [];
+    var created = obj.createdAtIso || now;
+    var m = {
+      id: id,
+      clientUuid: obj.clientUuid || obj.client_uuid || id,
+      content: typeof obj.content === 'string' ? obj.content : '',
+      dateIso: obj.dateIso || '',
+      timeText: obj.timeText || '',
+      repeatRule: obj.repeatRule || '반복 안 함',
+      createdAtIso: created,
+      updatedAtIso: obj.updatedAtIso || created,
+      completedAtIso: obj.completedAtIso || '',
+      category: obj.category || '할 일',
+      brand: obj.brand || '공통',
+      taskType: obj.taskType || '일반업무',
+      source: obj.source || '아이폰PWA',
+      isStarred: !!obj.isStarred,
+      isDone: !!obj.isDone,
+      subItems: subs,
+      photoPaths: Array.isArray(obj.photoPaths) ? obj.photoPaths.filter(function (p) { return typeof p === 'string' && p; }) : [],
+      isSyncedToNotion: !!obj.isSyncedToNotion,
+      notionPageId: obj.notionPageId || '',
+      notionLastEditedTime: obj.notionLastEditedTime || '',
+      hasConflict: !!obj.hasConflict,
+      contentHash: obj.contentHash || '',
+      isDeleted: !!obj.isDeleted,
+      deletedAtIso: obj.deletedAtIso || '',
+      isDriveDirty: false,
+      driveSyncedAtIso: obj.driveSyncedAtIso || ''
+    };
+    if (!m.contentHash) m.contentHash = computeHash(m);
+    return m;
+  }
+
+  function memoToJson(m) {
     return {
-      id: String(v.id),
-      text: typeof v.text === 'string' ? v.text : '',
-      done: !!v.done,
-      starred: !!v.starred,
-      createdAt: num(v.createdAt, now),
-      updatedAt: num(v.updatedAt, num(v.createdAt, now))
+      id: m.id,
+      clientUuid: m.clientUuid || m.id,
+      content: m.content || '',
+      dateIso: m.dateIso || '',
+      timeText: m.timeText || '',
+      repeatRule: m.repeatRule || '반복 안 함',
+      createdAtIso: m.createdAtIso || isoNow(),
+      updatedAtIso: m.updatedAtIso || m.createdAtIso || isoNow(),
+      completedAtIso: m.completedAtIso || '',
+      category: m.category || '할 일',
+      brand: m.brand || '공통',
+      taskType: m.taskType || '일반업무',
+      source: m.source || '아이폰PWA',
+      isStarred: !!m.isStarred,
+      isDone: !!m.isDone,
+      subItems: (m.subItems || []).map(function (s) { return { id: s.id, text: s.text, isDone: !!s.isDone }; }),
+      photoPaths: m.photoPaths || [],
+      isSyncedToNotion: !!m.isSyncedToNotion,
+      notionPageId: m.notionPageId || '',
+      notionLastEditedTime: m.notionLastEditedTime || '',
+      hasConflict: !!m.hasConflict,
+      contentHash: m.contentHash || '',
+      isDeleted: !!m.isDeleted,
+      deletedAtIso: m.deletedAtIso || '',
+      isDriveDirty: false,
+      driveSyncedAtIso: m.driveSyncedAtIso || ''
     };
   }
-  function readItems(kind) {
-    var pre = PREFIX[kind];
-    var out = [];
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (!k || k.indexOf(pre) !== 0) continue;
-      try {
-        var v = JSON.parse(localStorage.getItem(k) || 'null');
-        if (v && typeof v === 'object' && typeof v.id === 'string' && v.id) {
-          out.push(normalize(kind, v));
-        }
-      } catch (e) { /* 손상된 항목은 건너뛴다 */ }
+
+  function convertLegacyMemo(v) {
+    var title = typeof v.title === 'string' ? v.title.trim() : '';
+    var body = typeof v.body === 'string' ? v.body.replace(/\s+$/, '') : '';
+    var lines = body ? body.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+    var content = title || (lines.length ? lines.shift() : '');
+    var subs = lines.map(function (t) { return { id: uid(), text: t, isDone: false }; });
+    var created = v.createdAt ? new Date(v.createdAt) : new Date();
+    if (isNaN(created.getTime())) created = new Date();
+    var updated = v.updatedAt ? new Date(v.updatedAt) : created;
+    if (isNaN(updated.getTime())) updated = created;
+    return normalizeMemo({
+      id: v.id, content: content, category: '미분류', dateIso: '',
+      subItems: subs, createdAtIso: toLocalIso(created), updatedAtIso: toLocalIso(updated),
+      isStarred: !!v.starred, isDone: false
+    });
+  }
+  function convertLegacyTodo(v) {
+    var created = v.createdAt ? new Date(v.createdAt) : new Date();
+    if (isNaN(created.getTime())) created = new Date();
+    var updated = v.updatedAt ? new Date(v.updatedAt) : created;
+    if (isNaN(updated.getTime())) updated = created;
+    return normalizeMemo({
+      id: v.id, content: typeof v.text === 'string' ? v.text : '', category: '할 일', dateIso: '',
+      subItems: [], createdAtIso: toLocalIso(created), updatedAtIso: toLocalIso(updated),
+      isStarred: !!v.starred, isDone: !!v.done, completedAtIso: v.done ? toLocalIso(updated) : ''
+    });
+  }
+
+  function saveMemo(m) { writeJson(K.memo + m.id, memoToJson(m)); }
+  function saveCat(c) { writeJson(K.cat + c.id, { id: c.id, name: c.name, colorHex: c.colorHex, iconKey: c.iconKey, order: c.order }); }
+  function saveMeta() { writeJson(K.meta, state.meta); }
+
+  /* =========================================================
+     상태
+     ========================================================= */
+  var state = {
+    cats: [],
+    memos: [],
+    meta: { lastCategory: null, recentSearches: [], catsExpanded: true },
+    catsExpanded: true,
+    view: 'dashboard',
+    params: {},
+    list: { mode: 'all', title: '전체', category: null, showCompleted: false, sortField: 'date', sortAsc: false },
+    quick: null,
+    catEdit: null,
+    search: { query: '', filter: null },
+    drawerOpen: false
+  };
+  var navStack = [];
+  var modalState = null;
+  var toastTimer = null;
+
+  function loadStore() {
+    // 1) 예전 PWA 의 할 일 키(mytodo.todo.<id>) → 메모로 옮긴다
+    var keys = allKeys();
+    keys.forEach(function (k) {
+      if (k.indexOf(K.todo) !== 0) return;
+      var v = readJson(k);
+      if (v && typeof v === 'object' && typeof v.id === 'string') {
+        var nm = convertLegacyTodo(v);
+        if (!LS.getItem(K.memo + nm.id)) writeJson(K.memo + nm.id, memoToJson(nm));
+      }
+    });
+    keys.forEach(function (k) { if (k.indexOf(K.todo) === 0) LS.removeItem(k); });
+
+    // 2) 예전 PWA 메모 모양({title, body}) → 안드로이드 메모 모양으로 바꾼다
+    allKeys().forEach(function (k) {
+      if (k.indexOf(K.memo) !== 0) return;
+      var v = readJson(k);
+      if (v && typeof v === 'object' && v.content === undefined && ('title' in v || 'body' in v)) {
+        var nm2 = convertLegacyMemo(v);
+        nm2.id = k.slice(K.memo.length) || nm2.id;
+        writeJson(k, memoToJson(nm2));
+      }
+    });
+
+    // 3) 카테고리
+    var cats = [];
+    allKeys().forEach(function (k) {
+      if (k.indexOf(K.cat) !== 0) return;
+      var v = readJson(k);
+      if (v && typeof v === 'object' && v.name) {
+        cats.push({
+          id: v.id || k.slice(K.cat.length),
+          name: String(v.name),
+          colorHex: v.colorHex || '#75B2F8',
+          iconKey: v.iconKey || 'gif_4490_check_box_empty',
+          order: (typeof v.order === 'number') ? v.order : 0
+        });
+      }
+    });
+    cats.sort(function (a, b) { return (a.order - b.order) || String(a.name).localeCompare(String(b.name), 'ko'); });
+    cats.forEach(function (c, i) { c.order = i; });
+    if (cats.length === 0) {
+      cats = DEFAULT_CATS.map(function (c, i) {
+        var cat = { id: uid(), name: c.name, colorHex: c.colorHex, iconKey: c.iconKey, order: i };
+        saveCat(cat);
+        return cat;
+      });
     }
-    return out;
+    state.cats = cats;
+
+    // 4) 메모
+    var memos = [];
+    allKeys().forEach(function (k) {
+      if (k.indexOf(K.memo) !== 0) return;
+      var v = readJson(k);
+      if (v && typeof v === 'object') {
+        var m = normalizeMemo(v);
+        if (!m.id) m.id = k.slice(K.memo.length);
+        memos.push(m);
+      }
+    });
+    state.memos = memos;
+
+    // 5) 메타
+    var meta = readJson(K.meta);
+    state.meta = Object.assign({ lastCategory: null, recentSearches: [], catsExpanded: true }, (meta && typeof meta === 'object') ? meta : {});
+    if (!Array.isArray(state.meta.recentSearches)) state.meta.recentSearches = [];
+    state.catsExpanded = state.meta.catsExpanded !== false;
+    if (state.meta.lastCategory && !state.cats.some(function (c) { return c.name === state.meta.lastCategory; })) state.meta.lastCategory = null;
   }
-  function writeItem(kind, item) {
-    localStorage.setItem(PREFIX[kind] + item.id, JSON.stringify(item));
+
+  function findMemo(id) {
+    for (var i = 0; i < state.memos.length; i++) { if (state.memos[i].id === id) return state.memos[i]; }
+    return null;
   }
-  function removeItem(kind, id) {
-    localStorage.removeItem(PREFIX[kind] + id);
+  function findCat(id) {
+    for (var i = 0; i < state.cats.length; i++) { if (state.cats[i].id === id) return state.cats[i]; }
+    return null;
   }
-  function reload() {
-    state.memos = readItems('memo');
-    state.todos = readItems('todo');
+  function findCatByName(name) {
+    for (var i = 0; i < state.cats.length; i++) { if (state.cats[i].name === name) return state.cats[i]; }
+    return null;
   }
-  function clearAll() {
-    var keys = [];
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (k && (k.indexOf(PREFIX.memo) === 0 || k.indexOf(PREFIX.todo) === 0)) keys.push(k);
+  function findSummary(mode) {
+    for (var i = 0; i < SUMMARY.length; i++) { if (SUMMARY[i].mode === mode) return SUMMARY[i]; }
+    return null;
+  }
+
+  /* =========================================================
+     필터 — 안드로이드 MemoFilters 와 같은 규칙
+     ========================================================= */
+  function liveMemos() { return state.memos.filter(function (m) { return !m.isDeleted; }); }
+  function visibleMemos() { return liveMemos().filter(function (m) { return m.category !== ACCOUNT_CATEGORY; }); }
+
+  function forMode(mode, category) {
+    var today = todayIso();
+    var live = liveMemos();
+    if (mode === 'today') return visibleMemos().filter(function (m) { return m.dateIso === today; });
+    if (mode === 'upcoming') return visibleMemos().filter(function (m) { return !!m.dateIso && m.dateIso > today; });
+    if (mode === 'important') return visibleMemos().filter(function (m) { return !!m.isStarred; });
+    if (mode === 'no_alarm') return visibleMemos().filter(function (m) { return !m.dateIso; });
+    if (mode === 'completed') return live.filter(function (m) { return !!m.isDone; });
+    if (mode === 'category') return live.filter(function (m) { return m.category === category; });
+    return visibleMemos();
+  }
+  function countMode(mode, category) {
+    var items = forMode(mode, category);
+    if (mode === 'completed') return items.length;
+    return items.filter(function (m) { return !m.isDone; }).length;
+  }
+
+  function sortedAll() {
+    return liveMemos().slice().sort(function (a, b) {
+      if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
+      if (a.isStarred !== b.isStarred) return a.isStarred ? -1 : 1;
+      return parseTime(b.updatedAtIso) - parseTime(a.updatedAtIso);
+    });
+  }
+
+  function listItems() {
+    var L = state.list;
+    var base = forMode(L.mode, L.category);
+    if (L.mode === 'completed' && L.sortField === 'date') {
+      return base.slice().sort(function (a, b) { return parseTime(b.completedAtIso || b.updatedAtIso) - parseTime(a.completedAtIso || a.updatedAtIso); });
     }
-    for (var j = 0; j < keys.length; j++) localStorage.removeItem(keys[j]);
+    return base.slice().sort(function (a, b) {
+      if (L.sortField === 'title') {
+        var c0 = String(a.content).localeCompare(String(b.content), 'ko');
+        return L.sortAsc ? c0 : -c0;
+      }
+      if (L.sortField === 'updated') return parseTime(b.updatedAtIso) - parseTime(a.updatedAtIso);
+      var da = a.dateIso || '9999-99-99', db = b.dateIso || '9999-99-99';
+      var c = da < db ? -1 : da > db ? 1 : 0;
+      if (c === 0) c = parseTime(b.updatedAtIso) - parseTime(a.updatedAtIso);
+      return L.sortAsc ? c : -c;
+    });
   }
 
-  /* ---------- 표시 도우미 ---------- */
-
-  function pad(n) { return n < 10 ? '0' + n : String(n); }
-  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
-  function fmtDate(ts) {
-    if (!ts) return '';
-    var d = new Date(ts);
-    var now = new Date();
-    var diff = Math.round((startOfDay(now) - startOfDay(d)) / 86400000);
-    if (diff === 0) return '오늘 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    if (diff === 1) return '어제';
-    if (d.getFullYear() === now.getFullYear()) return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
-    return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
-  }
-  function dateStamp(d) {
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  }
-
+  /* =========================================================
+     토스트 · 모달
+     ========================================================= */
   function showToast(text) {
-    var t = $('toast');
+    var t = $('toast'); if (!t) return;
     t.textContent = text;
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
   }
 
-  /* ---------- 화면 안 확인창 ---------- */
-
-  function showModal(opts) {
-    return new Promise(function (resolve) {
-      modalResolve = resolve;
-      $('modal-title').textContent = opts.title || '';
-      $('modal-msg').textContent = opts.message || '';
-      var box = $('modal-actions');
-      box.textContent = '';
-      box.className = 'modal-actions' + ((opts.actions || []).length > 2 ? ' stack' : '');
-      (opts.actions || []).forEach(function (a) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'big-btn ' + (a.kind || '');
-        b.textContent = a.label;
-        b.addEventListener('click', function () { closeModal(a.value); });
-        box.appendChild(b);
-      });
-      $('modal').hidden = false;
-    });
-  }
   function closeModal(value) {
-    $('modal').hidden = true;
-    var r = modalResolve;
-    modalResolve = null;
-    if (r) r(value);
+    var ms = modalState;
+    modalState = null;
+    var root = $('modal-root'); if (root) root.innerHTML = '';
+    if (ms && ms.resolve) ms.resolve(value);
+  }
+  function showConfirm(opts) {
+    return new Promise(function (resolve) { modalState = { kind: 'confirm', opts: opts, resolve: resolve }; renderModal(); });
+  }
+  function showChoice(opts) {
+    return new Promise(function (resolve) { modalState = { kind: 'choice', opts: opts, resolve: resolve }; renderModal(); });
+  }
+  function showBackupSheet() {
+    return new Promise(function (resolve) { modalState = { kind: 'sheet', resolve: resolve }; renderModal(); bindSheet(); });
+  }
+  function showCategorySelect(current) {
+    return new Promise(function (resolve) { modalState = { kind: 'catselect', current: current, resolve: resolve }; renderModal(); });
   }
 
-  /* ---------- 그리기 ---------- */
-
-  function memoCard(m) {
-    var card = document.createElement('div');
-    card.className = 'card memo';
-
-    var main = document.createElement('button');
-    main.type = 'button';
-    main.className = 'card-main';
-    main.addEventListener('click', function () { openEditor(m.id); });
-
-    var title = document.createElement('div');
-    title.className = 'memo-title' + (m.title ? '' : ' placeholder');
-    title.textContent = m.title || '제목 없음';
-    main.appendChild(title);
-
-    if (m.body) {
-      var body = document.createElement('div');
-      body.className = 'memo-body';
-      body.textContent = m.body;
-      main.appendChild(body);
+  function renderModal() {
+    var root = $('modal-root'); if (!root) return;
+    var ms = modalState; if (!ms) { root.innerHTML = ''; return; }
+    var html = '';
+    if (ms.kind === 'confirm') {
+      var o = ms.opts || {};
+      html = '<div class="modal-backdrop" data-act="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">' +
+        '<h2 class="modal-title">' + esc(o.title || '') + '</h2>' +
+        (o.message ? '<p class="modal-sub">' + esc(o.message) + '</p>' : '') +
+        '<div class="modal-actions">' +
+        '<button class="modal-btn cancel" data-act="modal-cancel">' + esc(o.cancelText || '취소') + '</button>' +
+        '<button class="modal-btn confirm' + (o.danger ? ' danger' : '') + '" data-act="modal-confirm">' + esc(o.confirmText || '확인') + '</button>' +
+        '</div></div></div>';
+    } else if (ms.kind === 'choice') {
+      var o2 = ms.opts || {};
+      var opts = o2.options || [];
+      html = '<div class="modal-backdrop" data-act="modal-backdrop"><div class="modal modal-choice" role="dialog" aria-modal="true">' +
+        '<h2 class="modal-title choice-title">' + esc(o2.title || '') + '</h2>' +
+        opts.map(function (label, idx) {
+          var sel = idx === o2.selectedIndex;
+          return '<button class="choice-option' + (sel ? ' sel' : '') + '" data-act="choice-option" data-idx="' + idx + '">' + esc(label) + '</button>';
+        }).join('') +
+        '</div></div>';
+    } else if (ms.kind === 'sheet') {
+      html = '<div class="modal-backdrop sheet-wrap" data-act="modal-backdrop"><div class="sheet" role="dialog" aria-modal="true">' +
+        '<h2 class="sheet-title">백업 및 복원</h2>' +
+        '<p class="sheet-desc">메모와 카테고리를 파일 하나로 내보내거나, 그 파일에서 다시 불러올 수 있어요. 내용은 이 기기의 브라우저에만 저장됩니다.</p>' +
+        '<button class="big-btn primary" data-act="export-backup">파일로 내보내기</button>' +
+        '<button class="big-btn" data-act="pick-import">JSON 파일에서 불러오기</button>' +
+        '<input id="import-file" type="file" accept="application/json,.json" hidden>' +
+        '<button class="big-btn ghost" data-act="sheet-close">닫기</button>' +
+        '</div></div>';
+    } else if (ms.kind === 'catselect') {
+      var rows = state.cats.map(function (c) {
+        var sel = c.name === ms.current;
+        return '<button class="cat-select-row" data-act="cat-select" data-name="' + esc(c.name) + '">' +
+          '<span class="radio' + (sel ? ' on' : '') + '">' + ico(sel ? 'radioOn' : 'radioOff') + '</span>' +
+          badgeHtml(c.colorHex, catIconKey(c)) +
+          '<span class="cs-name">' + esc(c.name) + '</span>' +
+          '<span class="cs-count">' + countMode('category', c.name) + '</span>' +
+          '</button>';
+      }).join('');
+      html = '<div class="modal-backdrop sheet-wrap" data-act="modal-backdrop"><div class="sheet sheet-cat" role="dialog" aria-modal="true">' +
+        '<h2 class="sheet-title">카테고리 선택</h2>' +
+        '<div class="cat-select-list">' + rows + '</div>' +
+        '</div></div>';
     }
-
-    var meta = document.createElement('div');
-    meta.className = 'memo-meta';
-    meta.textContent = fmtDate(m.updatedAt);
-    main.appendChild(meta);
-
-    card.appendChild(main);
-    card.appendChild(starButton('memo', m));
-    return card;
+    root.innerHTML = html;
   }
 
-  function todoRow(t) {
-    var row = document.createElement('div');
-    row.className = 'todo' + (t.done ? ' done' : '');
-
-    var chk = document.createElement('button');
-    chk.type = 'button';
-    chk.className = 'check';
-    chk.setAttribute('role', 'checkbox');
-    chk.setAttribute('aria-checked', t.done ? 'true' : 'false');
-    chk.setAttribute('aria-label', t.done ? '완료 해제' : '완료 표시');
-    chk.appendChild(icon(t.done ? 'checkDone' : 'circle'));
-    chk.addEventListener('click', function () { toggleDone(t); });
-    row.appendChild(chk);
-
-    var txt = document.createElement('div');
-    txt.className = 'todo-text';
-    txt.textContent = t.text || '(내용 없음)';
-    row.appendChild(txt);
-
-    row.appendChild(starButton('todo', t));
-
-    var del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'icon-btn del-btn';
-    del.setAttribute('aria-label', '할 일 삭제');
-    del.appendChild(icon('trash'));
-    del.addEventListener('click', function () { askDeleteTodo(t); });
-    row.appendChild(del);
-
-    return row;
+  function bindSheet() {
+    var f = $('import-file');
+    if (f) f.addEventListener('change', handleImportFile);
   }
 
-  function starButton(kind, item) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'icon-btn star-btn' + (item.starred ? ' on' : '');
-    b.setAttribute('aria-label', item.starred ? '중요 해제' : '중요 표시');
-    b.setAttribute('aria-pressed', item.starred ? 'true' : 'false');
-    b.appendChild(icon('star'));
-    b.addEventListener('click', function (e) {
-      e.stopPropagation();
-      toggleStar(kind, item);
-    });
-    return b;
+  /* =========================================================
+     탐색 (뒤로 가기)
+     ========================================================= */
+  function navigate(view, params) {
+    navStack.push({ view: state.view, params: state.params });
+    try { history.pushState({ pwa: navStack.length }, ''); } catch (e) { /* ignore */ }
+    setView(view, params);
   }
-
-  function toggleStar(kind, item) {
-    item.starred = !item.starred;
-    writeItem(kind, item);
-    render();
-    showToast(item.starred ? '중요에 담았어요' : '중요에서 뺐어요');
-  }
-
-  function toggleDone(t) {
-    t.done = !t.done;
-    t.updatedAt = Date.now();
-    writeItem('todo', t);
-    render();
-  }
-
-  function askDeleteTodo(t) {
-    showModal({
-      title: '할 일을 삭제할까요?',
-      message: t.text || '',
-      actions: [
-        { label: '취소', value: false, kind: '' },
-        { label: '삭제', value: true, kind: 'danger' }
-      ]
-    }).then(function (ok) {
-      if (!ok) return;
-      removeItem('todo', t.id);
-      render();
-      showToast('삭제했어요');
-    });
-  }
-
-  function renderMemos() {
-    var list = $('memo-list');
-    list.textContent = '';
-    var memos = state.memos.slice().sort(function (a, b) { return b.updatedAt - a.updatedAt; });
-    $('memo-empty').hidden = memos.length > 0;
-    memos.forEach(function (m) { list.appendChild(memoCard(m)); });
-  }
-
-  function renderTodos() {
-    var list = $('todo-list');
-    list.textContent = '';
-    var todos = state.todos.slice().sort(function (a, b) {
-      return (Number(a.done) - Number(b.done)) || (b.createdAt - a.createdAt);
-    });
-    $('todo-empty').hidden = todos.length > 0;
-    todos.forEach(function (t) { list.appendChild(todoRow(t)); });
-  }
-
-  function renderStar() {
-    var list = $('star-list');
-    list.textContent = '';
-    var memos = state.memos.filter(function (m) { return m.starred; })
-      .sort(function (a, b) { return b.updatedAt - a.updatedAt; });
-    var todos = state.todos.filter(function (t) { return t.starred; })
-      .sort(function (a, b) { return (Number(a.done) - Number(b.done)) || (b.createdAt - a.createdAt); });
-    $('star-empty').hidden = (memos.length + todos.length) > 0;
-    memos.forEach(function (m) { list.appendChild(memoCard(m)); });
-    todos.forEach(function (t) { list.appendChild(todoRow(t)); });
-  }
-
-  function render() {
-    reload();
-    ['memo', 'todo', 'star'].forEach(function (name) {
-      $('view-' + name).hidden = name !== state.view;
-    });
-    $('view-title').textContent = VIEW_TITLES[state.view];
-    var tabs = document.querySelectorAll('.tab');
-    for (var i = 0; i < tabs.length; i++) {
-      if (tabs[i].getAttribute('data-tab') === state.view) tabs[i].setAttribute('aria-current', 'page');
-      else tabs[i].removeAttribute('aria-current');
+  function goBack() {
+    if (navStack.length) {
+      try { history.back(); } catch (e) { var p = navStack.pop(); setView(p.view, p.params); }
+    } else {
+      setView('dashboard', {});
     }
-    $('fab').hidden = state.view !== 'memo';
-    renderMemos();
-    renderTodos();
-    renderStar();
+  }
+  function onPopState() {
+    if (navStack.length) {
+      var p = navStack.pop();
+      setView(p.view, p.params);
+    } else {
+      setView('dashboard', {});
+    }
   }
 
-  /* ---------- 메모 편집 ---------- */
+  function setView(view, params) {
+    state.view = view;
+    state.params = params || {};
+    closePopup();
+    closeDrawer();
+    if (view === 'quick') enterQuick(state.params);
+    else if (view === 'catEdit') enterCatEdit(state.params);
+    else if (view === 'search') state.search = { query: '', filter: null };
+    refresh(false);
+  }
 
-  function openEditor(id) {
-    var existing = null;
-    if (id) {
-      for (var i = 0; i < state.memos.length; i++) {
-        if (state.memos[i].id === id) { existing = state.memos[i]; break; }
+  function refresh(keepScroll) {
+    var y = 0;
+    try { y = window.scrollY || window.pageYOffset || 0; } catch (e) { y = 0; }
+    renderView();
+    try { window.scrollTo(0, keepScroll ? y : 0); } catch (e) { /* ignore */ }
+  }
+
+  function renderView() {
+    var html = '';
+    if (state.view === 'dashboard') html = viewDashboard();
+    else if (state.view === 'list') html = viewList();
+    else if (state.view === 'detail') html = viewDetail();
+    else if (state.view === 'quick') html = viewQuick();
+    else if (state.view === 'catEdit') html = viewCatEdit();
+    else if (state.view === 'search') html = viewSearch();
+    else if (state.view === 'trash') html = viewTrash();
+    else html = viewDashboard();
+    var screen = $('screen');
+    if (screen) screen.innerHTML = html;
+    renderDrawer();
+    bindView();
+  }
+
+  /* =========================================================
+     화면 — 대시보드
+     ========================================================= */
+  function viewDashboard() {
+    var dateText = fmtKoreanDate(new Date());
+    var sumHtml = SUMMARY.map(function (s) {
+      return '<button class="summary-card" data-act="open-summary" data-mode="' + s.mode + '">' +
+        badgeHtml(s.color, s.gif) +
+        '<span class="summary-row"><span class="summary-name">' + esc(s.label) + '</span><span class="summary-count">' + countMode(s.mode) + '</span></span>' +
+        '</button>';
+    }).join('');
+
+    var catsHtml = state.cats.map(function (c) {
+      return '<button class="cat-card" data-act="open-cat" data-cat="' + esc(c.id) + '">' +
+        badgeHtml(c.colorHex, catIconKey(c)) +
+        '<span class="cat-row"><span class="cat-name">' + esc(c.name) + '</span><span class="cat-count">' + countMode('category', c.name) + '</span></span>' +
+        '</button>';
+    }).join('');
+
+    var recent = sortedAll().filter(function (m) { return !m.isDone && m.category !== ACCOUNT_CATEGORY; }).slice(0, 15);
+    var recentHtml = recent.length
+      ? recent.map(function (m) { return memoCardHtml(m, { starSuffix: true }); }).join('')
+      : '<div class="dash-empty">아래 \'메모 추가\'를 눌러 첫 메모를 적어보세요.</div>';
+
+    return '<div class="screen">' +
+      '<header class="topbar">' +
+      '<div class="topbar-left"><h1 class="app-title">MY TODO</h1><span class="topbar-date">' + esc(dateText) + '</span></div>' +
+      '<button class="icon-btn" data-act="search" aria-label="검색">' + ico('search') + '</button>' +
+      '<button class="icon-btn" data-act="drawer" aria-label="더보기">' + ico('more') + '</button>' +
+      '</header>' +
+      '<div class="scroll dash-scroll">' +
+      '<div class="summary-grid">' + sumHtml + '</div>' +
+      '<button class="cat-toggle' + (state.catsExpanded ? '' : ' collapsed') + '" data-act="toggle-cats" aria-label="카테고리 접기 펼치기">' +
+      '<span class="line"></span><span class="toggle-circle">' + ico('chevron') + '</span><span class="line"></span>' +
+      '</button>' +
+      (state.catsExpanded ? '<div class="cat-grid">' + catsHtml + '</div>' : '') +
+      '<div class="recent-list">' + recentHtml + '</div>' +
+      '</div>' +
+      '<button class="fab" data-act="quick-add" aria-label="메모 추가">' + ico('plus') + '</button>' +
+      '</div>';
+  }
+
+  /* =========================================================
+     화면 — 목록
+     ========================================================= */
+  function viewList() {
+    var L = state.list;
+    var completedTab = L.mode === 'completed';
+    var items = listItems();
+    var active = items.filter(function (m) { return !m.isDone; });
+    var completed = items.filter(function (m) { return !!m.isDone; });
+    var body = '';
+
+    if (!completedTab && L.showCompleted) {
+      body += '<div class="list-summary">미완료 ' + active.length + '개 · 완료 ' + completed.length + '개</div>';
+    }
+    if (completedTab) {
+      body += completed.map(function (m) { return memoCardHtml(m, { showStar: true }); }).join('');
+    } else {
+      body += active.map(function (m) { return memoCardHtml(m, { showStar: true }); }).join('');
+      if (completed.length) {
+        body += '<button class="toggle-completed" data-act="list-toggle-completed">' +
+          (L.showCompleted ? '완료된 메모 ' + completed.length + '개 숨기기 ▴' : '완료된 메모 ' + completed.length + '개 보기 ▾') + '</button>';
+        if (L.showCompleted) body += completed.map(function (m) { return memoCardHtml(m, { showStar: true }); }).join('');
       }
     }
-    var title = existing ? existing.title : '';
-    var body = existing ? existing.body : '';
-    editing = {
-      id: existing ? existing.id : null,
-      starred: existing ? !!existing.starred : false,
-      createdAt: existing ? existing.createdAt : null,
-      origTitle: title,
-      origBody: body
+    if (items.length === 0) {
+      body += '<div class="list-empty">' + (completedTab ? '완료된 메모가 없습니다.' : '표시할 메모가 없습니다.') + '</div>';
+    }
+
+    return '<div class="screen">' +
+      '<header class="topbar list-top">' +
+      '<button class="icon-btn icon-btn-back" data-act="back" aria-label="뒤로">' + ico('back') + '</button>' +
+      '<h1 class="list-title">' + esc(L.title) + '</h1>' +
+      '<button class="icon-btn" data-act="search" aria-label="검색">' + ico('search') + '</button>' +
+      '<button class="icon-btn" data-act="list-menu" aria-label="더보기">' + ico('more') + '</button>' +
+      '</header>' +
+      '<div class="scroll list-scroll">' + body + '</div>' +
+      (completedTab ? '' : '<button class="fab" data-act="quick-add" aria-label="메모 추가">' + ico('plus') + '</button>') +
+      '</div>';
+  }
+
+  function memoCardHtml(m, opts) {
+    opts = opts || {};
+    var done = !!m.isDone;
+    var html = '<div class="memo-card' + (done ? ' done' : '') + '">';
+    html += '<button class="card-check" data-act="toggle-done" data-id="' + esc(m.id) + '" aria-label="' + (done ? '완료 해제' : '완료 표시') + '">' + chkCircle(done, 22) + '</button>';
+    html += '<div class="card-body" data-act="open-detail" data-id="' + esc(m.id) + '">';
+    html += '<div class="card-title">' + esc(m.content) + (opts.starSuffix && m.isStarred ? ' ★' : '') + '</div>';
+    if (opts.showDateMeta) {
+      html += '<div class="card-date">' + esc(m.category) + ' · ' + esc(fmtDisplayDate(m) || '날짜 없음') + '</div>';
+    } else if (done) {
+      html += '<div class="card-date">' + esc(m.category) + ' · ' + esc(completedDateText(m)) + '</div>';
+    }
+    if (!opts.hideSubs && m.subItems && m.subItems.length) {
+      html += '<div class="card-subs">' + m.subItems.slice(0, 3).map(function (s) {
+        return '<div class="card-sub' + (s.isDone ? ' done' : '') + '">' + (s.isDone ? '✔ ' : '○ ') + esc(s.text) + '</div>';
+      }).join('') + '</div>';
+    }
+    if (done && opts.showStar) {
+      html += '<div class="done-actions">' +
+        '<button class="chip-btn primary" data-act="restore-done" data-id="' + esc(m.id) + '">복원</button>' +
+        '<button class="chip-btn" data-act="trash-memo" data-id="' + esc(m.id) + '">휴지통</button>' +
+        '</div>';
+    }
+    html += '</div>';
+    if (opts.showStar) {
+      html += '<button class="card-star' + (m.isStarred ? ' on' : '') + '" data-act="toggle-star" data-id="' + esc(m.id) + '" aria-label="중요">' + ico('star') + '</button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* =========================================================
+     화면 — 상세
+     ========================================================= */
+  function viewDetail() {
+    var m = findMemo(state.params.id);
+    if (!m || m.isDeleted) {
+      return '<div class="screen"><header class="topbar list-top"><button class="icon-btn icon-btn-back" data-act="back" aria-label="뒤로">' + ico('back') + '</button><h1 class="list-title">메모</h1></header><div class="scroll"><div class="list-empty">메모를 찾을 수 없어요.</div></div></div>';
+    }
+    var done = !!m.isDone;
+    var subs = (m.subItems || []).map(function (s, i) {
+      return '<button class="sub-row" data-act="toggle-sub" data-idx="' + i + '">' + chkCircle(!!s.isDone, 20) +
+        '<span class="sub-text' + (s.isDone ? ' done' : '') + '">' + esc(s.text) + '</span></button>';
+    }).join('');
+    var sched = fmtDisplayDate(m);
+    var cat = findCatByName(m.category);
+    var catBadge = cat ? badgeHtml(cat.colorHex, catIconKey(cat)) : badgeHtml('#75B2F8', 'gif_56_file_text');
+
+    return '<div class="screen detail-screen">' +
+      '<header class="topbar detail-top">' +
+      '<button class="icon-btn icon-btn-back" data-act="back" aria-label="뒤로">' + ico('back') + '</button>' +
+      '<div class="spacer"></div>' +
+      '<button class="icon-btn star-btn' + (m.isStarred ? ' on' : '') + '" data-act="detail-star" aria-label="중요">' + ico('star') + '</button>' +
+      '</header>' +
+      '<div class="scroll detail-scroll">' +
+      '<div class="detail-card">' +
+      '<textarea id="detail-title" class="detail-title' + (done ? ' done' : '') + '" rows="1" maxlength="500" placeholder="제목">' + esc(m.content) + '</textarea>' +
+      (subs ? '<div class="detail-subs">' + subs + '</div>' : '') +
+      (sched ? '<div class="detail-schedule">' + ico('calendar') + '<span>' + esc(sched) + '</span></div>' : '') +
+      '<div class="detail-hr"></div>' +
+      '<div class="detail-cat">' + catBadge + '<span class="detail-cat-name">' + esc(m.category) + '</span></div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="pill-bar pill-actions">' +
+      '<button class="pill-item" data-act="detail-done">' + ico('done') + '<span class="pill-label">' + (done ? '완료 취소' : '할 일 완료') + '</span></button>' +
+      '<button class="pill-item" data-act="detail-edit">' + ico('edit') + '<span class="pill-label">편집</span></button>' +
+      '<button class="pill-item" data-act="detail-share">' + ico('share') + '<span class="pill-label">공유</span></button>' +
+      '<button class="pill-item" data-act="detail-delete">' + ico('trash') + '<span class="pill-label">삭제</span></button>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function autosize(el) {
+    el.style.height = 'auto';
+    var h = el.scrollHeight || 0;
+    if (h > 0) el.style.height = h + 'px';
+  }
+
+  function bindDetail() {
+    var ta = $('detail-title');
+    if (!ta) return;
+    autosize(ta);
+    ta.addEventListener('input', function () { autosize(ta); });
+    ta.addEventListener('change', function () {
+      var v = ta.value.trim();
+      var m = findMemo(state.params.id);
+      if (m && v && v !== m.content) {
+        m.content = v;
+        m.updatedAtIso = isoNow();
+        m.contentHash = computeHash(m);
+        saveMemo(m);
+      }
+    });
+  }
+
+  /* =========================================================
+     화면 — 새 메모 / 편집
+     ========================================================= */
+  function enterQuick(params) {
+    var editing = (params && params.editId) ? findMemo(params.editId) : null;
+    var catName = editing ? editing.category : ((params && params.category) ? params.category : (state.meta.lastCategory || (state.cats[0] ? state.cats[0].name : '할 일')));
+    if (!state.cats.some(function (c) { return c.name === catName; })) catName = state.cats[0] ? state.cats[0].name : '할 일';
+    state.quick = {
+      editId: editing ? editing.id : null,
+      content: editing ? editing.content : '',
+      subs: editing ? (editing.subItems || []).map(function (s) { return { id: s.id, text: s.text, isDone: !!s.isDone }; }) : [],
+      date: editing ? (editing.dateIso || null) : todayIso(),
+      timeText: editing ? (editing.timeText || '') : '',
+      timeOpen: editing ? !!(editing.timeText) : false,
+      category: catName,
+      isStarred: editing ? !!editing.isStarred : false,
+      calOpen: false,
+      focusId: null,
+      focusTitle: !editing
     };
-    $('ed-title').value = title;
-    $('ed-body').value = body;
-    $('ed-delete').hidden = !existing;
-    syncEditorStar();
-    $('editor').hidden = false;
-    if (existing) $('ed-body').focus();
-    else $('ed-title').focus();
   }
 
-  function syncEditorStar() {
-    var on = !!(editing && editing.starred);
-    var b = $('ed-star');
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  function quickHasContent() {
+    var q = state.quick; if (!q) return false;
+    return !!(String(q.content || '').trim()) || q.subs.some(function (s) { return !!(String(s.text || '').trim()); });
   }
 
-  function closeEditor() {
-    $('editor').hidden = true;
-    editing = null;
+  function updateQuickSaveBtn() {
+    var btn = document.querySelector('[data-act="quick-save"]');
+    if (!btn) return;
+    if (quickHasContent()) btn.classList.add('enabled'); else btn.classList.remove('enabled');
   }
 
-  function saveEditor() {
-    if (!editing) return;
-    var title = $('ed-title').value.trim();
-    var body = $('ed-body').value.replace(/\s+$/, '');
-    if (!title && !body.trim()) {
-      showToast('제목이나 내용을 입력하세요');
-      $('ed-title').focus();
+  function viewQuick() {
+    var q = state.quick;
+    if (!q) return '';
+    var editing = !!q.editId;
+    var dateLabel = q.date
+      ? (q.date === todayIso() ? '오늘 (' + fmtKoreanFull(q.date) + ')' : fmtKoreanFull(q.date))
+      : '날짜';
+    var subsHtml = q.subs.map(function (s) {
+      return '<div class="sub-edit-row" data-sub="' + esc(s.id) + '">' +
+        '<button class="sub-chk" data-act="quick-sub-toggle" data-sub="' + esc(s.id) + '" aria-label="항목 완료">' + chkCircle(!!s.isDone, 20) + '</button>' +
+        '<input type="text" class="sub-input' + (s.isDone ? ' done' : '') + '" data-sub="' + esc(s.id) + '" value="' + esc(s.text) + '" placeholder="항목" maxlength="200" enterkeyhint="next" autocomplete="off">' +
+        '<button class="sub-remove" data-act="quick-sub-remove" data-sub="' + esc(s.id) + '" aria-label="항목 삭제">' + ico('subRemove') + '</button>' +
+        '</div>';
+    }).join('');
+    var cat = findCatByName(q.category);
+    var catBadge = cat ? badgeHtml(cat.colorHex, catIconKey(cat)) : badgeHtml('#75B2F8', 'gif_56_file_text');
+    var timeVal = inputValueFromTimeText(q.timeText);
+    var showTimeRow = q.timeOpen || !!q.timeText;
+
+    return '<div class="screen quick-view">' +
+      '<header class="topbar quick-top">' +
+      '<h1 class="quick-screen-title">' + (editing ? '메모 편집' : '새 리마인더') + '</h1>' +
+      '<button class="icon-btn star-btn' + (q.isStarred ? ' on' : '') + '" data-act="quick-star" aria-label="중요 표시">' + ico('star') + '</button>' +
+      '</header>' +
+      '<div class="scroll quick-scroll">' +
+      '<div class="quick-card">' +
+      '<textarea id="quick-title" class="quick-title" rows="1" maxlength="200" placeholder="제목">' + esc(q.content) + '</textarea>' +
+      '<div class="sub-list" id="sub-list">' + subsHtml + '</div>' +
+      '<div class="quick-tools"><button class="icon-btn" data-act="quick-add-sub" aria-label="체크리스트 추가">' + ico('checklist') + '</button></div>' +
+      '<div class="hr"></div>' +
+      '<div class="quick-row" data-act="quick-toggle-cal">' +
+      '<span class="row-ico">' + ico('calendar') + '</span>' +
+      '<span class="row-val' + (q.date ? '' : ' muted') + '">' + esc(dateLabel) + '</span>' +
+      (q.date ? '<button class="row-clear" data-act="quick-clear-date" aria-label="날짜 지우기">−</button>' : '') +
+      '</div>' +
+      '<div class="cal-panel' + (q.calOpen ? '' : ' hidden') + '">' +
+      '<input type="date" id="quick-date" class="date-input" value="' + esc(q.date || todayIso()) + '">' +
+      '<div class="chip-row">' +
+      '<button class="chip" data-act="quick-chip" data-val="tomorrow">내일</button>' +
+      '<button class="chip" data-act="quick-chip" data-val="3days">3일 후</button>' +
+      '<button class="chip" data-act="quick-chip" data-val="1week">1주 후</button>' +
+      '<button class="chip" data-act="quick-chip" data-val="1month">1개월 후</button>' +
+      '<button class="chip chip-ico" data-act="quick-toggle-time" aria-label="시간 설정">' + ico('time') + '</button>' +
+      '</div>' +
+      (q.timeOpen ? '<div class="time-pick"><input type="time" id="quick-time" class="date-input" value="' + esc(timeVal || '09:00') + '"></div>' : '') +
+      '</div>' +
+      (showTimeRow
+        ? '<div class="hr"></div>' +
+          '<div class="quick-row" data-act="quick-toggle-time">' +
+          '<span class="row-ico">' + ico('time') + '</span>' +
+          '<span class="row-val' + (q.timeText ? '' : ' muted') + '">' + esc(q.timeText || '시간') + '</span>' +
+          (q.timeText ? '<button class="row-clear" data-act="quick-clear-time" aria-label="시간 지우기">−</button>' : '') +
+          '</div>'
+        : '') +
+      '<div class="hr"></div>' +
+      '<div class="quick-row" data-act="quick-pick-cat">' +
+      '<span class="row-badge">' + catBadge + '</span>' +
+      '<span class="row-val">' + esc(q.category) + '</span>' +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="pill-bar pill-small">' +
+      '<button class="pill-btn" data-act="quick-cancel">취소</button>' +
+      '<span class="pill-div"></span>' +
+      '<button class="pill-btn save' + (quickHasContent() ? ' enabled' : '') + '" data-act="quick-save">저장</button>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function bindQuick() {
+    var q = state.quick; if (!q) return;
+    var ta = $('quick-title');
+    if (ta) {
+      autosize(ta);
+      ta.addEventListener('input', function () { autosize(ta); q.content = ta.value; updateQuickSaveBtn(); });
+    }
+    var inputs = document.querySelectorAll('.sub-input');
+    for (var i = 0; i < inputs.length; i++) {
+      (function (inp) {
+        inp.addEventListener('input', function () {
+          var id = inp.getAttribute('data-sub');
+          var sub = null;
+          q.subs.forEach(function (s) { if (s.id === id) sub = s; });
+          if (sub) sub.text = inp.value;
+          updateQuickSaveBtn();
+        });
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); quickAddSub(); }
+        });
+      })(inputs[i]);
+    }
+    var dateInp = $('quick-date');
+    if (dateInp) {
+      dateInp.addEventListener('change', function () {
+        q.date = dateInp.value || null;
+        refresh(true);
+      });
+    }
+    var timeInp = $('quick-time');
+    if (timeInp) {
+      timeInp.addEventListener('change', function () {
+        q.timeText = timeTextFromInput(timeInp.value);
+        refresh(true);
+      });
+    }
+    if (q.focusId) {
+      var fid = q.focusId; q.focusId = null;
+      var target = document.querySelector('.sub-input[data-sub="' + fid + '"]');
+      if (target) { try { target.focus(); } catch (e) { /* ignore */ } }
+    } else if (q.focusTitle && ta) {
+      q.focusTitle = false;
+      try { ta.focus(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function quickAddSub() {
+    var q = state.quick; if (!q) return;
+    var id = uid();
+    q.subs.push({ id: id, text: '', isDone: false });
+    q.focusId = id;
+    refresh(true);
+  }
+
+  function quickSave() {
+    var q = state.quick; if (!q) return;
+    var subs = q.subs.map(function (s) { return { id: s.id || uid(), text: String(s.text || '').trim(), isDone: !!s.isDone }; }).filter(function (s) { return s.text; });
+    var content = String(q.content || '').trim() || (subs[0] ? subs[0].text : '');
+    if (!content) {
+      showToast('제목을 입력해 주세요.');
+      var ta = $('quick-title'); if (ta) { try { ta.focus(); } catch (e) { /* ignore */ } }
       return;
     }
-    var now = Date.now();
-    var item = {
-      id: editing.id || uid(),
-      title: title,
-      body: body,
-      starred: editing.starred,
-      createdAt: editing.createdAt || now,
-      updatedAt: now
-    };
-    writeItem('memo', item);
-    closeEditor();
-    render();
-    showToast('저장했어요');
+    var now = isoNow();
+    var dateIso = q.date || '';
+    if (q.editId) {
+      var m = findMemo(q.editId);
+      if (!m) { goBack(); return; }
+      m.content = content;
+      m.dateIso = dateIso;
+      m.timeText = q.timeText || '';
+      m.category = q.category;
+      m.isStarred = !!q.isStarred;
+      m.subItems = subs;
+      m.updatedAtIso = now;
+      m.contentHash = computeHash(m);
+      saveMemo(m);
+    } else {
+      var nm = normalizeMemo({
+        id: uid(), content: content, dateIso: dateIso, timeText: q.timeText || '',
+        category: q.category, isStarred: !!q.isStarred, subItems: subs,
+        createdAtIso: now, updatedAtIso: now, source: '아이폰PWA'
+      });
+      state.memos.unshift(nm);
+      saveMemo(nm);
+    }
+    state.meta.lastCategory = q.category;
+    saveMeta();
+    showToast('저장되었습니다.');
+    goBack();
   }
 
-  function cancelEditor() {
-    if (!editing) return;
-    var changed = $('ed-title').value.trim() !== editing.origTitle || $('ed-body').value.replace(/\s+$/, '') !== editing.origBody;
-    if (!changed) { closeEditor(); return; }
-    showModal({
-      title: '저장하지 않고 닫을까요?',
-      message: '적은 내용이 저장되지 않아요.',
-      actions: [
-        { label: '계속 편집', value: false, kind: '' },
-        { label: '닫기', value: true, kind: 'danger' }
-      ]
-    }).then(function (ok) {
-      if (ok) closeEditor();
+  /* =========================================================
+     화면 — 카테고리 편집 / 추가
+     ========================================================= */
+  function enterCatEdit(params) {
+    var oldName = (params && params.oldName) ? params.oldName : null;
+    var existing = oldName ? findCatByName(oldName) : null;
+    state.catEdit = {
+      oldName: existing ? existing.name : null,
+      name: existing ? existing.name : '',
+      color: existing ? existing.colorHex : '#9987F6',
+      icon: existing ? existing.iconKey : 'gif_4490_check_box_empty'
+    };
+  }
+
+  function viewCatEdit() {
+    var e = state.catEdit; if (!e) return '';
+    var colors = PALETTE.map(function (hex) {
+      return '<div class="color-slot"><button class="color-circle" style="background:' + hex + '" data-act="cat-edit-color" data-color="' + hex + '" aria-label="색상">' + (hex === e.color ? '✓' : '') + '</button></div>';
+    }).join('');
+    var icons = ICON_KEYS.map(function (k) {
+      return '<button class="icon-cell' + (k === e.icon ? ' sel' : '') + '" data-act="cat-edit-icon" data-key="' + k + '" aria-label="아이콘"><img src="./gifs/' + k + '.gif" alt="" draggable="false"></button>';
+    }).join('');
+    var gifKey = iconKeyToGif(e.icon);
+
+    return '<div class="screen cat-edit-screen">' +
+      '<div class="scroll cat-edit-scroll">' +
+      '<div class="cat-preview-wrap">' +
+      '<div class="cat-edit-card">' +
+      '<div class="cat-edit-label">카테고리 이름</div>' +
+      '<input id="cat-name" class="cat-name-input" type="text" placeholder="카테고리 이름 입력" maxlength="20" value="' + esc(e.name) + '" autocomplete="off">' +
+      '<div class="cat-underline"></div>' +
+      '</div>' +
+      '<div class="cat-preview-badge"><span class="badge" style="' + rgbVars(e.color) + '"><img src="./gifs/' + gifKey + '.gif" alt="" draggable="false"></span></div>' +
+      '</div>' +
+      '<div class="cat-options-card">' +
+      '<div class="color-row">' + colors + '</div>' +
+      '<div class="hr"></div>' +
+      '<div class="icon-grid" style="--sel-color:' + e.color + '">' + icons + '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="pill-bar pill-small">' +
+      '<button class="pill-btn" data-act="cat-edit-cancel">취소</button>' +
+      '<span class="pill-div"></span>' +
+      '<button class="pill-btn save enabled" data-act="cat-edit-save">저장</button>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function bindCatEdit() {
+    var inp = $('cat-name');
+    if (!inp) return;
+    inp.addEventListener('input', function () { if (state.catEdit) state.catEdit.name = inp.value; });
+    inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); } });
+  }
+
+  function catEditSave() {
+    var e = state.catEdit; if (!e) return;
+    var name = String(e.name || '').trim();
+    if (!name) {
+      showToast('카테고리 이름을 입력해 주세요.');
+      var inp = $('cat-name'); if (inp) { try { inp.focus(); } catch (err) { /* ignore */ } }
+      return;
+    }
+    if (name === '전체') { showToast('이미 있거나 사용할 수 없는 이름입니다.'); return; }
+    if (e.oldName) {
+      if (name !== e.oldName && state.cats.some(function (c) { return c.name === name; })) {
+        showToast('이미 있거나 사용할 수 없는 이름입니다.');
+        return;
+      }
+      var c = findCatByName(e.oldName);
+      if (!c) { goBack(); return; }
+      if (name !== e.oldName) {
+        state.memos.forEach(function (m) { if (m.category === e.oldName) { m.category = name; saveMemo(m); } });
+        if (state.meta.lastCategory === e.oldName) { state.meta.lastCategory = name; saveMeta(); }
+        if (state.list && state.list.category === e.oldName) { state.list.category = name; state.list.title = name; }
+      }
+      c.name = name; c.colorHex = e.color; c.iconKey = e.icon;
+      saveCat(c);
+    } else {
+      if (state.cats.some(function (c) { return c.name === name; })) {
+        showToast('이미 있거나 사용할 수 없는 이름입니다.');
+        return;
+      }
+      var maxOrder = state.cats.reduce(function (m, c) { return Math.max(m, c.order || 0); }, -1);
+      var nc = { id: uid(), name: name, colorHex: e.color, iconKey: e.icon, order: maxOrder + 1 };
+      state.cats.push(nc);
+      saveCat(nc);
+    }
+    showToast('저장되었습니다.');
+    goBack();
+  }
+
+  /* =========================================================
+     화면 — 검색
+     ========================================================= */
+  function viewSearch() {
+    var s = state.search;
+    function chip(key, label) {
+      return '<button class="filter-chip' + (s.filter === key ? ' on' : '') + '" data-act="search-filter" data-key="' + key + '">' + label + '</button>';
+    }
+    return '<div class="screen search-screen">' +
+      '<header class="topbar search-top">' +
+      '<button class="icon-btn icon-btn-back" data-act="back" aria-label="뒤로">' + ico('back') + '</button>' +
+      '<input id="search-input" class="search-input" type="search" placeholder="검색" maxlength="100" value="' + esc(s.query) + '" enterkeyhint="search" autocomplete="off">' +
+      '</header>' +
+      '<div class="scroll search-scroll">' +
+      '<div class="search-chips"><span class="filter-label">필터</span>' + chip('done', '완료됨') + chip('checklist', '체크리스트') + chip('link', '링크') + '</div>' +
+      '<div id="search-recent"></div>' +
+      '<div id="search-results"></div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function memoHasLink(m) {
+    var text = (m.content || '') + ' ' + (m.subItems || []).map(function (s) { return s.text; }).join(' ');
+    return /https?:\/\//i.test(text) || /www\./i.test(text);
+  }
+
+  function renderSearchRecent() {
+    var box = $('search-recent'); if (!box) return;
+    var s = state.search;
+    if (String(s.query || '').trim() || s.filter) { box.innerHTML = ''; return; }
+    var recent = state.meta.recentSearches || [];
+    if (!recent.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="recent-card">' +
+      '<div class="recent-head"><span>최근 검색</span><button data-act="search-clear-recent">모두 삭제</button></div>' +
+      recent.map(function (q) {
+        return '<div class="recent-row">' +
+          '<button class="recent-q" data-act="search-recent" data-q="' + esc(q) + '">' + esc(q) + '</button>' +
+          '<button class="recent-x" data-act="search-recent-remove" data-q="' + esc(q) + '" aria-label="최근 검색 삭제">✕</button>' +
+          '</div>';
+      }).join('') + '</div>';
+  }
+
+  function renderSearchResults() {
+    var box = $('search-results'); if (!box) return;
+    var s = state.search;
+    var q = String(s.query || '').trim();
+    if (!q && !s.filter) { box.innerHTML = ''; return; }
+    var ql = q.toLowerCase();
+    var matches = sortedAll().filter(function (m) {
+      var ok = true;
+      if (s.filter === 'done') ok = !!m.isDone;
+      else if (s.filter === 'checklist') ok = !!(m.subItems && m.subItems.length);
+      else if (s.filter === 'link') ok = memoHasLink(m);
+      if (!ok) return false;
+      if (!q) return true;
+      if (String(m.content).toLowerCase().indexOf(ql) >= 0) return true;
+      if (String(m.category).toLowerCase().indexOf(ql) >= 0) return true;
+      return (m.subItems || []).some(function (x) { return String(x.text).toLowerCase().indexOf(ql) >= 0; });
+    });
+    if (!matches.length) { box.innerHTML = '<div class="list-empty">검색 결과가 없습니다.</div>'; return; }
+    box.innerHTML = matches.map(function (m) { return memoCardHtml(m, { showDateMeta: true, hideSubs: true }); }).join('');
+  }
+
+  function bindSearch() {
+    var inp = $('search-input');
+    if (inp) {
+      inp.addEventListener('input', function () {
+        state.search.query = inp.value;
+        renderSearchRecent();
+        renderSearchResults();
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var q = inp.value.trim();
+          if (q) {
+            state.meta.recentSearches = [q].concat((state.meta.recentSearches || []).filter(function (x) { return x !== q; })).slice(0, 12);
+            saveMeta();
+            renderSearchRecent();
+            renderSearchResults();
+          }
+        }
+      });
+    }
+    renderSearchRecent();
+    renderSearchResults();
+  }
+
+  /* =========================================================
+     화면 — 휴지통
+     ========================================================= */
+  function viewTrash() {
+    var trashed = state.memos.filter(function (m) { return !!m.isDeleted; }).sort(function (a, b) {
+      return parseTime(b.deletedAtIso || b.updatedAtIso) - parseTime(a.deletedAtIso || a.updatedAtIso);
+    });
+    var html = trashed.map(function (m) {
+      var d = new Date(m.deletedAtIso || m.updatedAtIso || '');
+      var meta = !isNaN(d.getTime()) ? '삭제 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' : '';
+      return '<div class="trash-card">' +
+        '<div class="trash-title">' + esc(m.content) + '</div>' +
+        '<div class="trash-meta">' + esc(m.category) + (meta ? ' · ' + esc(meta) : '') + '</div>' +
+        '<div class="trash-actions">' +
+        '<button class="trash-restore" data-act="trash-restore" data-id="' + esc(m.id) + '">복원</button>' +
+        '<button class="trash-purge" data-act="trash-purge" data-id="' + esc(m.id) + '">영구 삭제</button>' +
+        '</div></div>';
+    }).join('');
+    if (!html) html = '<div class="list-empty">휴지통이 비어 있어요.</div>';
+    return '<div class="screen">' +
+      '<header class="topbar list-top">' +
+      '<button class="icon-btn icon-btn-back" data-act="back" aria-label="뒤로">' + ico('back') + '</button>' +
+      '<h1 class="list-title">휴지통</h1>' +
+      '</header>' +
+      '<div class="scroll trash-scroll">' + html + '</div>' +
+      '</div>';
+  }
+
+  /* =========================================================
+     서랍 · 메뉴
+     ========================================================= */
+  function openDrawer() { state.drawerOpen = true; renderDrawer(); }
+  function closeDrawer() {
+    if (!state.drawerOpen) { return; }
+    state.drawerOpen = false;
+    var r = $('drawer-root'); if (r) r.innerHTML = '';
+  }
+  function renderDrawer() {
+    var root = $('drawer-root'); if (!root) return;
+    if (!state.drawerOpen) { root.innerHTML = ''; return; }
+    var sum = SUMMARY.map(function (s) {
+      return '<button class="drawer-row" data-act="open-summary" data-mode="' + s.mode + '">' +
+        badgeHtml(s.color, s.gif) +
+        '<span class="d-name">' + esc(s.label) + '</span><span class="d-count">' + countMode(s.mode) + '</span></button>';
+    }).join('');
+    var cats = state.cats.map(function (c) {
+      return '<button class="drawer-row" data-act="open-cat" data-cat="' + esc(c.id) + '">' +
+        badgeHtml(c.colorHex, catIconKey(c)) +
+        '<span class="d-name">' + esc(c.name) + '</span><span class="d-count">' + countMode('category', c.name) + '</span></button>';
+    }).join('');
+    var trashCount = state.memos.filter(function (m) { return !!m.isDeleted; }).length;
+    root.innerHTML = '<div class="drawer-backdrop" data-act="drawer-backdrop"><aside class="drawer-panel">' +
+      '<div class="drawer-head"><span class="drawer-title">MY TODO</span>' +
+      '<button class="icon-btn" data-act="drawer-backup" aria-label="백업 및 복원">' + ico('settings') + '</button></div>' +
+      '<div class="hr"></div>' +
+      '<div class="drawer-scroll">' + sum +
+      '<div class="hr drawer-hr"></div>' +
+      '<div class="drawer-cat-head"><span>카테고리</span><button data-act="drawer-manage">카테고리 관리</button></div>' +
+      cats + '</div>' +
+      '<div class="hr"></div>' +
+      '<button class="drawer-bottom" data-act="drawer-trash"><span class="di">' + ico('trash') + '</span><span>휴지통' + (trashCount ? ' (' + trashCount + ')' : '') + '</span></button>' +
+      '<button class="drawer-bottom" data-act="drawer-backup"><span class="di">' + ico('settings') + '</span><span>백업 및 복원</span></button>' +
+      '</aside></div>';
+  }
+
+  function closePopup() {
+    var pop = $('popup-root');
+    if (pop) { pop.innerHTML = ''; pop.style.display = 'none'; }
+  }
+
+  function openListMenu(btn) {
+    var pop = $('popup-root'); if (!pop) return;
+    var r = btn.getBoundingClientRect();
+    var L = state.list;
+    var items = [{ key: 'sort', label: '정렬' }];
+    if (L.mode !== 'completed') items.push({ key: 'toggle-completed', label: L.showCompleted ? '완료된 메모 숨기기' : '완료된 메모 표시' });
+    if (L.mode === 'category' && L.category) items.push({ key: 'edit-cat', label: '카테고리 프로필 편집' });
+    pop.innerHTML = '<div class="menu-pop" style="top:' + Math.round(r.bottom + 4) + 'px">' +
+      items.map(function (it) { return '<button class="menu-item" data-act="list-menu-action" data-key="' + it.key + '">' + it.label + '</button>'; }).join('') +
+      '</div>';
+    pop.style.display = 'block';
+  }
+
+  function sortIndexOf(L) {
+    if (L.sortField === 'date' && L.sortAsc) return 0;
+    if (L.sortField === 'date' && !L.sortAsc) return 1;
+    if (L.sortField === 'updated') return 2;
+    if (L.sortField === 'title') return 3;
+    return 1;
+  }
+
+  function listMenuAction(key) {
+    closePopup();
+    var L = state.list;
+    if (key === 'sort') {
+      showChoice({ title: '정렬', options: ['날짜 (오름차순)', '날짜 (내림차순)', '수정 날짜 (최신순)', '제목 (가나다순)'], selectedIndex: sortIndexOf(L) }).then(function (which) {
+        if (which == null) return;
+        if (which === 0) { L.sortField = 'date'; L.sortAsc = true; }
+        else if (which === 1) { L.sortField = 'date'; L.sortAsc = false; }
+        else if (which === 2) { L.sortField = 'updated'; L.sortAsc = false; }
+        else if (which === 3) { L.sortField = 'title'; L.sortAsc = true; }
+        refresh(true);
+      });
+    } else if (key === 'toggle-completed') {
+      L.showCompleted = !L.showCompleted;
+      refresh(true);
+    } else if (key === 'edit-cat') {
+      navigate('catEdit', { oldName: L.category });
+    }
+  }
+
+  function showCategoryManager() {
+    var names = state.cats.map(function (c) { return c.name; });
+    showChoice({ title: '카테고리 관리', options: names.concat(['+ 카테고리 추가']) }).then(function (which) {
+      if (which == null) return;
+      if (which === names.length) { navigate('catEdit', {}); return; }
+      var name = names[which];
+      showChoice({ title: name, options: ['이름·색·아이콘 바꾸기', '위로 옮기기', '아래로 옮기기', '삭제'] }).then(function (act) {
+        if (act == null) return;
+        if (act === 0) navigate('catEdit', { oldName: name });
+        else if (act === 1 || act === 2) { moveCategory(name, act === 1 ? -1 : 1); refresh(true); }
+        else if (act === 3) deleteCategory(name);
+      });
     });
   }
 
-  function deleteFromEditor() {
-    if (!editing || !editing.id) return;
-    var id = editing.id;
-    showModal({
-      title: '메모를 삭제할까요?',
-      message: '삭제한 메모는 되돌릴 수 없어요.',
-      actions: [
-        { label: '취소', value: false, kind: '' },
-        { label: '삭제', value: true, kind: 'danger' }
-      ]
-    }).then(function (ok) {
-      if (!ok) return;
-      removeItem('memo', id);
-      closeEditor();
-      render();
-      showToast('삭제했어요');
-    });
+  function moveCategory(name, delta) {
+    var cats = state.cats;
+    var i = -1;
+    for (var k = 0; k < cats.length; k++) { if (cats[k].name === name) { i = k; break; } }
+    var j = i + delta;
+    if (i < 0 || j < 0 || j >= cats.length) return;
+    var moved = cats.splice(i, 1)[0];
+    cats.splice(j, 0, moved);
+    cats.forEach(function (c, idx) { c.order = idx; saveCat(c); });
   }
 
-  /* ---------- 백업·복원 ---------- */
+  function deleteCategory(name) {
+    if (name === ACCOUNT_CATEGORY) { showToast('메모가 있거나 보호된 카테고리라 지울 수 없어요'); return; }
+    var hasMemo = state.memos.some(function (m) { return !m.isDeleted && m.category === name; });
+    if (hasMemo) { showToast('메모가 있거나 보호된 카테고리라 지울 수 없어요'); return; }
+    var c = findCatByName(name); if (!c) return;
+    LS.removeItem(K.cat + c.id);
+    state.cats = state.cats.filter(function (x) { return x.id !== c.id; });
+    if (state.meta.lastCategory === name) { state.meta.lastCategory = null; saveMeta(); }
+    showToast("'" + name + "' 카테고리를 지웠어요");
+    refresh(true);
+  }
 
-  function openSheet() { $('sheet-backup').hidden = false; }
-  function closeSheet() { $('sheet-backup').hidden = true; }
-
-  function exportBackup() {
-    var data = {
-      app: 'MY TODO',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      memos: state.memos,
-      todos: state.todos
+  /* =========================================================
+     백업 · 복원 (안드로이드 MY TODO JSON 형식)
+     ========================================================= */
+  function exportJson() {
+    var root = {
+      categories: state.cats.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).map(function (c) {
+        return { name: c.name, colorHex: c.colorHex, iconKey: c.iconKey };
+      }),
+      memos: state.memos.map(memoToJson)
     };
-    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    return JSON.stringify(root, null, 2);
+  }
+
+  function doExport() {
+    var json = exportJson();
+    var blob = new Blob([json], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
+    var d = new Date();
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'MY-TODO-backup-' + dateStamp(new Date()) + '.json';
+    a.download = 'MY-TODO-backup-' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-    closeSheet();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 2000);
+    closeModal(null);
     showToast('백업 파일을 내보냈어요');
-  }
-
-  function readText(file) {
-    if (typeof file.text === 'function') return file.text();
-    return new Promise(function (resolve, reject) {
-      var r = new FileReader();
-      r.onload = function () { resolve(String(r.result)); };
-      r.onerror = function () { reject(r.error); };
-      r.readAsText(file);
-    });
-  }
-
-  function importItem(kind, v) {
-    var base = {};
-    for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) base[k] = v[k];
-    if (typeof base.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(base.id)) base.id = uid();
-    return normalize(kind, base);
   }
 
   function handleImportFile(e) {
@@ -1053,125 +1743,385 @@
     input.value = '';
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { showToast('파일이 너무 커요'); return; }
+    var reader = new FileReader();
+    reader.onload = function () { handleImportText(String(reader.result || '')); };
+    reader.onerror = function () { showToast('백업 파일을 읽을 수 없어요'); };
+    reader.readAsText(file);
+  }
 
-    readText(file).then(function (text) {
-      var data;
-      try { data = JSON.parse(text); } catch (err) { data = null; }
-      if (!data || typeof data !== 'object') { showToast('백업 파일을 읽을 수 없어요'); return; }
-
-      var rawMemos = Array.isArray(data.memos) ? data.memos : [];
-      var rawTodos = Array.isArray(data.todos) ? data.todos : [];
-      var memos = rawMemos.filter(function (x) { return x && typeof x === 'object'; }).map(function (x) { return importItem('memo', x); });
-      var todos = rawTodos.filter(function (x) { return x && typeof x === 'object'; }).map(function (x) { return importItem('todo', x); });
-
-      if (!memos.length && !todos.length) { showToast('복원할 항목을 찾지 못했어요'); return; }
-
-      closeSheet();
-      showModal({
-        title: '파일에서 복원할까요?',
-        message: '메모 ' + memos.length + '개, 할 일 ' + todos.length + '개를 찾았어요.',
-        actions: [
-          { label: '취소', value: null, kind: '' },
-          { label: '합치기', value: 'merge', kind: 'primary' },
-          { label: '전부 바꾸기', value: 'replace', kind: 'danger' }
-        ]
-      }).then(function (ans) {
-        if (!ans) return;
-        if (ans === 'replace') clearAll();
-        memos.forEach(function (m) {
-          if (ans === 'merge') {
-            var old = localStorage.getItem(PREFIX.memo + m.id);
-            if (old) {
-              try {
-                var o = JSON.parse(old);
-                if (o && num(o.updatedAt, 0) >= m.updatedAt) return;
-              } catch (err) { /* 덮어쓴다 */ }
-            }
-          }
-          writeItem('memo', m);
-        });
-        todos.forEach(function (t) {
-          if (ans === 'merge') {
-            var old = localStorage.getItem(PREFIX.todo + t.id);
-            if (old) {
-              try {
-                var o = JSON.parse(old);
-                if (o && num(o.updatedAt, 0) >= t.updatedAt) return;
-              } catch (err) { /* 덮어쓴다 */ }
-            }
-          }
-          writeItem('todo', t);
-        });
-        render();
-        showToast('복원했어요');
+  function parseImport(text) {
+    var data = JSON.parse(String(text || '').replace(/^\uFEFF/, '').trim());
+    if (!data || typeof data !== 'object') throw new Error('bad json');
+    var out = { categories: [], memos: [] };
+    if (Array.isArray(data.categories)) {
+      data.categories.forEach(function (c) {
+        if (c && typeof c === 'object' && c.name) {
+          out.categories.push({ name: String(c.name).trim(), colorHex: c.colorHex || '#75B2F8', iconKey: c.iconKey || 'gif_4490_check_box_empty' });
+        }
       });
-    }).catch(function () {
-      showToast('백업 파일을 읽을 수 없어요');
+    }
+    if (Array.isArray(data.memos)) {
+      data.memos.forEach(function (v) {
+        if (!v || typeof v !== 'object') return;
+        if (v.content === undefined && ('title' in v || 'body' in v || typeof v.text === 'string')) {
+          out.memos.push((v.title === undefined && v.body === undefined && typeof v.text === 'string') ? convertLegacyTodo(v) : convertLegacyMemo(v));
+        } else {
+          out.memos.push(normalizeMemo(v));
+        }
+      });
+    }
+    if (Array.isArray(data.todos)) {
+      data.todos.forEach(function (v) {
+        if (v && typeof v === 'object' && typeof v.text === 'string') out.memos.push(convertLegacyTodo(v));
+      });
+    }
+    return out;
+  }
+
+  function applyImport(parsed) {
+    var existingNames = {};
+    state.cats.forEach(function (c) { existingNames[c.name] = true; });
+    var nextOrder = state.cats.reduce(function (m, c) { return Math.max(m, c.order || 0); }, -1) + 1;
+    parsed.categories.forEach(function (c) {
+      if (!c.name || c.name === '전체' || existingNames[c.name]) return;
+      var cat = { id: uid(), name: c.name, colorHex: c.colorHex || '#75B2F8', iconKey: c.iconKey || 'gif_4490_check_box_empty', order: nextOrder++ };
+      state.cats.push(cat);
+      saveCat(cat);
+      existingNames[c.name] = true;
+    });
+    var ids = {};
+    state.memos.forEach(function (m) { ids[m.id] = true; });
+    var added = 0;
+    parsed.memos.forEach(function (m) {
+      if (!m.content || !String(m.content).trim()) return;
+      if (ids[m.id]) return;
+      if (!existingNames[m.category]) {
+        var cat2 = { id: uid(), name: m.category, colorHex: '#75B2F8', iconKey: 'gif_56_file_text', order: nextOrder++ };
+        state.cats.push(cat2);
+        saveCat(cat2);
+        existingNames[m.category] = true;
+      }
+      state.memos.unshift(m);
+      saveMemo(m);
+      ids[m.id] = true;
+      added++;
+    });
+    return added;
+  }
+
+  function handleImportText(text) {
+    var parsed;
+    try { parsed = parseImport(text); } catch (err) { showToast('올바른 JSON 파일이 아니에요.'); return; }
+    if (!parsed.memos.length && !parsed.categories.length) { showToast('복원할 항목을 찾지 못했어요'); return; }
+    showConfirm({
+      title: '파일에서 복원할까요?',
+      message: '메모 ' + parsed.memos.length + '개, 카테고리 ' + parsed.categories.length + '개를 찾았어요.',
+      confirmText: '합치기'
+    }).then(function (ok) {
+      if (!ok) return;
+      var added = applyImport(parsed);
+      showToast(added + '개 메모를 복원했어요.');
+      refresh(true);
     });
   }
 
-  /* ---------- 시작 ---------- */
+  /* =========================================================
+     메모 동작
+     ========================================================= */
+  function toggleMemoDone(id) {
+    var m = findMemo(id); if (!m) return;
+    var now = isoNow();
+    m.isDone = !m.isDone;
+    m.completedAtIso = m.isDone ? now : '';
+    m.updatedAtIso = now;
+    saveMemo(m);
+    showToast(m.isDone ? '완료됨으로 이동했어요.' : '할 일로 복원했어요.');
+    refresh(true);
+  }
+
+  function toggleMemoStar(id) {
+    var m = findMemo(id); if (!m) return;
+    m.isStarred = !m.isStarred;
+    m.updatedAtIso = isoNow();
+    saveMemo(m);
+    showToast(m.isStarred ? '중요에 담았어요' : '중요에서 뺐어요');
+    refresh(true);
+  }
+
+  function askTrash(id) {
+    showConfirm({
+      title: '휴지통으로 이동',
+      message: '이 메모를 휴지통으로 이동할까요? 휴지통에서 언제든 복원할 수 있어요.',
+      confirmText: '삭제'
+    }).then(function (ok) {
+      if (!ok) return;
+      var m = findMemo(id); if (!m) return;
+      var now = isoNow();
+      m.isDeleted = true; m.deletedAtIso = now; m.updatedAtIso = now;
+      saveMemo(m);
+      showToast('휴지통으로 이동했어요.');
+      refresh(true);
+    });
+  }
+
+  function askTrashFromDetail() {
+    var m = findMemo(state.params.id); if (!m) return;
+    showConfirm({
+      title: '휴지통으로 이동',
+      message: '이 메모를 휴지통으로 이동할까요? 휴지통에서 언제든 복원할 수 있어요.',
+      confirmText: '삭제'
+    }).then(function (ok) {
+      if (!ok) return;
+      var mm = findMemo(state.params.id); if (!mm) return;
+      var now = isoNow();
+      mm.isDeleted = true; mm.deletedAtIso = now; mm.updatedAtIso = now;
+      saveMemo(mm);
+      showToast('휴지통으로 이동했어요.');
+      goBack();
+    });
+  }
+
+  function shareMemo(id) {
+    var m = findMemo(id); if (!m) return;
+    var lines = [m.content];
+    (m.subItems || []).forEach(function (s) { lines.push((s.isDone ? '✓ ' : '○ ') + s.text); });
+    var text = lines.join('\n');
+    if (navigator.share) {
+      navigator.share({ title: 'MY TODO', text: text }).catch(function () { /* 취소 */ });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast('복사했어요'); }, function () { showToast('공유할 수 없어요'); });
+    } else {
+      showToast('공유할 수 없어요');
+    }
+  }
+
+  /* =========================================================
+     동작 모음 (data-act)
+     ========================================================= */
+  var ACTIONS = {
+    'search': function () { navigate('search', {}); },
+    'drawer': function () { openDrawer(); },
+    'drawer-backdrop': function (el, e) { if (e.target === el) closeDrawer(); },
+    'drawer-backup': function () { closeDrawer(); showBackupSheet(); },
+    'drawer-trash': function () { closeDrawer(); navigate('trash', {}); },
+    'drawer-manage': function () { closeDrawer(); showCategoryManager(); },
+    'back': function () { goBack(); },
+    'toggle-cats': function () {
+      state.catsExpanded = !state.catsExpanded;
+      state.meta.catsExpanded = state.catsExpanded;
+      saveMeta();
+      refresh(true);
+    },
+    'open-summary': function (el) {
+      var mode = el.getAttribute('data-mode');
+      var s = findSummary(mode);
+      openList(mode, s ? s.label : mode, null);
+    },
+    'open-cat': function (el) {
+      var c = findCat(el.getAttribute('data-cat'));
+      if (c) openList('category', c.name, c.name);
+    },
+    'open-detail': function (el) { navigate('detail', { id: el.getAttribute('data-id') }); },
+    'toggle-done': function (el) { toggleMemoDone(el.getAttribute('data-id')); },
+    'restore-done': function (el) { toggleMemoDone(el.getAttribute('data-id')); },
+    'toggle-star': function (el) { toggleMemoStar(el.getAttribute('data-id')); },
+    'trash-memo': function (el) { askTrash(el.getAttribute('data-id')); },
+    'list-menu': function (el) { openListMenu(el); },
+    'list-menu-action': function (el) { listMenuAction(el.getAttribute('data-key')); },
+    'list-toggle-completed': function () { state.list.showCompleted = !state.list.showCompleted; refresh(true); },
+    'quick-add': function () {
+      var p = {};
+      if (state.view === 'list' && state.list.mode === 'category' && state.list.category) p.category = state.list.category;
+      navigate('quick', p);
+    },
+
+    'detail-star': function () { toggleMemoStar(state.params.id); },
+    'detail-done': function () {
+      var m = findMemo(state.params.id); if (!m) return;
+      var now = isoNow();
+      m.isDone = !m.isDone;
+      m.completedAtIso = m.isDone ? now : '';
+      m.updatedAtIso = now;
+      saveMemo(m);
+      showToast(m.isDone ? '할 일을 완료했어요.' : '완료를 취소했어요.');
+      refresh(true);
+    },
+    'detail-edit': function () { navigate('quick', { editId: state.params.id }); },
+    'detail-share': function () { shareMemo(state.params.id); },
+    'detail-delete': function () { askTrashFromDetail(); },
+    'toggle-sub': function (el) {
+      var m = findMemo(state.params.id); if (!m) return;
+      var idx = parseInt(el.getAttribute('data-idx'), 10);
+      if (!m.subItems || !m.subItems[idx]) return;
+      m.subItems[idx].isDone = !m.subItems[idx].isDone;
+      m.updatedAtIso = isoNow();
+      saveMemo(m);
+      refresh(true);
+    },
+
+    'quick-star': function () { if (state.quick) { state.quick.isStarred = !state.quick.isStarred; refresh(true); } },
+    'quick-add-sub': function () { quickAddSub(); },
+    'quick-sub-toggle': function (el) {
+      var q = state.quick; if (!q) return;
+      var id = el.getAttribute('data-sub');
+      q.subs.forEach(function (s) { if (s.id === id) s.isDone = !s.isDone; });
+      refresh(true);
+    },
+    'quick-sub-remove': function (el) {
+      var q = state.quick; if (!q) return;
+      var id = el.getAttribute('data-sub');
+      q.subs = q.subs.filter(function (s) { return s.id !== id; });
+      refresh(true);
+    },
+    'quick-toggle-cal': function () { if (state.quick) { state.quick.calOpen = !state.quick.calOpen; refresh(true); } },
+    'quick-clear-date': function () { if (state.quick) { state.quick.date = null; state.quick.calOpen = false; refresh(true); } },
+    'quick-chip': function (el) {
+      var q = state.quick; if (!q) return;
+      var val = el.getAttribute('data-val');
+      if (val === 'tomorrow') q.date = addDaysIso(1);
+      else if (val === '3days') q.date = addDaysIso(3);
+      else if (val === '1week') q.date = addDaysIso(7);
+      else if (val === '1month') q.date = addMonthsIso(1);
+      q.calOpen = true;
+      refresh(true);
+    },
+    'quick-toggle-time': function () {
+      var q = state.quick; if (!q) return;
+      q.timeOpen = true; q.calOpen = true;
+      refresh(true);
+      var t = $('quick-time');
+      if (t) { try { t.focus(); } catch (e) { /* ignore */ } }
+    },
+    'quick-clear-time': function () { if (state.quick) { state.quick.timeText = ''; state.quick.timeOpen = false; refresh(true); } },
+    'quick-pick-cat': function () {
+      var q = state.quick; if (!q) return;
+      showCategorySelect(q.category).then(function (name) {
+        if (name && state.quick) { state.quick.category = name; refresh(true); }
+      });
+    },
+    'quick-cancel': function () { goBack(); },
+    'quick-save': function () { quickSave(); },
+
+    'cat-edit-color': function (el) {
+      if (!state.catEdit) return;
+      state.catEdit.color = el.getAttribute('data-color');
+      refresh(true);
+    },
+    'cat-edit-icon': function (el) {
+      if (!state.catEdit) return;
+      state.catEdit.icon = el.getAttribute('data-key');
+      refresh(true);
+    },
+    'cat-edit-cancel': function () { goBack(); },
+    'cat-edit-save': function () { catEditSave(); },
+
+    'search-filter': function (el) {
+      var key = el.getAttribute('data-key');
+      state.search.filter = (state.search.filter === key) ? null : key;
+      refresh(true);
+    },
+    'search-recent': function (el) {
+      var q = el.getAttribute('data-q') || '';
+      state.search.query = q;
+      var inp = $('search-input'); if (inp) inp.value = q;
+      renderSearchRecent();
+      renderSearchResults();
+    },
+    'search-recent-remove': function (el) {
+      var q = el.getAttribute('data-q');
+      state.meta.recentSearches = (state.meta.recentSearches || []).filter(function (x) { return x !== q; });
+      saveMeta();
+      renderSearchRecent();
+    },
+    'search-clear-recent': function () {
+      state.meta.recentSearches = [];
+      saveMeta();
+      renderSearchRecent();
+    },
+
+    'trash-restore': function (el) {
+      var m = findMemo(el.getAttribute('data-id')); if (!m) return;
+      m.isDeleted = false; m.deletedAtIso = ''; m.updatedAtIso = isoNow();
+      saveMemo(m);
+      showToast('복원했어요.');
+      refresh(true);
+    },
+    'trash-purge': function (el) {
+      var id = el.getAttribute('data-id');
+      showConfirm({
+        title: '영구 삭제',
+        message: '이 메모를 영구히 지울까요? 되돌릴 수 없어요.',
+        confirmText: '영구 삭제',
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        state.memos = state.memos.filter(function (m) { return m.id !== id; });
+        LS.removeItem(K.memo + id);
+        showToast('삭제했어요.');
+        refresh(true);
+      });
+    },
+
+    'modal-backdrop': function (el, e) { if (e.target === el) closeModal(null); },
+    'modal-cancel': function () { closeModal(false); },
+    'modal-confirm': function () { closeModal(true); },
+    'choice-option': function (el) { closeModal(parseInt(el.getAttribute('data-idx'), 10)); },
+    'sheet-close': function () { closeModal(null); },
+    'export-backup': function () { doExport(); },
+    'pick-import': function () { var f = $('import-file'); if (f) f.click(); },
+    'cat-select': function (el) { closeModal(el.getAttribute('data-name')); }
+  };
+
+  function openList(mode, title, category) {
+    state.list = {
+      mode: mode,
+      title: title || '',
+      category: category || null,
+      showCompleted: mode === 'completed',
+      sortField: 'date',
+      sortAsc: false
+    };
+    navigate('list', {});
+  }
+
+  function onDocClick(e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var fn = ACTIONS[act];
+    if (fn) {
+      e.preventDefault();
+      fn(el, e);
+    }
+  }
+
+  function onOutsideClick(e) {
+    var pop = $('popup-root');
+    if (!pop || pop.style.display === 'none' || !pop.innerHTML) return;
+    if (e.target && e.target.closest && (e.target.closest('#popup-root') || e.target.closest('[data-act="list-menu"]'))) return;
+    closePopup();
+  }
+
+  function bindView() {
+    if (state.view === 'detail') bindDetail();
+    else if (state.view === 'quick') bindQuick();
+    else if (state.view === 'catEdit') bindCatEdit();
+    else if (state.view === 'search') bindSearch();
+  }
 
   function init() {
-    var nodes = document.querySelectorAll('[data-icon]');
-    for (var i = 0; i < nodes.length; i++) {
-      nodes[i].innerHTML = ICONS[nodes[i].getAttribute('data-icon')] || '';
-    }
-
-    var tabs = document.querySelectorAll('.tab');
-    for (var j = 0; j < tabs.length; j++) {
-      tabs[j].addEventListener('click', function () {
-        state.view = this.getAttribute('data-tab');
-        window.scrollTo(0, 0);
-        render();
-      });
-    }
-
-    $('fab').addEventListener('click', function () { openEditor(null); });
-    $('btn-more').addEventListener('click', openSheet);
-
-    $('todo-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var input = $('todo-input');
-      var text = input.value.trim();
-      if (!text) { input.focus(); return; }
-      var now = Date.now();
-      writeItem('todo', { id: uid(), text: text, done: false, starred: false, createdAt: now, updatedAt: now });
-      input.value = '';
-      render();
-      input.focus();
-    });
-
-    $('ed-cancel').addEventListener('click', cancelEditor);
-    $('ed-save').addEventListener('click', saveEditor);
-    $('ed-delete').addEventListener('click', deleteFromEditor);
-    $('ed-star').addEventListener('click', function () {
-      if (!editing) return;
-      editing.starred = !editing.starred;
-      syncEditorStar();
-    });
-    $('ed-title').addEventListener('input', function () { /* dirty는 취소 시 비교로 판단 */ });
-    $('ed-body').addEventListener('input', function () { /* 위와 같음 */ });
-    $('ed-title').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); $('ed-body').focus(); }
-    });
-
-    $('btn-export').addEventListener('click', exportBackup);
-    $('btn-import').addEventListener('click', function () { $('file-input').click(); });
-    $('file-input').addEventListener('change', handleImportFile);
-    $('btn-backup-close').addEventListener('click', closeSheet);
-    $('sheet-backup').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
-    $('modal').addEventListener('click', function (e) { if (e.target === this) closeModal(null); });
-
+    loadStore();
+    window.addEventListener('popstate', onPopState);
+    try { history.replaceState({ pwa: 0 }, ''); } catch (e) { /* ignore */ }
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('click', onOutsideClick, true);
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!$('modal').hidden) { closeModal(null); return; }
-      if (!$('editor').hidden) { cancelEditor(); return; }
-      if (!$('sheet-backup').hidden) closeSheet();
+      if (modalState) { closeModal(null); return; }
+      if (state.drawerOpen) { closeDrawer(); return; }
+      closePopup();
     });
-
-    render();
-
+    renderView();
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () { /* 오프라인 기능만 포기 */ });
@@ -1179,7 +2129,8 @@
     }
   }
 
-  init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>
