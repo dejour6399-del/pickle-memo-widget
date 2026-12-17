@@ -11,11 +11,8 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
-import com.pickle.memowidget.data.AccountVault
 import com.pickle.memowidget.data.MemoRepository
-import com.pickle.memowidget.model.CategoryProfile
 import com.pickle.memowidget.model.WidgetConfig
-import com.pickle.memowidget.ui.ClayUi
 import com.pickle.memowidget.widget.MemoWidgetProvider
 
 class WidgetConfigActivity : AppCompatActivity() {
@@ -25,7 +22,6 @@ class WidgetConfigActivity : AppCompatActivity() {
     private var config = WidgetConfig()
 
     private lateinit var previewBg: ImageView
-    private lateinit var previewCategoryIcon: ImageView
     private lateinit var previewHeader: TextView
     private lateinit var previewDivider: View
     private lateinit var previewItem1: TextView
@@ -58,7 +54,6 @@ class WidgetConfigActivity : AppCompatActivity() {
         config = repo.getWidgetConfig(appWidgetId)
 
         previewBg = findViewById(R.id.preview_bg_image)
-        previewCategoryIcon = findViewById(R.id.preview_category_icon)
         previewHeader = findViewById(R.id.preview_header)
         previewDivider = findViewById(R.id.preview_divider)
         previewItem1 = findViewById(R.id.preview_item_1)
@@ -119,10 +114,9 @@ class WidgetConfigActivity : AppCompatActivity() {
     }
 
     private fun showCategoryPicker() {
-        val visibleCats = repo.getCategories().filter { it != AccountVault.ACCOUNT_CATEGORY }
-        val options = (listOf(MemoRepository.FILTER_ALL) + visibleCats).toTypedArray()
+        val options = (listOf(MemoRepository.FILTER_ALL) + repo.getCategories()).toTypedArray()
         val checkedIndex = options.indexOf(config.category).coerceAtLeast(0)
-        ClayUi.showChoice(this, "위젯에 표시할 카테고리", options, checkedIndex) { which ->
+        com.pickle.memowidget.ui.ClayUi.showChoice(this, "위젯에 표시할 카테고리", options, checkedIndex) { which ->
             config = config.copy(category = options[which])
             renderPreview()
         }
@@ -153,15 +147,6 @@ class WidgetConfigActivity : AppCompatActivity() {
         val textColor = if (isDark) Color.WHITE else Color.parseColor("#4A342A")
         val dividerColor = if (isDark) Color.parseColor("#26FFFFFF") else Color.parseColor("#1F000000")
         val circleRes = if (isDark) R.drawable.ic_circle_unchecked else R.drawable.ic_circle_unchecked_dark
-
-        val themeMode = ClayUi.mode(this)
-        val iconKey = if (config.category == MemoRepository.FILTER_ALL) {
-            "goals"
-        } else {
-            repo.getCategoryProfile(config.category).iconKey
-        }
-        previewCategoryIcon.setImageResource(CategoryProfile.iconResFor(iconKey, themeMode))
-        previewCategoryIcon.clearColorFilter()
 
         previewHeader.text = "${config.category} ▾"
         previewHeader.setTextColor(textColor)

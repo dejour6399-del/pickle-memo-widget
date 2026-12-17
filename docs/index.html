@@ -902,7 +902,6 @@
         listSelectMode: false,
         listSelectedIds: new Set(),
         dashboardMenuOpen: false,
-        uiEditMode: false,
         // Editor Draft
         editor: null,
         calendarOpen: false,
@@ -1255,7 +1254,6 @@
                 <span class="text-xs font-semibold" style="color: var(--ink-muted);">${formatTodayKoreanDate()}</span>
               </div>
               <div class="flex items-center gap-1 relative">
-                <button type="button" data-action="toggle-ui-edit-mode" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold transition ${ui.uiEditMode ? 'bg-[#3B7BF6] text-white' : 'bg-white/85 text-slate-700 border border-slate-200'}" title="UI 편집 모드">${ui.uiEditMode ? '✓ 완료' : '✎ 편집'}</button>
                 <button type="button" data-action="open-search" class="clay-top-circle" title="검색">
                   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </button>
@@ -1269,7 +1267,6 @@
                       <button type="button" data-action="toggle-dashboard-menu" class="text-xs font-semibold" style="color: var(--ink-muted);">닫기</button>
                     </div>
                     <button type="button" data-action="notion-sync" class="clay-menu-pill">지금 동기화</button>
-                    <button type="button" data-action="toggle-ui-edit-mode" class="clay-menu-pill">${ui.uiEditMode ? '✓ UI 편집 모드 끄기' : '✎ UI 편집 모드 켜기'}</button>
                     <button type="button" data-action="toggle-design-theme" class="clay-menu-pill">테마 전환</button>
                     <button type="button" data-action="dashboard-add-cat" class="clay-menu-pill">카테고리 추가</button>
                     <button type="button" data-action="open-bulk-import" class="clay-menu-pill">메모 일괄 가져오기</button>
@@ -1316,7 +1313,7 @@
                           ${renderClayOrSorbetIcon(cat.icon, null)}
                           <span class="text-base font-bold text-slate-800">${cnt}</span>
                         </div>
-                        <div class="text-xs font-semibold text-slate-800 truncate">${ui.uiEditMode ? '✎ ' : ''}${escapeHtml(cat.name)}</div>
+                        <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(cat.name)}</div>
                       </button>
                     `;
                   }).join('')}
@@ -2446,19 +2443,8 @@
           openList(btn.dataset.type, btn.dataset.type, btn.dataset.title);
           return;
         }
-        if (action === 'toggle-ui-edit-mode') {
-          ui.uiEditMode = !ui.uiEditMode;
-          ui.dashboardMenuOpen = false;
-          showToast(ui.uiEditMode ? '✎ UI 편집 모드 ON — 카테고리를 눌러 편집하세요.' : 'UI 편집 모드를 종료했어요.');
-          render();
-          return;
-        }
         if (action === 'open-cat-list') {
           const cat = getCategoryById(btn.dataset.catId);
-          if (ui.uiEditMode && cat) {
-            openCatEdit(cat.id, 'dashboard');
-            return;
-          }
           if (cat && cat.name === '계정' && !ui.accountUnlocked) {
             openPinUnlockModal(() => openList('category', cat.id, cat.name));
           } else {
