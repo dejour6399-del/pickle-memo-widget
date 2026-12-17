@@ -3,8 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/app_bg"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:paddingLeft="16dp"
-    android:paddingTop="24dp"
+    android:paddingTop="18dp"
     android:paddingRight="16dp"
     android:paddingBottom="24dp">
 
@@ -12,58 +14,81 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/cat_edit_pill_bar"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="12dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
             android:gravity="center_horizontal"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="8dp">
 
-            <!-- 상단 원형 아이콘 미리보기 -->
+            <!-- 상단 카드 위로 겹치는 원형 아이콘 배지 (48708.jpg) -->
             <FrameLayout
-                android:layout_width="68dp"
-                android:layout_height="68dp"
-                android:background="@drawable/bg_circle_white"
-                android:elevation="3dp">
-
-                <ImageView
-                    android:id="@+id/img_edit_cat_preview"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="카테고리 아이콘"
-                    android:src="@drawable/ic_category_bell" />
-            </FrameLayout>
-
-            <!-- 카테고리 이름 카드 -->
-            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_card_white"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:clipChildren="false">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="카테고리 이름"
-                    android:textColor="#3E91FF"
-                    android:textSize="12sp" />
-
-                <EditText
-                    android:id="@+id/edit_cat_name"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:hint="카테고리 이름 입력"
-                    android:singleLine="true"
-                    android:textColor="@color/app_ink"
-                    android:textSize="17sp" />
-            </LinearLayout>
+                    android:layout_marginTop="37dp"
+                    android:background="@drawable/bg_card_white"
+                    android:orientation="vertical"
+                    android:paddingLeft="24dp"
+                    android:paddingTop="48dp"
+                    android:paddingRight="24dp"
+                    android:paddingBottom="22dp">
 
-            <!-- 색상 팔레트 + 아이콘 그리드 카드 -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="카테고리 이름"
+                        android:textColor="#3E91FF"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/edit_cat_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@null"
+                        android:hint="카테고리 이름 입력"
+                        android:paddingBottom="8dp"
+                        android:singleLine="true"
+                        android:textColor="@color/app_ink"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:background="@color/app_ink" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:layout_width="74dp"
+                    android:layout_height="74dp"
+                    android:layout_gravity="top|center_horizontal"
+                    android:background="@drawable/bg_circle_white"
+                    android:elevation="6dp">
+
+                    <ImageView
+                        android:id="@+id/img_edit_cat_preview"
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="카테고리 아이콘"
+                        android:src="@drawable/ic_category_bell" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <!-- 색상 팔레트(8색) + 7×5 아이콘 그리드 카드 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -71,33 +96,34 @@
                 android:background="@drawable/bg_card_white"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:paddingLeft="14dp"
+                android:paddingTop="18dp"
+                android:paddingRight="14dp"
+                android:paddingBottom="18dp">
 
-                <HorizontalScrollView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/row_color_palette"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/row_color_palette"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
+                    android:gravity="center"
+                    android:orientation="horizontal" />
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginLeft="4dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginRight="4dp"
                     android:layout_marginBottom="14dp"
                     android:background="@color/app_divider" />
 
                 <GridLayout
                     android:id="@+id/grid_cat_icons"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="6" />
+                    android:alignmentMode="alignMargins"
+                    android:columnCount="7"
+                    android:useDefaultMargins="false" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
@@ -109,7 +135,7 @@
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:background="@drawable/bg_pill_bar"
-        android:elevation="0dp"
+        android:elevation="4dp"
         android:gravity="center"
         android:orientation="horizontal">
 

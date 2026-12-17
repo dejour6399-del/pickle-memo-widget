@@ -34,7 +34,7 @@ data class SubItem(
 data class CategoryProfile(
     val name: String,
     val colorHex: String = "#6CB4FF",
-    val iconKey: String = "bell"
+    val iconKey: String = "gif_4490_check_box_empty"
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("name", name)
@@ -123,6 +123,28 @@ data class CategoryProfile(
             "gif_63_home" -> R.raw.gif_63_home
             "gif_64_wifi" -> R.raw.gif_64_wifi
             "gif_94_lock" -> R.raw.gif_94_lock
+            // 기존 저장된 아이콘 키도 새 Lordicon GIF로 자동 연결
+            "notes", "list", "checklist" -> R.raw.gif_56_file_text
+            "todo", "bell", "reminder", "phone" -> R.raw.gif_4490_check_box_empty
+            "ideas", "bulb", "bubble", "mindset" -> R.raw.gif_4094_arrow_trending_up
+            "work", "envelope", "deepwork", "wrench" -> R.raw.gif_409_wrench
+            "schedule", "calendar", "plan" -> R.raw.gif_364_calendar_dots
+            "time", "clock" -> R.raw.gif_45_clock
+            "study", "book", "journal" -> R.raw.gif_4092_book
+            "pen" -> R.raw.gif_35_pencil
+            "rest", "sun", "home", "flower" -> R.raw.gif_63_home
+            "memories", "camera" -> R.raw.gif_61_camera
+            "cart" -> R.raw.gif_146_cart
+            "star" -> R.raw.gif_237_star
+            "lock" -> R.raw.gif_94_lock
+            "bolt", "goals", "milestone", "growth", "focus", "ribbon" -> R.raw.gif_4094_arrow_trending_up
+            "break", "citrus", "food", "juice", "paw", "selflove", "heart" -> R.raw.gif_261_emoji_smile
+            "celebrate", "gift", "music", "vinyl" -> R.raw.gif_1103_confetti
+            "car", "plane", "travel", "hibiscus" -> R.raw.gif_27_globe
+            "important" -> R.raw.gif_237_star
+            "people" -> R.raw.gif_261_emoji_smile
+            "shopping" -> R.raw.gif_146_cart
+            "num1", "num2", "num3", "num4", "num5", "num6", "num7", "num8", "num9", "num10" -> R.raw.gif_12_layers
             else -> null
         }
 

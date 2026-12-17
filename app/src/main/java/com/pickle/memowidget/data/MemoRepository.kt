@@ -30,11 +30,11 @@ class MemoRepository(context: Context) {
             if (list.isNotEmpty()) {
                 var changed = false
                 if (list.none { it.name == AccountVault.ACCOUNT_CATEGORY }) {
-                    list.add(CategoryProfile(AccountVault.ACCOUNT_CATEGORY, "#52D6C7", "bell"))
+                    list.add(CategoryProfile(AccountVault.ACCOUNT_CATEGORY, "#75B2F8", "gif_94_lock"))
                     changed = true
                 }
                 if (list.none { it.name == GEM_WORK_CATEGORY }) {
-                    list.add(CategoryProfile(GEM_WORK_CATEGORY, "#8FB8D8", "work"))
+                    list.add(CategoryProfile(GEM_WORK_CATEGORY, "#57D2C6", "gif_409_wrench"))
                     changed = true
                 }
                 if (changed) saveProfiles(list)
@@ -583,11 +583,11 @@ class MemoRepository(context: Context) {
         const val FILTER_ALL = "전체"
         const val GEM_WORK_CATEGORY = "Gem's 업무"
         val DEFAULT_PROFILES = listOf(
-            CategoryProfile("할 일", "#DC9496", "bell"),
-            CategoryProfile("아이디어", "#E8B96A", "bulb"),
-            CategoryProfile(GEM_WORK_CATEGORY, "#8FB8D8", "work"),
-            CategoryProfile("계정", "#E5A07D", "bell"),
-            CategoryProfile("미분류", "#B4A3CF", "list")
+            CategoryProfile("할 일", "#9987F6", "gif_4490_check_box_empty"),
+            CategoryProfile("아이디어", "#F8CF47", "gif_4094_arrow_trending_up"),
+            CategoryProfile(GEM_WORK_CATEGORY, "#57D2C6", "gif_409_wrench"),
+            CategoryProfile("계정", "#75B2F8", "gif_94_lock"),
+            CategoryProfile("미분류", "#F47B7B", "gif_56_file_text")
         )
         private const val KEY_MEMOS = "memos_json"
         private const val KEY_CATEGORY_PROFILES = "category_profiles_v2_json"
