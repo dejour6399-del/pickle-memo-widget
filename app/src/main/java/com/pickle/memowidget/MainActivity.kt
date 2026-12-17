@@ -41,6 +41,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** JSON 백업 파일 선택(SAF). 복원 다이얼로그를 닫기 위해 참조를 들고 있는다. */
+    private var restoreDialog: AlertDialog? = null
+
+    private val restoreFileLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            try {
+                val jsonText = contentResolver.openInputStream(uri)
+                    ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    .orEmpty()
+                val added = repo.importBackupJson(jsonText)
+                MemoWidgetProvider.refreshAllWidgets(this@MainActivity)
+                refreshDashboard()
+                restoreDialog?.dismiss()
+                restoreDialog = null
+                Toast.makeText(this@MainActivity, "${added}개 메모를 복원했어요.", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                // 파일을 못 읽거나 JSON이 아니면 다이얼로그를 남겨 두고 직접 붙여넣을 수 있게 한다.
+                Toast.makeText(this@MainActivity, "올바른 JSON 파일이 아니에요.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private lateinit var repo: MemoRepository
 
     private lateinit var txtCountToday: TextView
@@ -512,14 +537,19 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        val input = DarkUi.styleInput(EditText(this).apply {
+        val input = styleMultilineInput(EditText(this).apply {
                 hint = "한 줄에 메모 1개씩 붙여넣으세요\n(- 로 시작하는 줄은 하위 체크리스트)"
-                minLines = 5
                 textSize = 13.5f
                 gravity = android.view.Gravity.TOP or android.view.Gravity.START
             }, density)
-        container.addView(catLabel)
-        container.addView(input)
+        container.addView(catLabel, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        container.addView(input, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
 
         DarkUi.showModal(
             context = this,
@@ -545,25 +575,70 @@ class MainActivity : AppCompatActivity() {
         startActivity(Intent.createChooser(intent, "백업 JSON 공유/저장"))
     }
 
+    /** 여러 줄 입력창: 7줄까지만 늘어나고 그 이상은 안에서 스크롤 → 아래 버튼이 화면 밖으로 밀리지 않는다. */
+    private fun styleMultilineInput(et: EditText, density: Float): EditText {
+        et.minLines = 5
+        et.maxLines = 7
+        et.setHorizontallyScrolling(false)
+        et.isVerticalScrollBarEnabled = true
+        et.overScrollMode = View.OVER_SCROLL_ALWAYS
+        et.setOnTouchListener { v, _ ->
+            // 입력창 안에서 스크롤할 때 부모가 터치를 가로채지 않게 한다.
+            v.parent?.requestDisallowInterceptTouchEvent(true)
+            false
+        }
+        return DarkUi.styleInput(et, density)
+    }
+
     private fun showRestoreBackupDialog() {
         val density = resources.displayMetrics.density
-        val input = DarkUi.styleInput(EditText(this).apply {
+        val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        val fileButton = TextView(this).apply {
+            text = "\uD83D\uDCC2 JSON 파일에서 불러오기"
+            textSize = 14f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(DarkUi.accent)
+            gravity = android.view.Gravity.CENTER
+            background = DarkUi.button(density, primary = false)
+            setOnClickListener {
+                runCatching {
+                    restoreFileLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                }.onFailure {
+                    Toast.makeText(this@MainActivity, "파일 선택 창을 열 수 없어요.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        val input = styleMultilineInput(EditText(this).apply {
                 hint = "백업해 둔 JSON 텍스트를 붙여넣으세요"
-                minLines = 5
                 textSize = 13.5f
                 gravity = android.view.Gravity.TOP or android.view.Gravity.START
             }, density)
-        DarkUi.showModal(
+
+        container.addView(fileButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            (46 * density).toInt()
+        ).apply { bottomMargin = (10 * density).toInt() })
+        container.addView(input, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+
+        restoreDialog = DarkUi.showModal(
             context = this,
             title = "JSON 백업 복원",
-            bodyView = input,
-            confirmText = "복원"
+            subtitle = ".json 파일을 고르거나 아래에 붙여넣으세요",
+            bodyView = container,
+            confirmText = "복원",
+            onCancel = { restoreDialog = null }
         ) { dlg ->
             try {
                 val added = repo.importBackupJson(input.text.toString())
                 MemoWidgetProvider.refreshAllWidgets(this)
                 refreshDashboard()
                 dlg.dismiss()
+                restoreDialog = null
                 Toast.makeText(this, "${added}개 메모를 복원했어요.", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Toast.makeText(this, "올바른 JSON 형식이 아니에요.", Toast.LENGTH_SHORT).show()
