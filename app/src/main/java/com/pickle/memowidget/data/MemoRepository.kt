@@ -413,7 +413,9 @@ class MemoRepository(context: Context) {
     }
 
     fun importBackupJson(rawJson: String): Int {
-        val root = JSONObject(rawJson.trim())
+        // 편집기·메모장이 붙이는 UTF-8 BOM(\uFEFF)을 먼저 떼어낸다.
+        val cleaned = rawJson.trim().removePrefix("\uFEFF").trim()
+        val root = JSONObject(cleaned)
         val catArr = root.optJSONArray("categories")
         if (catArr != null && catArr.length() > 0) {
             val existingCats = getCategoryProfiles().toMutableList()

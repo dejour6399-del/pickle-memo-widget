@@ -11,8 +11,8 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 41
-        versionName = "1.0.2-fab-clean"
+        versionCode = 42
+        versionName = "1.0.3-backup-file"
     }
 
     signingConfigs {
