@@ -553,14 +553,6 @@
                 android:layout_marginBottom="10dp"
                 android:background="@color/app_divider" />
 
-            <!-- 노션 동기화·노션 설정 동작 행 (코드에서 채움) -->
-            <LinearLayout
-                android:id="@+id/drawer_actions_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:orientation="vertical" />
-
             <!-- 하단 리마인더 설정 버튼 -->
             <LinearLayout
                 android:id="@+id/btn_drawer_settings_row"

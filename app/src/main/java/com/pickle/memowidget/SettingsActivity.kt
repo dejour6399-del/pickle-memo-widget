@@ -9,10 +9,14 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.lifecycle.lifecycleScope
 import com.pickle.memowidget.data.MemoRepository
+import com.pickle.memowidget.data.NotionClient
 import com.pickle.memowidget.ui.DarkUi
+import com.pickle.memowidget.ui.NotionActions
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -57,6 +61,20 @@ class SettingsActivity : AppCompatActivity() {
         bindSwitch(R.id.sw_pin_important, "pin_important", true)
         bindSwitch(R.id.sw_auto_delete, "auto_delete_completed", true)
         bindSwitch(R.id.sw_trash_enabled, "trash_enabled", true)
+
+        // 노션 동기화 행 클릭 -> 팝업에서 '지금 동기화' 또는 '노션 연동 설정' (오른쪽 스위치는 그대로 동작)
+        findViewById<View>(R.id.row_notion_sync).setOnClickListener {
+            if (!NotionClient.ENABLED) {
+                Toast.makeText(this, "노션 동기화가 꺼져 있습니다.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            DarkUi.showChoice(this, "노션 동기화", arrayOf("지금 동기화", "노션 연동 설정")) { which ->
+                when (which) {
+                    0 -> NotionActions.syncNowWithUi(this, repo, lifecycleScope)
+                    1 -> NotionActions.showSettingsDialog(this, repo)
+                }
+            }
+        }
 
         // 드라이브 동기화 행 클릭 -> 지금 동기화 또는 연동 설정
         findViewById<View>(R.id.row_drive_sync).setOnClickListener {
