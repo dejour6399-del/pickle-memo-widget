@@ -59,6 +59,14 @@ class MemoDetailActivity : AppCompatActivity() {
         txtCreatedDate = findViewById(R.id.txt_detail_created)
         txtDoneLabel = findViewById(R.id.txt_detail_done_label)
 
+        // 라이트 배경 위에서도 보이도록 흰색 벡터 아이콘을 잉크색으로 틴트한다.
+        listOf(
+            R.id.img_detail_done, R.id.img_detail_edit, R.id.img_detail_share,
+            R.id.img_detail_delete, R.id.img_detail_calendar
+        ).forEach { id ->
+            findViewById<ImageView>(id)?.setColorFilter(DarkUi.ink)
+        }
+
         findViewById<View>(R.id.btn_detail_back).setOnClickListener { finish() }
 
         txtTitle.addTextChangedListener(object : android.text.TextWatcher {
@@ -162,6 +170,8 @@ class MemoDetailActivity : AppCompatActivity() {
         val m = currentMemo ?: return
         isBinding = true
         btnStar.setImageResource(if (m.isStarred) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+        // 선택: 골드 채움, 미선택: 중간 회색 외곽선(흰색은 라이트 배경에서 안 보임)
+        btnStar.setColorFilter(if (m.isStarred) STAR_GOLD else DarkUi.muted)
         if (txtTitle.text.toString() != m.content) {
             txtTitle.setText(m.content)
         }
@@ -246,5 +256,6 @@ class MemoDetailActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_MEMO_ID = "extra_memo_id"
+        private val STAR_GOLD = Color.parseColor("#FFB800")
     }
 }
