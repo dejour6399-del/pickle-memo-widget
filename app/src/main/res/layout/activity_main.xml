@@ -417,7 +417,7 @@
         android:layout_height="56dp"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:layout_marginEnd="4dp"
+        android:layout_marginEnd="28dp"
         android:layout_marginBottom="36dp"
         android:background="@drawable/bg_fab"
         android:contentDescription="메모 추가"
