@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FAF7F2</color>
+    <color name="app_bg">#F6F6F8</color>
+    <color name="app_card">#FFFFFF</color>
+    <color name="app_card_hi">#ECECEF</color>
+    <color name="app_divider">#DCDCE0</color>
+    <color name="app_ink">#111111</color>
+    <color name="app_muted">#6B6B70</color>
+    <color name="app_ink3">#9A9AA0</color>
+    <color name="app_ink_a15">#26000000</color>
+    <color name="app_ink_a80">#CC000000</color>
+    <color name="app_unchecked">#8A8A8E</color>
+    <!-- Widget-matching Pink FAB -->
+    <color name="fab_pink_bg">#FCE7F0</color>
+    <color name="fab_pink_stroke">#F5C6DA</color>
+    <color name="fab_pink_icon">#E0457B</color>
+
+    <!-- 8 Pastel Category Palette -->
+    <color name="pastel_coral">#F47B7B</color>
+    <color name="pastel_orange">#EE9B49</color>
+    <color name="pastel_yellow">#F8CF47</color>
+    <color name="pastel_lime">#B2DC72</color>
+    <color name="pastel_sky">#75B2F8</color>
+    <color name="pastel_mint">#57D2C6</color>
+    <color name="pastel_pink">#DF8CD8</color>
+    <color name="pastel_lavender">#9987F6</color>
 </resources>
