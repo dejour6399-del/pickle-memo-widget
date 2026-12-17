@@ -17,6 +17,7 @@
         android:paddingRight="16dp">
 
         <ImageView
+            android:id="@+id/img_menu_camera"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:layout_marginEnd="12dp"
@@ -42,6 +43,7 @@
         android:paddingRight="16dp">
 
         <ImageView
+            android:id="@+id/img_menu_gallery"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:layout_marginEnd="12dp"

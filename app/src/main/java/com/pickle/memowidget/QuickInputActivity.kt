@@ -185,6 +185,14 @@ class QuickInputActivity : AppCompatActivity() {
         updateStarUi()
         updateSaveButtonState()
 
+        // 라이트 배경 위에서도 보이도록 흰색 벡터 아이콘을 잉크색으로 틴트한다.
+        listOf(
+            R.id.btn_add_checklist, R.id.btn_camera_menu, R.id.img_quick_calendar,
+            R.id.btn_chip_time, R.id.img_quick_time, R.id.img_quick_repeat
+        ).forEach { id ->
+            findViewById<ImageView>(id)?.setColorFilter(DarkUi.ink)
+        }
+
         editTitle.requestFocus()
         editTitle.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -374,6 +382,8 @@ class QuickInputActivity : AppCompatActivity() {
         popupView.background = DarkUi.card(_d)
         popupView.findViewById<View>(R.id.menu_take_photo)?.background = DarkUi.button(_d, false)
         popupView.findViewById<View>(R.id.menu_pick_image)?.background = DarkUi.button(_d, false)
+        popupView.findViewById<ImageView>(R.id.img_menu_camera)?.setColorFilter(DarkUi.ink)
+        popupView.findViewById<ImageView>(R.id.img_menu_gallery)?.setColorFilter(DarkUi.ink)
         val popup = PopupWindow(
             popupView,
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -555,6 +565,8 @@ class QuickInputActivity : AppCompatActivity() {
         btnStar.setImageResource(
             if (isStarred) R.drawable.ic_star_filled else R.drawable.ic_star_outline
         )
+        // 선택: 골드 채움, 미선택: 중간 회색 외곽선(흰색은 라이트 배경에서 안 보임)
+        btnStar.setColorFilter(if (isStarred) STAR_GOLD else DarkUi.muted)
     }
 
     private fun updateSaveButtonState() {
@@ -568,5 +580,6 @@ class QuickInputActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_INITIAL_CATEGORY = "extra_initial_category"
         const val EXTRA_EDIT_MEMO_ID = "extra_edit_memo_id"
+        private val STAR_GOLD = Color.parseColor("#FFB800")
     }
 }
