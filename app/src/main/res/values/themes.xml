@@ -1,7 +1,10 @@
 <resources>
     <style name="Theme.PickleMemo" parent="Theme.Material3.Light.NoActionBar">
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/app_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/app_light_bars</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:navigationBarColor">@color/app_bg</item>
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="colorPrimary">#3E91FF</item>
     </style>
 </resources>

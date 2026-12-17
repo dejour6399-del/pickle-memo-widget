@@ -8,7 +8,7 @@
         android:id="@+id/img_thumb_preview"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#E8E9EC"
+        android:background="@color/app_divider"
         android:contentDescription="첨부 이미지"
         android:scaleType="centerCrop" />
 
@@ -21,7 +21,7 @@
         android:background="#99000000"
         android:gravity="center"
         android:text="×"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/app_ink"
         android:textSize="12sp"
         android:textStyle="bold" />
 </FrameLayout>

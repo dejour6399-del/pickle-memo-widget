@@ -1,6 +1,7 @@
 package com.pickle.memowidget.data
 
 import android.content.Context
+import com.pickle.memowidget.alarm.AlarmScheduler
 import com.pickle.memowidget.model.CategoryProfile
 import com.pickle.memowidget.model.MemoItem
 import com.pickle.memowidget.model.SubItem
@@ -80,22 +81,19 @@ class MemoRepository(context: Context) {
         return true
     }
 
-    fun moveCategory(name: String, delta: Int): Boolean {
-        val current = getCategoryProfiles().toMutableList()
-        val idx = current.indexOfFirst { it.name == name }
-        if (idx == -1) return false
-        val target = (idx + delta).coerceIn(0, current.lastIndex)
-        if (target == idx) return false
-        val item = current.removeAt(idx)
-        current.add(target, item)
-        saveProfiles(current)
-        return true
+    /** 순서 바꾸기: delta -1 = 위로, +1 = 아래로 */
+    fun moveCategory(name: String, delta: Int) {
+        val list = getCategoryProfiles().toMutableList()
+        val i = list.indexOfFirst { it.name == name }; val j = i + delta
+        if (i < 0 || j !in list.indices) return
+        list.add(j, list.removeAt(i)); saveProfiles(list)
     }
 
-    fun isUiEditMode(): Boolean = prefs.getBoolean(KEY_UI_EDIT_MODE, false)
-
-    fun setUiEditMode(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_UI_EDIT_MODE, enabled).apply()
+    /** 메모가 하나도 없는 카테고리만 삭제 (계정·Gem's 업무는 보호). 지웠으면 true */
+    fun deleteCategory(name: String): Boolean {
+        if (name == AccountVault.ACCOUNT_CATEGORY || name == GEM_WORK_CATEGORY) return false
+        if (getAllMemos().any { it.category == name }) return false
+        saveProfiles(getCategoryProfiles().filter { it.name != name }); return true
     }
 
     private fun saveProfiles(list: List<CategoryProfile>) {
@@ -125,8 +123,7 @@ class MemoRepository(context: Context) {
     }
 
     fun cycleWidgetCategory(widgetId: Int): WidgetConfig {
-        val visibleCats = getCategories().filter { it != AccountVault.ACCOUNT_CATEGORY }
-        val options = listOf(FILTER_ALL) + visibleCats
+        val options = listOf(FILTER_ALL) + getCategories().filter { it != AccountVault.ACCOUNT_CATEGORY }
         val current = getWidgetConfig(widgetId)
         val nextIdx = (options.indexOf(current.category) + 1) % options.size
         val updated = current.copy(category = options[nextIdx])
@@ -193,28 +190,18 @@ class MemoRepository(context: Context) {
         }
     }
 
-    fun countByCategory(category: String): Int =
-        getAllMemos().count { it.category == category && !it.isDone }
+    // 숫자는 목록 화면과 같은 MemoFilters 규칙으로 센다 (어긋나지 않게 한 곳에서 계산).
+    private fun todayIso(): String = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+    private fun count(mode: String, category: String? = null): Int =
+        MemoFilters.dashboardCount(getAllMemos(), mode, todayIso(), category)
 
-    // 목록 화면(오늘·예정·중요·전체)과 숫자가 어긋나지 않도록 계정 카테고리는 빼고 셉니다.
-    private fun getVisibleMemos(): List<MemoItem> =
-        getAllMemos().filter { it.category != AccountVault.ACCOUNT_CATEGORY }
-
-    fun countToday(): Int {
-        val today = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-        return getVisibleMemos().count { !it.isDone && it.dateIso == today }
-    }
-
-    fun countUpcoming(): Int {
-        val today = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-        return getVisibleMemos().count { !it.isDone && it.dateIso.isNotBlank() && it.dateIso > today }
-    }
-
-    fun countImportant(): Int = getVisibleMemos().count { !it.isDone && it.isStarred }
-    fun countActiveAll(): Int = getVisibleMemos().count { !it.isDone }
-
-    // 완료됨 화면은 계정 항목까지 보여주므로, 숫자도 전체 완료 항목 기준으로 셉니다.
-    fun countCompleted(): Int = getAllMemos().count { it.isDone }
+    fun countByCategory(category: String): Int = count(MemoFilters.CATEGORY, category)
+    fun countToday(): Int = count(MemoFilters.TODAY)
+    fun countUpcoming(): Int = count(MemoFilters.UPCOMING)
+    fun countImportant(): Int = count(MemoFilters.IMPORTANT)
+    fun countActiveAll(): Int = count(MemoFilters.ALL)
+    fun countNoAlarm(): Int = count(MemoFilters.NO_ALARM)
+    fun countCompleted(): Int = count(MemoFilters.COMPLETED)
 
     fun addMemo(
         content: String,
@@ -241,6 +228,7 @@ class MemoRepository(context: Context) {
             photoPaths = photoPaths,
             isDriveDirty = (category == GEM_WORK_CATEGORY)
         )
+        // 노션 라우팅 분류(브랜드·직업 유형)를 함께 기록한다. 계정 카테고리는 분류하지 않는다.
         val classified = NotionClient.classifyMemo(baseItem)
         val newItem = baseItem.copy(
             brand = classified.brand,
@@ -272,8 +260,8 @@ class MemoRepository(context: Context) {
             taskType = classified.taskType,
             contentHash = updated.computeContentHash(),
             updatedAtIso = nowIso,
-            isSyncedToNotion = false,
-            isDriveDirty = if (isGem) true else false
+            isDriveDirty = if (isGem) true else false,
+            isSyncedToNotion = false
         )
         current[idx] = finalItem
         saveAll(current)
@@ -410,6 +398,7 @@ class MemoRepository(context: Context) {
     fun exportBackupJson(): String {
         val root = JSONObject()
         val catArr = JSONArray()
+        // 보안 규칙: 계정 카테고리는 JSON 백업 내보내기에서 완전 제외
         getCategoryProfiles()
             .filter { it.name != AccountVault.ACCOUNT_CATEGORY }
             .forEach { catArr.put(it.toJson()) }
@@ -477,6 +466,7 @@ class MemoRepository(context: Context) {
         }
     }
 
+    /** 노션에서 가져온 원격 변경을 로컬에 반영한다. */
     fun applyPulledMemo(pulled: MemoItem) {
         val current = getRawMemos().toMutableList()
         val idx = current.indexOfFirst { it.id == pulled.id }
@@ -584,7 +574,10 @@ class MemoRepository(context: Context) {
         val arr = JSONArray()
         list.forEach { arr.put(it.toJson()) }
         prefs.edit().putString(KEY_MEMOS, arr.toString()).apply()
+        AlarmScheduler.sync(appContext, list)
     }
+
+    fun resyncAlarms() = AlarmScheduler.sync(appContext, getRawMemos())
 
     companion object {
         const val FILTER_ALL = "전체"
@@ -606,6 +599,5 @@ class MemoRepository(context: Context) {
         private const val KEY_DRIVE_WEBHOOK_URL = "drive_webhook_url"
         private const val KEY_DRIVE_WEBHOOK_SECRET = "drive_webhook_secret"
         private const val KEY_DRIVE_PENDING_DELETES = "drive_pending_delete_ids"
-        private const val KEY_UI_EDIT_MODE = "ui_edit_mode_enabled"
     }
 }

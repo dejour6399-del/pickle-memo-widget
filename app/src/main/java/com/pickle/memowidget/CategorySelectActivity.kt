@@ -1,5 +1,7 @@
 package com.pickle.memowidget
 
+import com.pickle.memowidget.ui.DarkUi
+
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -35,7 +37,7 @@ class CategorySelectActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_category_select)
-        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
+        DarkUi.applyActivityTheme(this)
 
         repo = MemoRepository(this)
         currentCategory = intent.getStringExtra(EXTRA_CURRENT_CATEGORY)
@@ -58,9 +60,8 @@ class CategorySelectActivity : AppCompatActivity() {
     private fun renderCategories() {
         listContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
-        val mode = com.pickle.memowidget.ui.ClayUi.mode(this)
-        val radioCheckedColor = Color.parseColor(com.pickle.memowidget.ui.ClayUi.accentStrongHex(mode))
-        val radioUncheckedColor = Color.parseColor(com.pickle.memowidget.ui.ClayUi.ink3Hex(mode))
+        val radioCheckedColor = DarkUi.accent
+        val radioUncheckedColor = DarkUi.ink3
 
         repo.getCategoryProfiles().forEach { profile ->
             val row = inflater.inflate(R.layout.item_category_row, listContainer, false)
@@ -74,8 +75,7 @@ class CategorySelectActivity : AppCompatActivity() {
                 if (selected) R.drawable.ic_radio_checked else R.drawable.ic_radio_unchecked
             )
             imgRadio.setColorFilter(if (selected) radioCheckedColor else radioUncheckedColor)
-            imgBell.setImageResource(CategoryProfile.iconResFor(profile.iconKey, mode))
-            imgBell.clearColorFilter()
+            DarkUi.bindCategoryIcon(imgBell, profile.iconKey, profile.colorHex)
             txtName.text = profile.name
             txtCount.text = repo.countByCategory(profile.name).toString()
 

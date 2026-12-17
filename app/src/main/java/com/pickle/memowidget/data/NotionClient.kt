@@ -17,6 +17,8 @@ import java.time.format.DateTimeFormatter
 
 object NotionClient {
 
+    /** 노션 동기화 기능 스위치 (끄면 UI·동기화 모두 건너뛴다). */
+    const val ENABLED = true
     const val NOTION_VERSION = "2025-09-03"
     const val DEFAULT_WORK_DATABASE_ID = "7cf69dccc5a242e18b9a5b6d38acd1f6"
     const val DEFAULT_WORK_DATA_SOURCE_ID = "fd1c4b02-dbe6-44e8-a94d-1fc5686b45fc"

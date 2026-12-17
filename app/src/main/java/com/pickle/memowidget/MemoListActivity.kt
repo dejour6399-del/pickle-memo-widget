@@ -17,9 +17,10 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.pickle.memowidget.data.AccountVault
+import com.pickle.memowidget.data.MemoFilters
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.model.MemoItem
-import com.pickle.memowidget.ui.ClayUi
+import com.pickle.memowidget.ui.DarkUi
 import com.pickle.memowidget.widget.MemoWidgetProvider
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -76,6 +77,15 @@ class MemoListActivity : AppCompatActivity() {
             showMoreMenu(anchor)
         }
 
+        findViewById<ImageView>(R.id.btn_list_lock).apply {
+            visibility = if (isAccountCategory()) View.VISIBLE else View.GONE
+            setOnClickListener {
+                AccountVault.lockSession()
+                Toast.makeText(this@MemoListActivity, "계정 메모를 잠갔어요.", Toast.LENGTH_SHORT).show()
+                renderList()
+            }
+        }
+
         barQuickAdd.setOnClickListener {
             val i = Intent(this, QuickInputActivity::class.java).apply {
                 if (categoryName != null) {
@@ -87,7 +97,7 @@ class MemoListActivity : AppCompatActivity() {
 
         barDeleteSelected.setOnClickListener {
             if (selectedIds.isEmpty()) return@setOnClickListener
-            com.pickle.memowidget.ui.ClayUi.showConfirm(
+            DarkUi.showConfirm(
                 this,
                 "선택한 메모 삭제",
                 "${selectedIds.size}개의 메모를 삭제할까요?",
@@ -101,9 +111,18 @@ class MemoListActivity : AppCompatActivity() {
         }
     }
 
+    private fun isAccountCategory(): Boolean =
+        mode == MODE_CATEGORY && categoryName == AccountVault.ACCOUNT_CATEGORY
+
+    override fun onPause() {
+        super.onPause()
+        // 계정 카테고리 화면을 나가면(뒤로가기) 자동 잠금
+        if (isFinishing && isAccountCategory()) AccountVault.lockSession()
+    }
+
     override fun onResume() {
         super.onResume()
-        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
+        DarkUi.applyActivityTheme(this)
         renderList()
     }
 
@@ -127,7 +146,7 @@ class MemoListActivity : AppCompatActivity() {
                 startActivity(intent)
             })
         }
-        com.pickle.memowidget.ui.ClayUi.showMenu(this, anchor, "목록 도구", items)
+        DarkUi.showMenu(this, anchor, "목록 도구", items)
     }
 
     private fun showSortDialog() {
@@ -137,7 +156,7 @@ class MemoListActivity : AppCompatActivity() {
             "수정 날짜 (최신순)",
             "제목 (가나다순)"
         )
-        com.pickle.memowidget.ui.ClayUi.showChoice(this, "정렬", options) { which ->
+        DarkUi.showChoice(this, "정렬", options) { which ->
             when (which) {
                 0 -> { sortField = SORT_DATE; sortAsc = true }
                 1 -> { sortField = SORT_DATE; sortAsc = false }
@@ -162,18 +181,8 @@ class MemoListActivity : AppCompatActivity() {
 
     private fun filteredMemos(): List<MemoItem> {
         val today = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-        val all = repo.getAllMemos()
-        val visible = all.filter { it.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY }
-        val base = when (mode) {
-            MODE_TODAY -> visible.filter { it.dateIso == today }
-            MODE_UPCOMING -> visible.filter { it.dateIso.isNotBlank() && it.dateIso > today }
-            MODE_IMPORTANT -> visible.filter { it.isStarred }
-            // 완료됨 화면은 모든 카테고리(계정 포함)의 완료 항목을 보여줍니다.
-            // (계정 항목은 카드에서 잠금 표시만 되고 내용은 PIN 확인 후 열립니다.)
-            MODE_COMPLETED -> all.filter { it.isDone }
-            MODE_CATEGORY -> all.filter { it.category == categoryName }
-            else -> visible
-        }
+        // 대시보드 숫자와 같은 규칙 (MemoFilters) — 완료됨 화면은 계정 포함 모든 완료 항목.
+        val base = MemoFilters.forMode(repo.getAllMemos(), mode, today, categoryName)
         if (mode == MODE_COMPLETED && sortField == SORT_DATE) {
             return base.sortedByDescending { it.completedAtIso ?: it.updatedAtIso }
         }
@@ -186,9 +195,8 @@ class MemoListActivity : AppCompatActivity() {
     }
 
     private fun renderList() {
-        val tMode = ClayUi.mode(this)
         val density = resources.displayMetrics.density
-        val muted = Color.parseColor(ClayUi.mutedHex(tMode))
+        val muted = DarkUi.muted
         val completedTab = mode == MODE_COMPLETED
 
         txtHeaderTitle.text = if (selectionMode) "${selectedIds.size}개 선택됨" else screenTitle
@@ -202,6 +210,16 @@ class MemoListActivity : AppCompatActivity() {
 
         val active = items.filter { !it.isDone }
         val completed = items.filter { it.isDone }
+
+        if (!completedTab && showCompleted) {
+            containerList.addView(TextView(this).apply {
+                text = "미완료 ${active.size}개 · 완료 ${completed.size}개"
+                textSize = 13f
+                setTextColor(muted)
+                setPadding((4 * density).toInt(), 0, 0, (10 * density).toInt())
+                contentDescription = "list_summary"
+            })
+        }
 
         if (completedTab) {
             // 완료됨 화면: 토글과 무관하게 완료 항목을 그대로 보여줍니다.
@@ -220,7 +238,7 @@ class MemoListActivity : AppCompatActivity() {
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(muted)
                     gravity = Gravity.CENTER
-                    background = ClayUi.clayPillButton(density, tMode, primary = false)
+                    background = DarkUi.button(density, false)
                     setPadding((16 * density).toInt(), (10 * density).toInt(), (16 * density).toInt(), (11 * density).toInt())
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
@@ -257,10 +275,9 @@ class MemoListActivity : AppCompatActivity() {
     }
 
     private fun buildCard(inflater: LayoutInflater, memo: MemoItem): View {
-        val tMode = ClayUi.mode(this)
         val density = resources.displayMetrics.density
-        val ink = Color.parseColor(ClayUi.inkHex(tMode))
-        val muted = Color.parseColor(ClayUi.mutedHex(tMode))
+        val ink = DarkUi.ink
+        val muted = DarkUi.muted
         val lockedAccount = memo.category == AccountVault.ACCOUNT_CATEGORY &&
             !AccountVault.isSessionUnlocked
 
@@ -278,11 +295,8 @@ class MemoListActivity : AppCompatActivity() {
             imgCheck.setImageResource(if (memo.isDone) R.drawable.ic_sub_checked else R.drawable.ic_sub_unchecked)
         }
 
-        txtTitle.text = when {
-            lockedAccount -> "계정 메모 (잠금)"
-            memo.isStarred -> "${memo.content} ★"
-            else -> memo.content
-        }
+        // 계정 메모도 제목은 보인다. 하위 내용(비밀번호 등)만 PIN 전까지 숨긴다.
+        txtTitle.text = if (memo.isStarred) "${memo.content} ★" else memo.content
         txtTitle.setTextColor(if (memo.isDone) muted else ink)
         txtTitle.paintFlags = if (memo.isDone) {
             txtTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
@@ -300,12 +314,12 @@ class MemoListActivity : AppCompatActivity() {
         }
 
         subContainer.removeAllViews()
-        if (memo.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
+        if (lockedAccount) {
             subContainer.visibility = View.VISIBLE
             subContainer.addView(TextView(this).apply {
-                text = "잠금됨 (눌러서 확인)"
+                text = "🔒 내용 잠금됨 (눌러서 확인)"
                 textSize = 12f
-                setTextColor(Color.parseColor("#8B7366"))
+                setTextColor(muted)
                 setPadding(0, 4, 0, 2)
             })
         } else if (memo.subItems.isNotEmpty()) {
@@ -316,7 +330,7 @@ class MemoListActivity : AppCompatActivity() {
                 val tv = TextView(this).apply {
                     text = (if (sub.isDone) "✔ " else "○ ") + displaySub
                     textSize = 13f
-                    setTextColor(Color.parseColor(if (sub.isDone) "#9A9CA2" else "#44474E"))
+                    setTextColor((if (sub.isDone) com.pickle.memowidget.ui.DarkUi.ink3 else com.pickle.memowidget.ui.DarkUi.ink))
                     setPadding(0, 4, 0, 2)
                 }
                 subContainer.addView(tv)
@@ -359,7 +373,7 @@ class MemoListActivity : AppCompatActivity() {
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(Color.WHITE)
                     gravity = Gravity.CENTER
-                    background = ClayUi.clayPillButton(density, tMode, primary = true)
+                    background = DarkUi.button(density, true)
                     setPadding((18 * density).toInt(), (8 * density).toInt(), (18 * density).toInt(), (9 * density).toInt())
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -381,7 +395,7 @@ class MemoListActivity : AppCompatActivity() {
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(muted)
                     gravity = Gravity.CENTER
-                    background = ClayUi.clayPillButton(density, tMode, primary = false)
+                    background = DarkUi.button(density, false)
                     setPadding((16 * density).toInt(), (8 * density).toInt(), (16 * density).toInt(), (9 * density).toInt())
                     setOnClickListener {
                         repo.deleteMemos(setOf(memo.id))
@@ -448,12 +462,13 @@ class MemoListActivity : AppCompatActivity() {
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_CATEGORY = "extra_category"
 
-        const val MODE_TODAY = "today"
-        const val MODE_UPCOMING = "upcoming"
-        const val MODE_IMPORTANT = "important"
-        const val MODE_ALL = "all"
-        const val MODE_COMPLETED = "completed"
-        const val MODE_CATEGORY = "category"
+        const val MODE_TODAY = MemoFilters.TODAY
+        const val MODE_UPCOMING = MemoFilters.UPCOMING
+        const val MODE_IMPORTANT = MemoFilters.IMPORTANT
+        const val MODE_ALL = MemoFilters.ALL
+        const val MODE_NO_ALARM = MemoFilters.NO_ALARM
+        const val MODE_COMPLETED = MemoFilters.COMPLETED
+        const val MODE_CATEGORY = MemoFilters.CATEGORY
 
         private const val SORT_DATE = "date"
         private const val SORT_UPDATED = "updated"

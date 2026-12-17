@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F0E7"
+    android:background="@color/app_bg"
     android:paddingLeft="16dp"
     android:paddingTop="14dp"
     android:paddingRight="16dp"
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="검색"
-            android:textColor="#4A342A"
+            android:textColor="@color/app_ink"
             android:textSize="19sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -52,7 +52,7 @@
                 android:paddingLeft="4dp"
                 android:paddingBottom="8dp"
                 android:text="필터"
-                android:textColor="#6E7178"
+                android:textColor="@color/app_muted"
                 android:textSize="13sp" />
 
             <HorizontalScrollView
@@ -131,7 +131,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="최근 검색"
-                        android:textColor="#6E7178"
+                        android:textColor="@color/app_muted"
                         android:textSize="13sp" />
 
                     <TextView
@@ -139,7 +139,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="모두 삭제"
-                        android:textColor="#D48487"
+                        android:textColor="#3E91FF"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -183,8 +183,8 @@
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:singleLine="true"
-            android:textColor="#4A342A"
-            android:textColorHint="#8B7366"
+            android:textColor="@color/app_ink"
+            android:textColorHint="@color/app_muted"
             android:textSize="15sp" />
 
         <ImageView

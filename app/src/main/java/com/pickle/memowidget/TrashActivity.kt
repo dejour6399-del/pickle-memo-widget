@@ -1,5 +1,7 @@
 package com.pickle.memowidget
 
+import com.pickle.memowidget.ui.DarkUi
+
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -30,7 +32,7 @@ class TrashActivity : AppCompatActivity() {
 
         btnEmptyTrash.setOnClickListener {
             if (repo.countTrashed() == 0) return@setOnClickListener
-            com.pickle.memowidget.ui.ClayUi.showConfirm(
+            DarkUi.showConfirm(
                 this,
                 "휴지통 비우기",
                 "휴지통의 모든 메모를 영구 삭제할까요? 삭제 후에는 복원할 수 없어요.",
@@ -45,7 +47,7 @@ class TrashActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
+        DarkUi.applyActivityTheme(this)
         renderTrash()
     }
 

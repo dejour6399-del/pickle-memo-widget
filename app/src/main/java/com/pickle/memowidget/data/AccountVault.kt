@@ -50,11 +50,6 @@ class AccountVault(context: Context) {
         return ok
     }
 
-    fun lockSession() {
-        sessionPin = null
-        isSessionUnlocked = false
-    }
-
     fun encryptText(plain: String, pin4: String? = null): String {
         if (plain.isBlank() || plain.startsWith(ENC_PREFIX) || plain.startsWith(ENC2_PREFIX)) return plain
         val key = getOrCreateDataKey()
@@ -236,5 +231,11 @@ class AccountVault(context: Context) {
 
         @Volatile
         var isSessionUnlocked: Boolean = false
+
+        /** 앱 전체에서 부르는 잠금 (화면을 나가면 세션 PIN도 지운다). */
+        fun lockSession() {
+            sessionPin = null
+            isSessionUnlocked = false
+        }
     }
 }

@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F0E7"
+    android:background="@color/app_bg"
     android:orientation="vertical"
     android:paddingLeft="16dp"
     android:paddingTop="14dp"
@@ -29,7 +29,7 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:text="휴지통"
-            android:textColor="#4A342A"
+            android:textColor="@color/app_ink"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -42,7 +42,7 @@
             android:paddingRight="12dp"
             android:paddingBottom="6dp"
             android:text="비우기"
-            android:textColor="#D48487"
+            android:textColor="#3E91FF"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -54,7 +54,7 @@
         android:layout_marginTop="48dp"
         android:gravity="center"
         android:text="휴지통이 비어 있어요."
-        android:textColor="#8B7366"
+        android:textColor="@color/app_muted"
         android:textSize="14sp"
         android:visibility="gone" />
 

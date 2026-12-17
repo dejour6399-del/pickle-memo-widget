@@ -44,74 +44,121 @@ data class CategoryProfile(
 
     companion object {
         val PALETTE = listOf(
-            "#DC9496", "#F0B089", "#E8C872", "#9BC19B",
-            "#8FB8D8", "#E5A07D", "#DF9BB4", "#B4A3CF"
+            "#F47B7B", "#EE9B49", "#F8CF47", "#B2DC72",
+            "#75B2F8", "#57D2C6", "#DF8CD8", "#9987F6"
         )
 
+        // 업로드된 35종 Lordicon GIF 아이콘 키
         val ICON_KEYS = listOf(
-            "notes", "todo", "ideas", "work", "schedule", "time",
-            "goals", "reminder", "study", "plan", "focus", "growth",
-            "milestone", "deepwork", "break", "mindset", "selflove", "rest",
-            "journal", "travel", "memories", "celebrate", "shopping", "important"
+            "gif_1103_confetti",
+            "gif_1140_warning_triangle",
+            "gif_12_layers",
+            "gif_120_folder",
+            "gif_146_cart",
+            "gif_153_bar_chart_vertical_grow",
+            "gif_18_location_pin",
+            "gif_188_microphone",
+            "gif_19_magnifier",
+            "gif_237_star",
+            "gif_261_emoji_smile",
+            "gif_27_globe",
+            "gif_2815_ghost",
+            "gif_3090_mail_open_document",
+            "gif_35_pencil",
+            "gif_364_calendar_dots",
+            "gif_367_info_circle",
+            "gif_392_credit_card_back",
+            "gif_400_bookmark",
+            "gif_4014_calculator_simple",
+            "gif_4073_email",
+            "gif_409_wrench",
+            "gif_4092_book",
+            "gif_4094_arrow_trending_up",
+            "gif_4489_check_circle_empty",
+            "gif_4490_check_box_empty",
+            "gif_45_clock",
+            "gif_4566_house_medical",
+            "gif_478_desktop",
+            "gif_54_image_mountain",
+            "gif_56_file_text",
+            "gif_61_camera",
+            "gif_63_home",
+            "gif_64_wifi",
+            "gif_94_lock"
         )
 
-        val SORBET_ICON_KEYS = listOf(
-            "book", "checklist", "bubble", "camera", "flower", "envelope",
-            "phone", "music", "citrus", "juice", "hibiscus", "clock",
-            "ribbon", "sun", "vinyl", "star", "heart", "calendar"
-        )
+        fun gifRawResFor(key: String): Int? = when (key) {
+            "gif_1103_confetti" -> R.raw.gif_1103_confetti
+            "gif_1140_warning_triangle" -> R.raw.gif_1140_warning_triangle
+            "gif_12_layers" -> R.raw.gif_12_layers
+            "gif_120_folder" -> R.raw.gif_120_folder
+            "gif_146_cart" -> R.raw.gif_146_cart
+            "gif_153_bar_chart_vertical_grow" -> R.raw.gif_153_bar_chart_vertical_grow
+            "gif_18_location_pin" -> R.raw.gif_18_location_pin
+            "gif_188_microphone" -> R.raw.gif_188_microphone
+            "gif_19_magnifier" -> R.raw.gif_19_magnifier
+            "gif_237_star" -> R.raw.gif_237_star
+            "gif_261_emoji_smile" -> R.raw.gif_261_emoji_smile
+            "gif_27_globe" -> R.raw.gif_27_globe
+            "gif_2815_ghost" -> R.raw.gif_2815_ghost
+            "gif_3090_mail_open_document" -> R.raw.gif_3090_mail_open_document
+            "gif_35_pencil" -> R.raw.gif_35_pencil
+            "gif_364_calendar_dots" -> R.raw.gif_364_calendar_dots
+            "gif_367_info_circle" -> R.raw.gif_367_info_circle
+            "gif_392_credit_card_back" -> R.raw.gif_392_credit_card_back
+            "gif_400_bookmark" -> R.raw.gif_400_bookmark
+            "gif_4014_calculator_simple" -> R.raw.gif_4014_calculator_simple
+            "gif_4073_email" -> R.raw.gif_4073_email
+            "gif_409_wrench" -> R.raw.gif_409_wrench
+            "gif_4092_book" -> R.raw.gif_4092_book
+            "gif_4094_arrow_trending_up" -> R.raw.gif_4094_arrow_trending_up
+            "gif_4489_check_circle_empty" -> R.raw.gif_4489_check_circle_empty
+            "gif_4490_check_box_empty" -> R.raw.gif_4490_check_box_empty
+            "gif_45_clock" -> R.raw.gif_45_clock
+            "gif_4566_house_medical" -> R.raw.gif_4566_house_medical
+            "gif_478_desktop" -> R.raw.gif_478_desktop
+            "gif_54_image_mountain" -> R.raw.gif_54_image_mountain
+            "gif_56_file_text" -> R.raw.gif_56_file_text
+            "gif_61_camera" -> R.raw.gif_61_camera
+            "gif_63_home" -> R.raw.gif_63_home
+            "gif_64_wifi" -> R.raw.gif_64_wifi
+            "gif_94_lock" -> R.raw.gif_94_lock
+            else -> null
+        }
 
-        fun iconResFor(key: String, themeMode: String = "clay"): Int {
-            if (themeMode == "sorbet") {
-                return when (key) {
-                    "book", "notes", "list", "study", "journal", "pen" -> R.drawable.ic_sorbet_book
-                    "checklist", "todo", "bell" -> R.drawable.ic_sorbet_checklist
-                    "bubble", "ideas", "bulb", "mindset" -> R.drawable.ic_sorbet_bubble
-                    "camera", "memories" -> R.drawable.ic_sorbet_camera
-                    "flower", "plan", "home", "growth" -> R.drawable.ic_sorbet_flower
-                    "envelope", "work", "deepwork" -> R.drawable.ic_sorbet_envelope
-                    "phone", "reminder" -> R.drawable.ic_sorbet_phone
-                    "music", "focus" -> R.drawable.ic_sorbet_music
-                    "citrus", "goals", "shopping", "cart", "food" -> R.drawable.ic_sorbet_citrus
-                    "juice", "break" -> R.drawable.ic_sorbet_juice
-                    "hibiscus", "travel", "plane", "car" -> R.drawable.ic_sorbet_hibiscus
-                    "clock", "time" -> R.drawable.ic_sorbet_clock
-                    "ribbon", "milestone", "celebrate", "gift", "bolt" -> R.drawable.ic_sorbet_ribbon
-                    "sun", "rest" -> R.drawable.ic_sorbet_sun
-                    "vinyl" -> R.drawable.ic_sorbet_vinyl
-                    "star", "important" -> R.drawable.ic_sorbet_star
-                    "heart", "selflove" -> R.drawable.ic_sorbet_heart
-                    "calendar", "schedule" -> R.drawable.ic_sorbet_calendar
-                    else -> R.drawable.ic_sorbet_book
-                }
-            }
-            return when (key) {
-                "notes", "list", "book" -> R.drawable.ic_pastel_notes
-                "todo", "bell", "checklist" -> R.drawable.ic_pastel_todo
-                "ideas", "bulb", "bubble" -> R.drawable.ic_pastel_ideas
-                "work", "envelope" -> R.drawable.ic_pastel_work
-                "schedule", "calendar" -> R.drawable.ic_pastel_schedule
-                "time", "clock" -> R.drawable.ic_pastel_time
-                "goals", "citrus" -> R.drawable.ic_pastel_goals
-                "reminder", "phone" -> R.drawable.ic_pastel_reminder
-                "study" -> R.drawable.ic_pastel_study
-                "plan", "home", "flower" -> R.drawable.ic_pastel_plan
-                "focus", "music", "vinyl" -> R.drawable.ic_pastel_focus
-                "growth" -> R.drawable.ic_pastel_growth
-                "milestone", "bolt", "ribbon" -> R.drawable.ic_pastel_milestone
-                "deepwork", "wrench" -> R.drawable.ic_pastel_deepwork
-                "break", "juice" -> R.drawable.ic_pastel_break
-                "mindset", "people" -> R.drawable.ic_pastel_mindset
-                "selflove", "heart" -> R.drawable.ic_pastel_selflove
-                "rest", "paw", "sun" -> R.drawable.ic_pastel_rest
-                "journal", "pen" -> R.drawable.ic_pastel_journal
-                "travel", "plane", "car", "hibiscus" -> R.drawable.ic_pastel_travel
-                "memories", "camera" -> R.drawable.ic_pastel_memories
-                "celebrate", "gift" -> R.drawable.ic_pastel_celebrate
-                "shopping", "cart", "food" -> R.drawable.ic_pastel_shopping
-                "important", "star" -> R.drawable.ic_pastel_important
-                else -> R.drawable.ic_pastel_notes
-            }
+        // 예전 키(파스텔·샤벳 시절)도 그대로 읽히도록 모두 새 아이콘으로 연결한다.
+        fun iconResFor(key: String): Int = when (key) {
+            "notes", "list", "checklist" -> R.drawable.ic_cat_list
+            "todo", "bell", "reminder", "phone" -> R.drawable.ic_category_bell
+            "ideas", "bulb", "bubble", "mindset" -> R.drawable.ic_cat_bulb
+            "work", "envelope", "deepwork", "wrench" -> R.drawable.ic_cat_wrench
+            "schedule", "calendar", "plan" -> R.drawable.ic_calendar
+            "time", "clock" -> R.drawable.ic_cat_clock
+            "goals", "milestone", "bolt", "ribbon", "growth", "focus", "music", "vinyl" -> R.drawable.ic_cat_bolt
+            "study", "book", "journal" -> R.drawable.ic_cat_book
+            "pen" -> R.drawable.ic_cat_pen
+            "break", "juice", "food", "citrus" -> R.drawable.ic_cat_food
+            "selflove", "heart" -> R.drawable.ic_cat_heart
+            "rest", "sun", "home", "flower" -> R.drawable.ic_cat_home
+            "paw" -> R.drawable.ic_cat_paw
+            "people" -> R.drawable.ic_cat_people
+            "travel", "plane", "hibiscus" -> R.drawable.ic_cat_plane
+            "car" -> R.drawable.ic_cat_car
+            "memories", "camera" -> R.drawable.ic_camera
+            "celebrate", "gift" -> R.drawable.ic_cat_gift
+            "shopping", "cart" -> R.drawable.ic_cat_cart
+            "important", "star" -> R.drawable.ic_star_filled
+            "num1" -> R.drawable.ic_cat_num1
+            "num2" -> R.drawable.ic_cat_num2
+            "num3" -> R.drawable.ic_cat_num3
+            "num4" -> R.drawable.ic_cat_num4
+            "num5" -> R.drawable.ic_cat_num5
+            "num6" -> R.drawable.ic_cat_num6
+            "num7" -> R.drawable.ic_cat_num7
+            "num8" -> R.drawable.ic_cat_num8
+            "num9" -> R.drawable.ic_cat_num9
+            "num10" -> R.drawable.ic_cat_num10
+            else -> R.drawable.ic_cat_list
         }
 
         fun fromJson(obj: JSONObject): CategoryProfile = CategoryProfile(
@@ -127,8 +174,13 @@ data class WidgetConfig(
     val pinImportant: Boolean = true,
     val showCompleted: Boolean = false,
     val bgEnabled: Boolean = true,
-    val opacityPercent: Int = 55,
-    val themeMode: String = THEME_DARK
+    val opacityPercent: Int = DEFAULT_OPACITY,
+    val themeMode: String = THEME_DARK,
+    val sortMode: String = SORT_ALARM_ASC,
+    /** 위젯에서 숨길 묶음 이름 (지난 알림·오늘·이번 주·예정·알림 없음). 중요는 pinImportant 로 정한다. */
+    val hiddenSections: Set<String> = emptySet(),
+    /** '알림 없음' 묶음에 보일 카테고리. 비어 있으면 모두. */
+    val noAlarmCategories: Set<String> = emptySet()
 ) {
     fun isDarkTheme(context: Context): Boolean {
         return when (themeMode) {
@@ -154,20 +206,37 @@ data class WidgetConfig(
         put("bgEnabled", bgEnabled)
         put("opacityPercent", opacityPercent.coerceIn(0, 100))
         put("themeMode", themeMode)
+        put("sortMode", sortMode)
+        put("hiddenSections", JSONArray(hiddenSections.toList()))
+        put("noAlarmCategories", JSONArray(noAlarmCategories.toList()))
     }
 
     companion object {
         const val THEME_SYSTEM = "SYSTEM"
         const val THEME_LIGHT = "LIGHT"
         const val THEME_DARK = "DARK"
+        const val SORT_ALARM_ASC = "ALARM_ASC"
+        const val SORT_ALARM_DESC = "ALARM_DESC"
+        const val SORT_CREATED = "CREATED"
+        const val DEFAULT_OPACITY = 70
+        val SECTIONS = listOf("지난 알림", "오늘", "이번 주", "예정", "알림 없음")
+
+        fun sortLabel(mode: String): String = when (mode) {
+            SORT_ALARM_DESC -> "알림 시간 (내림차순)"
+            SORT_CREATED -> "만든 날짜 (최신순)"
+            else -> "알림 시간 (오름차순)"
+        }
 
         fun fromJson(obj: JSONObject): WidgetConfig = WidgetConfig(
             category = obj.optString("category", "전체").ifBlank { "전체" },
             pinImportant = obj.optBoolean("pinImportant", true),
             showCompleted = obj.optBoolean("showCompleted", false),
             bgEnabled = obj.optBoolean("bgEnabled", true),
-            opacityPercent = obj.optInt("opacityPercent", 55).coerceIn(0, 100),
-            themeMode = obj.optString("themeMode", THEME_DARK).ifBlank { THEME_DARK }
+            opacityPercent = obj.optInt("opacityPercent", DEFAULT_OPACITY).coerceIn(0, 100),
+            themeMode = obj.optString("themeMode", THEME_DARK).ifBlank { THEME_DARK },
+            sortMode = obj.optString("sortMode", SORT_ALARM_ASC).ifBlank { SORT_ALARM_ASC },
+            hiddenSections = obj.optJSONArray("hiddenSections")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet(),
+            noAlarmCategories = obj.optJSONArray("noAlarmCategories")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet()
         )
     }
 }
@@ -308,14 +377,14 @@ data class MemoItem(
                 }
             }
 
-            val id = obj.optString("id", UUID.randomUUID().toString()).ifBlank { UUID.randomUUID().toString() }
-            val clientUuid = obj.optString("clientUuid", "")
-                .ifBlank { obj.optString("client_uuid", "") }
-                .ifBlank { id }
             val created = obj.optString(
                 "createdAtIso",
                 ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
             )
+            val id = obj.optString("id", UUID.randomUUID().toString()).ifBlank { UUID.randomUUID().toString() }
+            val clientUuid = obj.optString("clientUuid", "")
+                .ifBlank { obj.optString("client_uuid", "") }
+                .ifBlank { id }
             val base = MemoItem(
                 id = id,
                 clientUuid = clientUuid,

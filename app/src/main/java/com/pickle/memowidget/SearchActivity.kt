@@ -1,5 +1,7 @@
 package com.pickle.memowidget
 
+import com.pickle.memowidget.ui.DarkUi
+
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -87,7 +89,7 @@ class SearchActivity : AppCompatActivity() {
             }
         }
 
-        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
+        DarkUi.applyActivityTheme(this)
         updateFilterChips()
         renderRecentSearches()
         renderResults()
@@ -95,8 +97,7 @@ class SearchActivity : AppCompatActivity() {
 
     private fun updateFilterChips() {
         val density = resources.displayMetrics.density
-        val mode = com.pickle.memowidget.ui.ClayUi.mode(this)
-        val ink = Color.parseColor(com.pickle.memowidget.ui.ClayUi.inkHex(mode))
+        val ink = DarkUi.ink
         val pairs = listOf(
             chipDone to "done",
             chipChecklist to "checklist",
@@ -106,7 +107,7 @@ class SearchActivity : AppCompatActivity() {
         pairs.forEach { (view, key) ->
             val active = (activeFilter == key)
             view.setTextColor(if (active) Color.WHITE else ink)
-            view.background = com.pickle.memowidget.ui.ClayUi.clayChip(density, mode, selected = active)
+            view.background = DarkUi.chip(density, selected = active)
         }
     }
 
@@ -123,7 +124,7 @@ class SearchActivity : AppCompatActivity() {
             val tv = TextView(this).apply {
                 text = q
                 textSize = 14f
-                setTextColor(Color.parseColor("#222222"))
+                setTextColor(com.pickle.memowidget.ui.DarkUi.ink)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 setOnClickListener {
                     editSearch.setText(q)
@@ -134,7 +135,7 @@ class SearchActivity : AppCompatActivity() {
             val btnX = TextView(this).apply {
                 text = "✕"
                 textSize = 14f
-                setTextColor(Color.parseColor("#8B7366"))
+                setTextColor(com.pickle.memowidget.ui.DarkUi.muted)
                 setPadding(16, 0, 8, 0)
                 setOnClickListener {
                     repo.removeRecentSearch(q)
@@ -172,7 +173,7 @@ class SearchActivity : AppCompatActivity() {
         if (matches.isEmpty()) {
             val empty = TextView(this).apply {
                 text = "검색 결과가 없습니다."
-                setTextColor(Color.parseColor("#8B7366"))
+                setTextColor(com.pickle.memowidget.ui.DarkUi.muted)
                 textSize = 14f
                 setPadding(16, 48, 16, 48)
                 gravity = android.view.Gravity.CENTER

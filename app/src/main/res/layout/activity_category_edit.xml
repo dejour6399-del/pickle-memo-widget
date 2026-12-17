@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F0E7"
+    android:background="@color/app_bg"
     android:paddingLeft="16dp"
     android:paddingTop="24dp"
     android:paddingRight="16dp"
@@ -49,7 +49,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="카테고리 이름"
-                    android:textColor="#D48487"
+                    android:textColor="#3E91FF"
                     android:textSize="12sp" />
 
                 <EditText
@@ -59,7 +59,7 @@
                     android:layout_marginTop="6dp"
                     android:hint="카테고리 이름 입력"
                     android:singleLine="true"
-                    android:textColor="#4A342A"
+                    android:textColor="@color/app_ink"
                     android:textSize="17sp" />
             </LinearLayout>
 
@@ -91,7 +91,7 @@
                     android:layout_height="1dp"
                     android:layout_marginTop="14dp"
                     android:layout_marginBottom="14dp"
-                    android:background="#EFEFF2" />
+                    android:background="@color/app_divider" />
 
                 <GridLayout
                     android:id="@+id/grid_cat_icons"
@@ -120,14 +120,14 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="취소"
-            android:textColor="#4A342A"
+            android:textColor="@color/app_ink"
             android:textSize="16sp"
             android:textStyle="bold" />
 
         <View
             android:layout_width="1dp"
             android:layout_height="20dp"
-            android:background="#E3E4E8" />
+            android:background="@color/app_divider" />
 
         <TextView
             android:id="@+id/btn_cat_edit_save"
@@ -136,7 +136,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="저장"
-            android:textColor="#4A342A"
+            android:textColor="@color/app_ink"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>

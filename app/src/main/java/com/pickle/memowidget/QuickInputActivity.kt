@@ -1,5 +1,7 @@
 package com.pickle.memowidget
 
+import com.pickle.memowidget.ui.DarkUi
+
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.graphics.Bitmap
@@ -121,7 +123,7 @@ class QuickInputActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_quick_input)
-        com.pickle.memowidget.ui.ClayUi.applyActivityTheme(this)
+        DarkUi.applyActivityTheme(this)
 
         repo = MemoRepository(this)
 
@@ -162,7 +164,7 @@ class QuickInputActivity : AppCompatActivity() {
             val vault = com.pickle.memowidget.data.AccountVault(this)
             val pin = com.pickle.memowidget.data.AccountVault.sessionPin
             existing.subItems.forEach {
-                val decoded = if (existing.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) {
+                val decoded = if (existing.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && pin != null) {
                     vault.decryptText(it.text, pin)
                 } else it.text
                 draftSubItems.add(DraftSubItem(it.id, decoded, it.isDone))
@@ -201,8 +203,8 @@ class QuickInputActivity : AppCompatActivity() {
             addSubItemRow(focusNew = true)
         }
 
-        findViewById<ImageView>(R.id.btn_camera_menu).setOnClickListener { anchor ->
-            showCameraPopup(anchor)
+        findViewById<ImageView>(R.id.btn_camera_menu).setOnClickListener {
+            pickImageLauncher.launch("*/*")
         }
 
         findViewById<View>(R.id.row_date).setOnClickListener {
@@ -275,7 +277,7 @@ class QuickInputActivity : AppCompatActivity() {
         findViewById<View>(R.id.row_repeat).setOnClickListener {
             val rules = arrayOf("반복 안 함", "매일", "매주", "매월")
             val idx = rules.indexOf(selectedRepeatRule).coerceAtLeast(0)
-            com.pickle.memowidget.ui.ClayUi.showChoice(this, "반복", rules, idx) { which ->
+            DarkUi.showChoice(this, "반복", rules, idx) { which ->
                 selectedRepeatRule = rules[which]
                 updateRepeatUi()
             }
@@ -326,7 +328,7 @@ class QuickInputActivity : AppCompatActivity() {
                 imgCheck.setImageResource(
                     if (item.isDone) R.drawable.ic_sub_checked else R.drawable.ic_sub_unchecked
                 )
-                editSub.setTextColor(Color.parseColor(if (item.isDone) "#A0A3A9" else "#4A342A"))
+                editSub.setTextColor((if (item.isDone) com.pickle.memowidget.ui.DarkUi.ink3 else com.pickle.memowidget.ui.DarkUi.ink))
             }
 
             editSub.setText(item.text)
@@ -369,10 +371,9 @@ class QuickInputActivity : AppCompatActivity() {
     private fun showCameraPopup(anchor: View) {
         val popupView = LayoutInflater.from(this).inflate(R.layout.popup_camera_menu, null)
         val _d = resources.displayMetrics.density
-        val _m = com.pickle.memowidget.ui.ClayUi.mode(this)
-        popupView.background = com.pickle.memowidget.ui.ClayUi.pillowCard(_d, _m, 24f)
-        popupView.findViewById<View>(R.id.menu_take_photo)?.background = com.pickle.memowidget.ui.ClayUi.clayPillButton(_d, _m, false)
-        popupView.findViewById<View>(R.id.menu_pick_image)?.background = com.pickle.memowidget.ui.ClayUi.clayPillButton(_d, _m, false)
+        popupView.background = DarkUi.card(_d)
+        popupView.findViewById<View>(R.id.menu_take_photo)?.background = DarkUi.button(_d, false)
+        popupView.findViewById<View>(R.id.menu_pick_image)?.background = DarkUi.button(_d, false)
         val popup = PopupWindow(
             popupView,
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -488,22 +489,17 @@ class QuickInputActivity : AppCompatActivity() {
 
         MemoWidgetProvider.refreshAllWidgets(this)
 
-        if (saved.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
+        if (NotionClient.ENABLED &&
+            existing == null &&
+            saved.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
             saved.category != com.pickle.memowidget.data.MemoRepository.GEM_WORK_CATEGORY
         ) {
             val token = repo.getNotionToken()
-            val dsId = NotionClient.resolveDataSourceId(repo.getNotionDatabaseId())
-            if (token.isNotBlank() && dsId.isNotBlank()) {
+            val dbId = repo.getNotionDatabaseId()
+            if (token.isNotBlank() && dbId.isNotBlank()) {
                 bgScope.launch {
-                    NotionClient.upsertMemoPage(token, dsId, saved).onSuccess { syncRes ->
-                        repo.markSynced(
-                            id = saved.id,
-                            notionPageId = syncRes.pageId,
-                            notionLastEditedTime = syncRes.lastEditedTime,
-                            brand = syncRes.classification.brand,
-                            taskType = syncRes.classification.taskType,
-                            contentHash = syncRes.contentHash
-                        )
+                    NotionClient.createMemoPage(token, dbId, saved).onSuccess { pageId ->
+                        repo.markSynced(saved.id, pageId)
                         MemoWidgetProvider.refreshAllWidgets(applicationContext)
                     }
                 }
@@ -518,13 +514,13 @@ class QuickInputActivity : AppCompatActivity() {
         val d = selectedDate
         if (d == null) {
             txtDateValue.text = "날짜"
-            txtDateValue.setTextColor(Color.parseColor("#8B7366"))
+            txtDateValue.setTextColor(com.pickle.memowidget.ui.DarkUi.muted)
             btnClearDate.visibility = View.GONE
         } else {
             val today = LocalDate.now()
             val formatted = d.format(DateTimeFormatter.ofPattern("yyyy년 M월 d일"))
             txtDateValue.text = if (d == today) "오늘 ($formatted)" else formatted
-            txtDateValue.setTextColor(Color.parseColor("#4A342A"))
+            txtDateValue.setTextColor(com.pickle.memowidget.ui.DarkUi.ink)
             btnClearDate.visibility = View.VISIBLE
         }
     }
@@ -535,25 +531,24 @@ class QuickInputActivity : AppCompatActivity() {
         dividerTime.visibility = if (show) View.VISIBLE else View.GONE
         if (selectedTimeText.isBlank()) {
             txtTimeValue.text = "시간"
-            txtTimeValue.setTextColor(Color.parseColor("#8B7366"))
+            txtTimeValue.setTextColor(com.pickle.memowidget.ui.DarkUi.muted)
         } else {
             txtTimeValue.text = selectedTimeText
-            txtTimeValue.setTextColor(Color.parseColor("#4A342A"))
+            txtTimeValue.setTextColor(com.pickle.memowidget.ui.DarkUi.ink)
         }
     }
 
     private fun updateRepeatUi() {
         txtRepeatValue.text = selectedRepeatRule
         txtRepeatValue.setTextColor(
-            Color.parseColor(if (selectedRepeatRule == "반복 안 함") "#8B7366" else "#4A342A")
+            if (selectedRepeatRule == "반복 안 함") com.pickle.memowidget.ui.DarkUi.muted else com.pickle.memowidget.ui.DarkUi.ink
         )
     }
 
     private fun updateCategoryUi() {
         val profile = repo.getCategoryProfile(selectedCategory)
         txtCategoryValue.text = profile.name
-        imgCategoryIcon.setImageResource(CategoryProfile.iconResFor(profile.iconKey, com.pickle.memowidget.ui.ClayUi.mode(this)))
-        imgCategoryIcon.clearColorFilter()
+        DarkUi.bindCategoryIcon(imgCategoryIcon, profile.iconKey, profile.colorHex)
     }
 
     private fun updateStarUi() {
@@ -567,7 +562,7 @@ class QuickInputActivity : AppCompatActivity() {
             draftSubItems.any { it.text.isNotBlank() } ||
             draftPhotoPaths.isNotEmpty()
         btnSave.isEnabled = hasContent
-        btnSave.setTextColor(Color.parseColor(if (hasContent) "#4A342A" else "#B0B3B8"))
+        btnSave.setTextColor(if (hasContent) com.pickle.memowidget.ui.DarkUi.accent else com.pickle.memowidget.ui.DarkUi.ink3)
     }
 
     companion object {
