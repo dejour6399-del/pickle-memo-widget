@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import com.pickle.memowidget.R
 import org.json.JSONArray
 import org.json.JSONObject
+import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -173,6 +174,7 @@ data class WidgetConfig(
 
 data class MemoItem(
     val id: String = UUID.randomUUID().toString(),
+    val clientUuid: String = UUID.randomUUID().toString(),
     val content: String,
     val dateIso: String = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
     val timeText: String = "",
@@ -181,12 +183,18 @@ data class MemoItem(
     val updatedAtIso: String = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
     val completedAtIso: String? = null,
     val category: String = "할 일",
+    val brand: String = BRAND_COMMON,
+    val taskType: String = TASK_TYPE_GENERAL,
+    val source: String = SOURCE_MY_TODO,
     val isStarred: Boolean = false,
     val isDone: Boolean = false,
     val subItems: List<SubItem> = emptyList(),
     val photoPaths: List<String> = emptyList(),
     val isSyncedToNotion: Boolean = false,
     val notionPageId: String? = null,
+    val notionLastEditedTime: String? = null,
+    val hasConflict: Boolean = false,
+    val contentHash: String = "",
     val isDeleted: Boolean = false,
     val deletedAtIso: String? = null,
     val isDriveDirty: Boolean = false,
@@ -197,6 +205,23 @@ data class MemoItem(
         return text.contains("http://", ignoreCase = true) ||
             text.contains("https://", ignoreCase = true) ||
             text.contains("www.", ignoreCase = true)
+    }
+
+    fun extractFirstUrl(): String? {
+        val combined = content + " " + subItems.joinToString(" ") { it.text }
+        val match = Regex("https?://[^\\s<>\"'\\)]+", RegexOption.IGNORE_CASE).find(combined)
+        return match?.value?.trimEnd('.', ',', ';', ')', ']')
+    }
+
+    fun computeContentHash(): String {
+        val normalizedContent = content.trim().lowercase().replace(Regex("\\s+"), " ")
+        val urlPart = extractFirstUrl()?.lowercase() ?: ""
+        val attachmentPart = photoPaths.sorted().joinToString("|") { path ->
+            path.substringAfterLast('/').substringAfterLast('\\').lowercase()
+        }
+        val raw = "$normalizedContent|$urlPart|$attachmentPart"
+        val digest = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8))
+        return digest.take(8).joinToString("") { "%02x".format(it) }
     }
 
     fun formattedDisplayDate(): String {
@@ -222,6 +247,7 @@ data class MemoItem(
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
+        put("clientUuid", clientUuid.ifBlank { id })
         put("content", content)
         put("dateIso", dateIso)
         put("timeText", timeText)
@@ -230,12 +256,18 @@ data class MemoItem(
         put("updatedAtIso", updatedAtIso)
         put("completedAtIso", completedAtIso ?: "")
         put("category", category)
+        put("brand", brand.ifBlank { BRAND_COMMON })
+        put("taskType", taskType.ifBlank { TASK_TYPE_GENERAL })
+        put("source", source.ifBlank { SOURCE_MY_TODO })
         put("isStarred", isStarred)
         put("isDone", isDone)
         put("subItems", JSONArray().apply { subItems.forEach { put(it.toJson()) } })
         put("photoPaths", JSONArray().apply { photoPaths.forEach { put(it) } })
         put("isSyncedToNotion", isSyncedToNotion)
         put("notionPageId", notionPageId ?: "")
+        put("notionLastEditedTime", notionLastEditedTime ?: "")
+        put("hasConflict", hasConflict)
+        put("contentHash", contentHash.ifBlank { computeContentHash() })
         put("isDeleted", isDeleted)
         put("deletedAtIso", deletedAtIso ?: "")
         put("isDriveDirty", isDriveDirty)
@@ -243,6 +275,21 @@ data class MemoItem(
     }
 
     companion object {
+        const val BRAND_DEJOUR = "드쥬르"
+        const val BRAND_YEONGIL = "영일"
+        const val BRAND_COMMON = "공통"
+
+        const val SOURCE_MY_TODO = "마이투두"
+        const val SOURCE_IPHONE_PWA = "아이폰PWA"
+
+        const val TASK_TYPE_GENERAL = "일반업무"
+        const val TASK_TYPE_CONTENT_PLAN = "콘텐츠기획"
+        const val TASK_TYPE_SITE_UPLOAD = "현장업로드"
+        const val TASK_TYPE_REELS = "릴스"
+        const val TASK_TYPE_BLOG = "블로그"
+        const val TASK_TYPE_REVIEW = "리뷰"
+        const val TASK_TYPE_CAROUSEL = "캐러셀"
+
         fun fromJson(obj: JSONObject): MemoItem {
             val subs = mutableListOf<SubItem>()
             val subArr = obj.optJSONArray("subItems")
@@ -261,12 +308,17 @@ data class MemoItem(
                 }
             }
 
+            val id = obj.optString("id", UUID.randomUUID().toString()).ifBlank { UUID.randomUUID().toString() }
+            val clientUuid = obj.optString("clientUuid", "")
+                .ifBlank { obj.optString("client_uuid", "") }
+                .ifBlank { id }
             val created = obj.optString(
                 "createdAtIso",
                 ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
             )
-            return MemoItem(
-                id = obj.optString("id", UUID.randomUUID().toString()),
+            val base = MemoItem(
+                id = id,
+                clientUuid = clientUuid,
                 content = obj.optString("content", ""),
                 dateIso = obj.optString("dateIso", ""),
                 timeText = obj.optString("timeText", ""),
@@ -275,17 +327,24 @@ data class MemoItem(
                 updatedAtIso = obj.optString("updatedAtIso", created).ifBlank { created },
                 completedAtIso = obj.optString("completedAtIso", "").ifBlank { null },
                 category = obj.optString("category", "할 일").ifBlank { "할 일" },
+                brand = obj.optString("brand", BRAND_COMMON).ifBlank { BRAND_COMMON },
+                taskType = obj.optString("taskType", TASK_TYPE_GENERAL).ifBlank { TASK_TYPE_GENERAL },
+                source = obj.optString("source", SOURCE_MY_TODO).ifBlank { SOURCE_MY_TODO },
                 isStarred = obj.optBoolean("isStarred", false),
                 isDone = obj.optBoolean("isDone", false),
                 subItems = subs,
                 photoPaths = photos,
                 isSyncedToNotion = obj.optBoolean("isSyncedToNotion", false),
                 notionPageId = obj.optString("notionPageId", "").ifBlank { null },
+                notionLastEditedTime = obj.optString("notionLastEditedTime", "").ifBlank { null },
+                hasConflict = obj.optBoolean("hasConflict", false),
+                contentHash = obj.optString("contentHash", ""),
                 isDeleted = obj.optBoolean("isDeleted", false),
                 deletedAtIso = obj.optString("deletedAtIso", "").ifBlank { null },
                 isDriveDirty = obj.optBoolean("isDriveDirty", false),
                 driveSyncedAtIso = obj.optString("driveSyncedAtIso", "").ifBlank { null }
             )
+            return if (base.contentHash.isBlank()) base.copy(contentHash = base.computeContentHash()) else base
         }
     }
 }

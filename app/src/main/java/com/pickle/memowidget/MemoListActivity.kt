@@ -18,6 +18,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.pickle.memowidget.data.AccountVault
 import com.pickle.memowidget.data.MemoRepository
+import com.pickle.memowidget.model.CategoryProfile
 import com.pickle.memowidget.model.MemoItem
 import com.pickle.memowidget.ui.ClayUi
 import com.pickle.memowidget.widget.MemoWidgetProvider
@@ -38,6 +39,7 @@ class MemoListActivity : AppCompatActivity() {
     private var selectionMode: Boolean = false
     private val selectedIds = mutableSetOf<String>()
 
+    private lateinit var imgHeaderIcon: ImageView
     private lateinit var txtHeaderTitle: TextView
     private lateinit var containerList: LinearLayout
     private lateinit var barQuickAdd: View
@@ -54,6 +56,7 @@ class MemoListActivity : AppCompatActivity() {
         screenTitle = intent.getStringExtra(EXTRA_TITLE) ?: (categoryName ?: "전체")
         if (mode == MODE_COMPLETED) showCompleted = true
 
+        imgHeaderIcon = findViewById(R.id.img_list_header_icon)
         txtHeaderTitle = findViewById(R.id.txt_list_title)
         containerList = findViewById(R.id.container_list_items)
         barQuickAdd = findViewById(R.id.bar_list_quick_add)
@@ -192,6 +195,25 @@ class MemoListActivity : AppCompatActivity() {
         val completedTab = mode == MODE_COMPLETED
 
         txtHeaderTitle.text = if (selectionMode) "${selectedIds.size}개 선택됨" else screenTitle
+        val headerIconKey = when {
+            mode == MODE_CATEGORY && !categoryName.isNullOrBlank() ->
+                repo.getCategoryProfile(categoryName!!).iconKey
+            mode == MODE_TODAY -> "time"
+            mode == MODE_UPCOMING -> "schedule"
+            mode == MODE_IMPORTANT -> "important"
+            mode == MODE_COMPLETED -> "milestone"
+            else -> "goals"
+        }
+        imgHeaderIcon.setImageResource(CategoryProfile.iconResFor(headerIconKey, tMode))
+        if (tMode == "sorbet") {
+            imgHeaderIcon.background = null
+            imgHeaderIcon.setPadding(0, 0, 0, 0)
+        } else {
+            imgHeaderIcon.background = ClayUi.clayCircle(density, tMode)
+            val pad = (4 * density).toInt()
+            imgHeaderIcon.setPadding(pad, pad, pad, pad)
+        }
+        imgHeaderIcon.clearColorFilter()
         barQuickAdd.visibility = if (selectionMode || completedTab) View.GONE else View.VISIBLE
         barDeleteSelected.visibility = if (selectionMode) View.VISIBLE else View.GONE
         txtDeleteSelected.text = if (selectedIds.isEmpty()) "삭제할 항목을 선택하세요" else "${selectedIds.size}개 삭제"
@@ -265,6 +287,7 @@ class MemoListActivity : AppCompatActivity() {
             !AccountVault.isSessionUnlocked
 
         val view = inflater.inflate(R.layout.item_memo_card, containerList, false)
+        view.background = ClayUi.pillowCard(density, tMode, 24f)
         val imgCheck = view.findViewById<ImageView>(R.id.img_card_check)
         val txtTitle = view.findViewById<TextView>(R.id.txt_card_title)
         val txtDate = view.findViewById<TextView>(R.id.txt_card_date)
@@ -278,10 +301,11 @@ class MemoListActivity : AppCompatActivity() {
             imgCheck.setImageResource(if (memo.isDone) R.drawable.ic_sub_checked else R.drawable.ic_sub_unchecked)
         }
 
+        val conflictPrefix = if (memo.hasConflict && !lockedAccount) "⚠️ [충돌] " else ""
         txtTitle.text = when {
             lockedAccount -> "계정 메모 (잠금)"
-            memo.isStarred -> "${memo.content} ★"
-            else -> memo.content
+            memo.isStarred -> "${conflictPrefix}${memo.content} ★"
+            else -> "${conflictPrefix}${memo.content}"
         }
         txtTitle.setTextColor(if (memo.isDone) muted else ink)
         txtTitle.paintFlags = if (memo.isDone) {

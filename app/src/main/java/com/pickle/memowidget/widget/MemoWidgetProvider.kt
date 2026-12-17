@@ -13,6 +13,8 @@ import com.pickle.memowidget.MainActivity
 import com.pickle.memowidget.QuickInputActivity
 import com.pickle.memowidget.R
 import com.pickle.memowidget.data.MemoRepository
+import com.pickle.memowidget.model.CategoryProfile
+import com.pickle.memowidget.ui.ClayUi
 
 class MemoWidgetProvider : AppWidgetProvider() {
 
@@ -96,6 +98,13 @@ class MemoWidgetProvider : AppWidgetProvider() {
             val secondaryTextColor = if (isDark) Color.parseColor("#CCFFFFFF") else Color.parseColor("#666666")
             val dividerColor = if (isDark) Color.parseColor("#26FFFFFF") else Color.parseColor("#1F000000")
 
+            val themeMode = ClayUi.mode(context)
+            val iconKey = if (config.category == MemoRepository.FILTER_ALL) {
+                "goals"
+            } else {
+                repo.getCategoryProfile(config.category).iconKey
+            }
+            views.setImageViewResource(R.id.widget_category_icon, CategoryProfile.iconResFor(iconKey, themeMode))
             views.setTextViewText(R.id.widget_category_header, "${config.category} ▾")
             views.setTextColor(R.id.widget_category_header, primaryTextColor)
             views.setTextColor(R.id.widget_empty_view, secondaryTextColor)

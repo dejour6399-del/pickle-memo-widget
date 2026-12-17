@@ -162,7 +162,7 @@ class QuickInputActivity : AppCompatActivity() {
             val vault = com.pickle.memowidget.data.AccountVault(this)
             val pin = com.pickle.memowidget.data.AccountVault.sessionPin
             existing.subItems.forEach {
-                val decoded = if (existing.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && pin != null) {
+                val decoded = if (existing.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) {
                     vault.decryptText(it.text, pin)
                 } else it.text
                 draftSubItems.add(DraftSubItem(it.id, decoded, it.isDone))
@@ -488,16 +488,22 @@ class QuickInputActivity : AppCompatActivity() {
 
         MemoWidgetProvider.refreshAllWidgets(this)
 
-        if (existing == null &&
-            saved.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
+        if (saved.category != com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
             saved.category != com.pickle.memowidget.data.MemoRepository.GEM_WORK_CATEGORY
         ) {
             val token = repo.getNotionToken()
-            val dbId = repo.getNotionDatabaseId()
-            if (token.isNotBlank() && dbId.isNotBlank()) {
+            val dsId = NotionClient.resolveDataSourceId(repo.getNotionDatabaseId())
+            if (token.isNotBlank() && dsId.isNotBlank()) {
                 bgScope.launch {
-                    NotionClient.createMemoPage(token, dbId, saved).onSuccess { pageId ->
-                        repo.markSynced(saved.id, pageId)
+                    NotionClient.upsertMemoPage(token, dsId, saved).onSuccess { syncRes ->
+                        repo.markSynced(
+                            id = saved.id,
+                            notionPageId = syncRes.pageId,
+                            notionLastEditedTime = syncRes.lastEditedTime,
+                            brand = syncRes.classification.brand,
+                            taskType = syncRes.classification.taskType,
+                            contentHash = syncRes.contentHash
+                        )
                         MemoWidgetProvider.refreshAllWidgets(applicationContext)
                     }
                 }
