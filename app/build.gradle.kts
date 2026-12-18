@@ -11,8 +11,8 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 45
-        versionName = "1.0.6-widget-voice"
+        versionCode = 46
+        versionName = "1.0.7-final2"
     }
 
     signingConfigs {
