@@ -1943,7 +1943,10 @@
       title: state.settings.account_pin_hash ? '계정 잠금 PIN 변경' : '계정 잠금 PIN 설정',
       subtitle: '4자리 비밀번호',
       fields: [{ id: 'pin', type: 'password', inputmode: 'numeric', maxlength: 4, hint: '숫자 4자리', center: true }],
-      confirmText: '저장'
+      confirmText: '저장',
+      validate: function (v) {
+        return /^\d{4}$/.test(String(v.pin || '').trim()) ? '' : '숫자 4자리를 정확히 입력해 주세요.';
+      }
     }).then(function (v) {
       if (!v) return;
       var pin = String(v.pin || '').trim();
@@ -2358,6 +2361,10 @@
         var el = $('form-' + f.id);
         out[f.id] = el ? el.value : '';
       });
+      if (typeof ms.opts.validate === 'function') {
+        var err = ms.opts.validate(out);
+        if (err) { showToast(err); return; }
+      }
       closeModal(out);
     },
     'pick-restore-file': function () { var f = $('restore-file'); if (f) f.click(); },

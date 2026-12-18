@@ -19,6 +19,9 @@
     setTimeout(function () {
       try {
         var d = f.contentDocument;
+        var st = d.createElement('style');
+        st.textContent = 'html,body{scrollbar-width:none;-ms-overflow-style:none}body::-webkit-scrollbar{display:none;width:0}::-webkit-scrollbar{display:none;width:0}';
+        d.head.appendChild(st);
         if (p.get('view') === 'settings') {
           var more = d.querySelector('[data-act="drawer"]');
           if (more) more.click();
