@@ -46,8 +46,10 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.pickle.memowidget.data.AttachmentFiles
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.data.NotionClient
+import com.pickle.memowidget.ui.AttachmentActions
 import com.pickle.memowidget.model.CategoryProfile
 import com.pickle.memowidget.model.MemoItem
 import com.pickle.memowidget.model.SubItem
@@ -199,6 +201,34 @@ class QuickInputActivity : AppCompatActivity() {
                 draftPhotoPaths.add(it)
                 renderPhotos()
                 updateSaveButtonState()
+            }
+        }
+    }
+
+    // 파일 타일: 이미지가 아닌 파일은 원래 파일명 그대로 files/memo_files/ 에 복사한다.
+    private val pickFileLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            copyPickedFileToInternal(uri)?.let {
+                draftPhotoPaths.add(it)
+                renderPhotos()
+                updateSaveButtonState()
+            }
+        }
+    }
+
+    private var pendingDownloadPath: String? = null
+    private val storagePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val path = pendingDownloadPath
+        pendingDownloadPath = null
+        if (path != null) {
+            if (granted) {
+                AttachmentActions.tryDownload(this, path)
+            } else {
+                Toast.makeText(this, "다운로드 폴더에 저장하려면 저장 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -562,6 +592,46 @@ class QuickInputActivity : AppCompatActivity() {
         }
     }
 
+    /** '파일' 타일에서 고른 항목: 사진이면 기존 방식대로, 일반 파일은 원래 이름을 살려 memo_files/ 에 저장. */
+    private fun copyPickedFileToInternal(uri: Uri): String? {
+        val mime = runCatching { contentResolver.getType(uri) }.getOrNull().orEmpty()
+        val rawName = AttachmentFiles.queryDisplayName(this, uri)
+            ?: uri.lastPathSegment?.substringAfterLast('/')
+        val safeName = AttachmentFiles.sanitizeName(rawName)
+        val ext = safeName.substringAfterLast('.', "").lowercase()
+        val imageExtensions = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif")
+        if (mime.startsWith("image/") || (mime.isBlank() && ext in imageExtensions)) {
+            return copyUriToInternal(uri)
+        }
+        return try {
+            val dir = AttachmentFiles.filesDir(this)
+            val file = AttachmentFiles.uniqueFile(dir, safeName)
+            val input = contentResolver.openInputStream(uri)
+            if (input == null) {
+                Toast.makeText(this, "파일을 불러오지 못했습니다.", Toast.LENGTH_SHORT).show()
+                return null
+            }
+            input.use { src ->
+                FileOutputStream(file).use { output -> src.copyTo(output) }
+            }
+            file.absolutePath
+        } catch (e: Exception) {
+            Toast.makeText(this, "파일을 불러오지 못했습니다.", Toast.LENGTH_SHORT).show()
+            null
+        }
+    }
+
+    private fun openAttachmentSheet(path: String) {
+        AttachmentActions.showSheet(this, path) { target -> requestAttachmentDownload(target) }
+    }
+
+    private fun requestAttachmentDownload(path: String) {
+        if (!AttachmentActions.tryDownload(this, path)) {
+            pendingDownloadPath = path
+            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+    }
+
     private fun showAttachBottomSheet() {
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_attach_menu, null)
         val dialog = Dialog(this).apply {
@@ -582,7 +652,7 @@ class QuickInputActivity : AppCompatActivity() {
         }
         view.findViewById<View>(R.id.tile_attach_file).setOnClickListener {
             dialog.dismiss()
-            pickImageLauncher.launch("*/*")
+            pickFileLauncher.launch("*/*")
         }
         dialog.show()
     }
@@ -866,24 +936,35 @@ class QuickInputActivity : AppCompatActivity() {
         containerPhotos.visibility = vis
         val inflater = LayoutInflater.from(this)
         draftPhotoPaths.forEach { path ->
-            val thumb = inflater.inflate(R.layout.item_photo_thumb, containerPhotos, false)
-            val img = thumb.findViewById<ImageView>(R.id.img_thumb_preview)
-            val btnRemove = thumb.findViewById<TextView>(R.id.btn_thumb_remove)
             val bmp = decodeOrientedBitmap(path, 320)
             if (bmp != null) {
+                val thumb = inflater.inflate(R.layout.item_photo_thumb, containerPhotos, false)
+                val img = thumb.findViewById<ImageView>(R.id.img_thumb_preview)
+                val btnRemove = thumb.findViewById<TextView>(R.id.btn_thumb_remove)
                 img.setImageBitmap(bmp)
                 img.setOnClickListener { showPhotoZoomDialog(path) }
+                btnRemove.setOnClickListener {
+                    draftPhotoPaths.remove(path)
+                    renderPhotos()
+                    updateSaveButtonState()
+                }
+                containerPhotos.addView(thumb)
             } else {
-                img.scaleType = ImageView.ScaleType.CENTER_INSIDE
-                img.setImageResource(R.drawable.ic_attach_file)
-                img.setColorFilter(DarkUi.ink)
+                // 이미지가 아닌 파일: 📎 + 파일명 칩. 탭하면 열기 / 다운로드 저장 시트.
+                val chip = inflater.inflate(R.layout.item_file_chip, containerPhotos, false)
+                val icon = chip.findViewById<ImageView>(R.id.img_file_chip_icon)
+                val nameView = chip.findViewById<TextView>(R.id.txt_file_chip_name)
+                val btnRemove = chip.findViewById<TextView>(R.id.btn_file_chip_remove)
+                icon.setColorFilter(DarkUi.ink)
+                nameView.text = AttachmentFiles.displayName(path)
+                chip.setOnClickListener { openAttachmentSheet(path) }
+                btnRemove.setOnClickListener {
+                    draftPhotoPaths.remove(path)
+                    renderPhotos()
+                    updateSaveButtonState()
+                }
+                containerPhotos.addView(chip)
             }
-            btnRemove.setOnClickListener {
-                draftPhotoPaths.remove(path)
-                renderPhotos()
-                updateSaveButtonState()
-            }
-            containerPhotos.addView(thumb)
         }
     }
 
@@ -901,8 +982,13 @@ class QuickInputActivity : AppCompatActivity() {
                 } else sub
             }
 
+        val attachmentFallbackTitle = when {
+            draftPhotoPaths.isEmpty() -> ""
+            draftPhotoPaths.any { AttachmentFiles.isImageFile(it) } -> "사진 메모"
+            else -> "파일 메모"
+        }
         val titleText = editTitle.text.toString().trim()
-            .ifEmpty { validSubs.firstOrNull()?.text ?: if (draftPhotoPaths.isNotEmpty()) "사진 메모" else "" }
+            .ifEmpty { validSubs.firstOrNull()?.text ?: attachmentFallbackTitle }
 
         if (titleText.isEmpty()) {
             Toast.makeText(this, "제목을 입력해 주세요.", Toast.LENGTH_SHORT).show()

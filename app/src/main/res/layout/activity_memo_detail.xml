@@ -90,6 +90,14 @@
                     android:visibility="gone" />
 
                 <LinearLayout
+                    android:id="@+id/container_detail_files"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
+                <LinearLayout
                     android:id="@+id/row_detail_schedule"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

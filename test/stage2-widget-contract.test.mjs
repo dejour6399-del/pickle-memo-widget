@@ -54,6 +54,8 @@ test('수정된 모든 Kotlin 파일 구문(괄호/중괄호/대괄호 균형) �
     'WidgetConfigActivity.kt',
     'QuickInputActivity.kt',
     'MemoDetailActivity.kt',
+    'data/AttachmentFiles.kt',
+    'ui/AttachmentActions.kt',
     'widget/MemoWidgetProvider.kt',
     'widget/MemoWidgetService.kt',
   ];
@@ -164,7 +166,7 @@ test('docs/pwa/index.html 아이폰 PWA v1.0.7 기능 동기화(만든 날짜·�
   assert.match(sw, /var CACHE = 'mytodo-pwa-v9'/);
 });
 
-test('v1.0.8 위젯 사진 첨부 표시: 이모지 제거 + ic_widget_photo 라인 아이콘(14dp) + v1.0.9 고화질 카메라·확대·다운로드 + versionCode 48 검증', () => {
+test('v1.0.8 위젯 사진 첨부 표시: 이모지 제거 + ic_widget_photo 라인 아이콘(14dp) + v1.0.9 고화질 카메라·확대·다운로드 검증', () => {
   const service = kt('widget/MemoWidgetService.kt');
   const layout = fs.readFileSync(path.join(ROOT, 'app/src/main/res/layout/widget_item_memo.xml'), 'utf8');
   const icon = fs.readFileSync(path.join(ROOT, 'app/src/main/res/drawable/ic_widget_photo.xml'), 'utf8');
@@ -193,8 +195,8 @@ test('v1.0.8 위젯 사진 첨부 표시: 이모지 제거 + ic_widget_photo 라
   assert.match(icon, /Q6\.68,12\.99/);
   assert.match(icon, /C8\.92,17\.14/);
   // 버전
-  assert.match(gradle, /versionCode = 48/);
-  assert.match(gradle, /versionName = "1\.0\.9-hq-camera"/);
+  assert.match(gradle, /versionCode = 49/);
+  assert.match(gradle, /versionName = "1\.0\.10-file-download"/);
 
   // v1.0.9: 고화질 카메라(TakePicture + FileProvider)
   const manifest = fs.readFileSync(path.join(ROOT, 'app/src/main/AndroidManifest.xml'), 'utf8');
@@ -229,4 +231,93 @@ test('v1.0.8 위젯 사진 첨부 표시: 이모지 제거 + ic_widget_photo 라
   assert.match(zoomLayout, /@drawable\/bg_zoom_btn/);
   assert.match(downloadIcon, /android:viewportWidth="24"/);
   assert.match(zoomBtn, /android:shape="oval"/);
+});
+
+test('v1.0.10 첨부파일명 표시·열기·다운로드: 파일명 보존 저장 + 파일 칩/카드 + ACTION_VIEW·MediaStore Downloads + versionCode 49 검증', () => {
+  const manifest = fs.readFileSync(path.join(ROOT, 'app/src/main/AndroidManifest.xml'), 'utf8');
+  const filePaths = fs.readFileSync(path.join(ROOT, 'app/src/main/res/xml/file_paths.xml'), 'utf8');
+  const gradle = fs.readFileSync(path.join(ROOT, 'app/build.gradle.kts'), 'utf8');
+  const quick = kt('QuickInputActivity.kt');
+  const detail = kt('MemoDetailActivity.kt');
+  const filesHelper = kt('data/AttachmentFiles.kt');
+  const actions = kt('ui/AttachmentActions.kt');
+  const chip = fs.readFileSync(path.join(ROOT, 'app/src/main/res/layout/item_file_chip.xml'), 'utf8');
+  const row = fs.readFileSync(path.join(ROOT, 'app/src/main/res/layout/item_file_row.xml'), 'utf8');
+  const sheet = fs.readFileSync(path.join(ROOT, 'app/src/main/res/layout/dialog_file_actions.xml'), 'utf8');
+  const detailLayout = fs.readFileSync(path.join(ROOT, 'app/src/main/res/layout/activity_memo_detail.xml'), 'utf8');
+  const openIcon = fs.readFileSync(path.join(ROOT, 'app/src/main/res/drawable/ic_open_file.xml'), 'utf8');
+
+  // 버전
+  assert.match(gradle, /versionCode = 49/);
+  assert.match(gradle, /versionName = "1\.0\.10-file-download"/);
+
+  // 파일명 보존: files/memo_files/ + FileProvider 경로 + 이름 다듬기/중복 처리
+  assert.match(filePaths, /files-path[\s\S]*name="memo_files"[\s\S]*path="memo_files\/"/);
+  assert.match(manifest, /WRITE_EXTERNAL_STORAGE[\s\S]*android:maxSdkVersion="28"/);
+  assert.match(filesHelper, /const val FILE_DIR = "memo_files"/);
+  assert.match(filesHelper, /OpenableColumns\.DISPLAY_NAME/);
+  assert.match(filesHelper, /\^\(img\|cam\)_/);
+  assert.match(filesHelper, /fun sanitizeName\(raw: String\?\): String/);
+  assert.match(filesHelper, /fun uniqueFile\(dir: File, name: String\): File/);
+  assert.match(filesHelper, /fun mimeTypeFor\(path: String\): String/);
+  assert.match(filesHelper, /fun downloadName\(path: String\): String/);
+  assert.match(filesHelper, /"application\/x-hwp"/);
+
+  // 파일 타일 선택 → 일반 파일은 원래 이름으로 복사
+  assert.match(quick, /private val pickFileLauncher = registerForActivityResult/);
+  assert.match(quick, /pickFileLauncher\.launch\("\*\/\*"\)/);
+  assert.match(quick, /private fun copyPickedFileToInternal\(uri: Uri\): String\?/);
+  assert.match(quick, /AttachmentFiles\.queryDisplayName\(this, uri\)/);
+  assert.match(quick, /AttachmentFiles\.filesDir\(this\)/);
+  assert.match(quick, /AttachmentFiles\.uniqueFile\(dir, safeName\)/);
+  assert.match(quick, /else -> "파일 메모"/);
+
+  // 파일명 표시: 빠른입력 칩(maxLines=2, ellipsize=end) + 상세 카드
+  assert.match(chip, /android:id="@\+id\/txt_file_chip_name"/);
+  assert.match(chip, /android:maxLines="2"/);
+  assert.match(chip, /android:ellipsize="end"/);
+  assert.match(chip, /android:id="@\+id\/btn_file_chip_remove"/);
+  assert.match(quick, /R\.layout\.item_file_chip/);
+  assert.match(quick, /R\.id\.txt_file_chip_name/);
+  assert.match(quick, /AttachmentFiles\.displayName\(path\)/);
+  assert.match(quick, /openAttachmentSheet\(path\)/);
+  assert.match(row, /android:id="@\+id\/txt_file_row_name"/);
+  assert.match(row, /android:maxLines="2"/);
+  assert.match(row, /android:ellipsize="end"/);
+  assert.match(detailLayout, /android:id="@\+id\/container_detail_files"/);
+  assert.match(detail, /R\.layout\.item_file_row/);
+  assert.match(detail, /R\.id\.txt_file_row_name/);
+  assert.match(detail, /AttachmentFiles\.displayName\(path\)/);
+  assert.match(detail, /openAttachmentSheet\(path\)/);
+
+  // 탭 → 열기 / 다운로드 저장 시트
+  assert.match(sheet, /android:id="@\+id\/tile_file_open"/);
+  assert.match(sheet, /android:id="@\+id\/tile_file_download"/);
+  assert.match(sheet, /android:id="@\+id\/txt_file_action_name"/);
+  assert.match(sheet, /android:maxLines="2"/);
+  assert.match(sheet, /android:ellipsize="end"/);
+  assert.match(openIcon, /android:viewportWidth="24"/);
+  assert.match(actions, /R\.layout\.dialog_file_actions/);
+  assert.match(actions, /R\.id\.tile_file_open/);
+  assert.match(actions, /R\.id\.tile_file_download/);
+
+  // 열기: ACTION_VIEW + FileProvider + 읽기 권한
+  assert.match(actions, /Intent\(Intent\.ACTION_VIEW\)/);
+  assert.match(actions, /FileProvider\.getUriForFile\(activity, "\$\{activity\.packageName\}\.fileprovider", file\)/);
+  assert.match(actions, /setDataAndType\(uri, mime\)/);
+  assert.match(actions, /FLAG_GRANT_READ_URI_PERMISSION/);
+
+  // 다운로드: Android 10+ MediaStore.Downloads → Download/PickleMemo, IS_PENDING, 완료 토스트
+  assert.match(actions, /MediaStore\.Downloads\.EXTERNAL_CONTENT_URI/);
+  assert.match(actions, /MediaStore\.Downloads\.DISPLAY_NAME/);
+  assert.match(actions, /MediaStore\.Downloads\.MIME_TYPE/);
+  assert.match(actions, /Environment\.DIRECTORY_DOWNLOADS \+ "\/PickleMemo"/);
+  assert.match(actions, /MediaStore\.Downloads\.IS_PENDING, 1/);
+  assert.match(actions, /MediaStore\.Downloads\.IS_PENDING, 0/);
+  assert.match(actions, /Environment\.getExternalStoragePublicDirectory\(Environment\.DIRECTORY_DOWNLOADS\)/);
+  assert.match(actions, /"다운로드 완료: \$fileName"/);
+  assert.match(quick, /AttachmentActions\.showSheet\(this, path\)/);
+  assert.match(quick, /AttachmentActions\.tryDownload\(this, path\)/);
+  assert.match(detail, /AttachmentActions\.showSheet\(this, path\)/);
+  assert.match(detail, /AttachmentActions\.tryDownload\(this, path\)/);
 });
