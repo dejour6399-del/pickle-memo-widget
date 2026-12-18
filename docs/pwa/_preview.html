@@ -5,7 +5,7 @@
 <title>preview</title>
 <style>
   html, body { margin: 0; background: #DDDDDD; }
-  #f { width: 390px; height: 760px; border: 0; display: block; background: #FFFFFF; }
+  #f { width: 390px; border: 0; display: block; background: #FFFFFF; height: 760px; }
 </style>
 </head>
 <body>
@@ -14,6 +14,7 @@
 (function () {
   var p = new URLSearchParams(location.search);
   var y = parseInt(p.get('y') || '0', 10) || 0;
+  if (p.get('h')) { document.getElementById('f').style.height = parseInt(p.get('h'), 10) + 'px'; }
   var f = document.getElementById('f');
   function run() {
     setTimeout(function () {
