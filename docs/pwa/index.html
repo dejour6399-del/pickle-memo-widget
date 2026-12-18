@@ -142,6 +142,7 @@
   .card-title { font-size: 15px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .memo-card.done .card-title { color: var(--muted); text-decoration: line-through; }
   .card-date { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .card-created { margin-top: 4px; font-size: 11.5px; color: var(--ink3); letter-spacing: -0.005em; }
   .card-subs { margin-top: 6px; }
   .card-sub { font-size: 13px; color: var(--ink); padding: 4px 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .card-sub.done { color: var(--ink3); }
@@ -1714,6 +1715,7 @@
   function memoCardHtml(m, opts) {
     opts = opts || {};
     var done = !!m.isDone;
+    var createdText = fmtCreatedDate(m.createdAtIso);
     var html = '<div class="memo-card' + (done ? ' done' : '') + '">';
     html += '<button class="card-check" data-act="toggle-done" data-id="' + esc(m.id) + '" aria-label="' + (done ? '완료 해제' : '완료 표시') + '">' + chkCircle(done, 22) + '</button>';
     html += '<div class="card-body" data-act="open-detail" data-id="' + esc(m.id) + '">';
@@ -1727,6 +1729,9 @@
       html += '<div class="card-subs">' + m.subItems.slice(0, 3).map(function (s) {
         return '<div class="card-sub' + (s.isDone ? ' done' : '') + '">' + (s.isDone ? '✔ ' : '○ ') + esc(s.text) + '</div>';
       }).join('') + '</div>';
+    }
+    if (createdText) {
+      html += '<div class="card-created">만든 날짜: ' + esc(createdText) + '</div>';
     }
     if (done && opts.showStar) {
       html += '<div class="done-actions">' +
