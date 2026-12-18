@@ -11,8 +11,8 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 44
-        versionName = "1.0.5-tap-edit"
+        versionCode = 45
+        versionName = "1.0.6-widget-voice"
     }
 
     signingConfigs {

@@ -78,45 +78,99 @@
                 android:layout_marginTop="4dp"
                 android:orientation="vertical" />
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/container_photos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:visibility="gone" />
-            </HorizontalScrollView>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="end|center_vertical"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingTop="10dp"
                 android:paddingBottom="12dp">
 
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:gravity="start|center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/badge_voice_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <View
+                            android:id="@+id/view_voice_dot"
+                            android:layout_width="7dp"
+                            android:layout_height="7dp"
+                            android:layout_marginEnd="5dp"
+                            android:background="@drawable/bg_dot_live" />
+
+                        <TextView
+                            android:id="@+id/txt_voice_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_badge_live"
+                            android:paddingLeft="6dp"
+                            android:paddingTop="2dp"
+                            android:paddingRight="6dp"
+                            android:paddingBottom="2dp"
+                            android:text="LIVE"
+                            android:textColor="#E02E3F"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txt_voice_timer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:fontFeatureSettings="tnum"
+                            android:text="00:00"
+                            android:textColor="#4B5563"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <ImageView
                     android:id="@+id/btn_add_checklist"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_marginEnd="14dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="4dp"
                     android:contentDescription="체크리스트 추가"
-                    android:padding="4dp"
+                    android:padding="3.5dp"
                     android:src="@drawable/ic_checklist_circle" />
 
                 <ImageView
                     android:id="@+id/btn_camera_menu"
-                    android:visibility="visible"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="4dp"
                     android:contentDescription="이미지·파일 첨부"
-                    android:padding="4dp"
-                    android:src="@drawable/ic_camera" />
+                    android:padding="3.5dp"
+                    android:src="@drawable/ic_camera"
+                    android:visibility="visible" />
+
+                <ImageView
+                    android:id="@+id/btn_voice_rec_pause"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="음성 녹음 및 일시정지"
+                    android:padding="3.5dp"
+                    android:src="@drawable/ic_voice_rec" />
+
+                <ImageView
+                    android:id="@+id/btn_voice_stop"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:alpha="0.35"
+                    android:contentDescription="음성 녹음 중지"
+                    android:padding="3.5dp"
+                    android:src="@drawable/ic_voice_stop" />
             </LinearLayout>
 
             <View
@@ -354,6 +408,23 @@
                     android:textColor="@color/app_ink"
                     android:textSize="16sp" />
             </LinearLayout>
+
+            <HorizontalScrollView
+                android:id="@+id/scroll_photos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/container_photos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="10dp"
+                    android:visibility="gone" />
+            </HorizontalScrollView>
         </LinearLayout>
     </ScrollView>
 
