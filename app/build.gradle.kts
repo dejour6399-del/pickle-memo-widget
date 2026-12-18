@@ -11,8 +11,8 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 47
-        versionName = "1.0.8-widget-photo-icon"
+        versionCode = 48
+        versionName = "1.0.9-hq-camera"
     }
 
     signingConfigs {
