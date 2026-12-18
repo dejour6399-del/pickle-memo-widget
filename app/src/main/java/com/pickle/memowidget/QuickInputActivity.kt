@@ -2,8 +2,21 @@ package com.pickle.memowidget
 
 import com.pickle.memowidget.ui.DarkUi
 
+import android.Manifest
+import android.app.Dialog
 import android.app.TimePickerDialog
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.view.Gravity
+import android.view.Window
+import android.view.animation.AlphaAnimation
+import android.view.animation.Animation
+import androidx.core.content.ContextCompat
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -83,6 +96,47 @@ class QuickInputActivity : AppCompatActivity() {
     private lateinit var imgCategoryIcon: ImageView
     private lateinit var btnStar: ImageView
     private lateinit var btnSave: TextView
+    private lateinit var badgeVoiceStatus: LinearLayout
+    private lateinit var viewVoiceDot: View
+    private lateinit var txtVoiceBadge: TextView
+    private lateinit var txtVoiceTimer: TextView
+    private lateinit var btnVoiceRecPause: ImageView
+    private lateinit var btnVoiceStop: ImageView
+
+    private enum class VoiceState { IDLE, RECORDING, PAUSED }
+    private var voiceState: VoiceState = VoiceState.IDLE
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var voiceElapsedSec: Int = 0
+    private var voiceBaseText: String = ""
+    private var voiceCommittedChunk: String = ""
+    private var voiceIsRestarting: Boolean = false
+    private val voiceHandler = Handler(Looper.getMainLooper())
+    private val voiceTimerRunnable = object : Runnable {
+        override fun run() {
+            if (voiceState == VoiceState.RECORDING) {
+                voiceElapsedSec += 1
+                updateVoiceTimerText()
+                voiceHandler.postDelayed(this, 1000L)
+            }
+        }
+    }
+    private val voiceBlinkAnim by lazy {
+        AlphaAnimation(1.0f, 0.25f).apply {
+            duration = 550L
+            repeatMode = Animation.REVERSE
+            repeatCount = Animation.INFINITE
+        }
+    }
+
+    private val recordAudioPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            beginVoiceListening()
+        } else {
+            Toast.makeText(this, "음성 녹음을 위해 마이크 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private val categoryLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -144,6 +198,12 @@ class QuickInputActivity : AppCompatActivity() {
         imgCategoryIcon = findViewById(R.id.img_category_icon)
         btnStar = findViewById(R.id.btn_toggle_star)
         btnSave = findViewById(R.id.btn_pill_save)
+        badgeVoiceStatus = findViewById(R.id.badge_voice_status)
+        viewVoiceDot = findViewById(R.id.view_voice_dot)
+        txtVoiceBadge = findViewById(R.id.txt_voice_badge)
+        txtVoiceTimer = findViewById(R.id.txt_voice_timer)
+        btnVoiceRecPause = findViewById(R.id.btn_voice_rec_pause)
+        btnVoiceStop = findViewById(R.id.btn_voice_stop)
 
         val editId = intent.getStringExtra(EXTRA_EDIT_MEMO_ID)
         if (!editId.isNullOrBlank()) {
@@ -212,8 +272,25 @@ class QuickInputActivity : AppCompatActivity() {
         }
 
         findViewById<ImageView>(R.id.btn_camera_menu).setOnClickListener {
-            pickImageLauncher.launch("*/*")
+            showAttachBottomSheet()
         }
+
+        btnVoiceRecPause.setOnClickListener {
+            when (voiceState) {
+                VoiceState.IDLE -> startOrResumeVoiceRecording(resetTimer = true)
+                VoiceState.RECORDING -> pauseVoiceRecording()
+                VoiceState.PAUSED -> startOrResumeVoiceRecording(resetTimer = false)
+            }
+        }
+
+        btnVoiceStop.setOnClickListener {
+            if (voiceState != VoiceState.IDLE) {
+                stopVoiceRecording()
+            }
+        }
+
+        updateVoiceUi()
+        handleLaunchMode(intent)
 
         findViewById<View>(R.id.row_date).setOnClickListener {
             isCalendarExpanded = !isCalendarExpanded
@@ -308,6 +385,31 @@ class QuickInputActivity : AppCompatActivity() {
             } else {
                 false
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleLaunchMode(intent)
+    }
+
+    override fun onDestroy() {
+        releaseVoiceRecognizer()
+        super.onDestroy()
+    }
+
+    private fun handleLaunchMode(targetIntent: Intent?) {
+        val mode = targetIntent?.getStringExtra(EXTRA_LAUNCH_MODE) ?: return
+        targetIntent.removeExtra(EXTRA_LAUNCH_MODE)
+        when (mode) {
+            LAUNCH_MODE_PHOTO -> editTitle.post {
+                if (!isFinishing && !isDestroyed) showAttachBottomSheet()
+            }
+            LAUNCH_MODE_VOICE -> editTitle.post {
+                if (!isFinishing && !isDestroyed) startOrResumeVoiceRecording(resetTimer = true)
+            }
+            else -> editTitle.requestFocus()
         }
     }
 
@@ -431,16 +533,252 @@ class QuickInputActivity : AppCompatActivity() {
         }
     }
 
+    private fun showAttachBottomSheet() {
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_attach_menu, null)
+        val dialog = Dialog(this).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setContentView(view)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            window?.setGravity(Gravity.BOTTOM)
+        }
+        view.findViewById<View>(R.id.btn_attach_close).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.tile_attach_photo).setOnClickListener {
+            dialog.dismiss()
+            pickImageLauncher.launch("image/*")
+        }
+        view.findViewById<View>(R.id.tile_attach_camera).setOnClickListener {
+            dialog.dismiss()
+            takePhotoLauncher.launch(null)
+        }
+        view.findViewById<View>(R.id.tile_attach_file).setOnClickListener {
+            dialog.dismiss()
+            pickImageLauncher.launch("*/*")
+        }
+        dialog.show()
+    }
+
+    private fun showPhotoZoomDialog(path: String) {
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_photo_zoom, null)
+        val img = view.findViewById<ImageView>(R.id.img_zoom_preview)
+        val bitmap = BitmapFactory.decodeFile(path)
+        if (bitmap == null) {
+            Toast.makeText(this, "이미지를 열 수 없습니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        img.setImageBitmap(bitmap)
+        val dialog = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen).apply {
+            setContentView(view)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        view.findViewById<View>(R.id.btn_zoom_close).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.zoom_backdrop).setOnClickListener { dialog.dismiss() }
+        img.setOnClickListener { dialog.dismiss() }
+        dialog.show()
+    }
+
+    private fun startOrResumeVoiceRecording(resetTimer: Boolean) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, "이 기기에서 음성 인식을 사용할 수 없습니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (resetTimer) {
+            voiceElapsedSec = 0
+        }
+        val hasPerm = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!hasPerm) {
+            recordAudioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        beginVoiceListening()
+    }
+
+    private fun beginVoiceListening() {
+        voiceBaseText = editTitle.text.toString().trim()
+        voiceCommittedChunk = ""
+        voiceState = VoiceState.RECORDING
+        updateVoiceUi()
+        voiceHandler.removeCallbacks(voiceTimerRunnable)
+        voiceHandler.postDelayed(voiceTimerRunnable, 1000L)
+        restartSpeechRecognizerInternal()
+    }
+
+    private fun restartSpeechRecognizerInternal() {
+        if (voiceState != VoiceState.RECORDING || isFinishing || isDestroyed) return
+        if (speechRecognizer == null) {
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+                setRecognitionListener(createVoiceListener())
+            }
+        }
+        val recIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        }
+        try {
+            voiceIsRestarting = false
+            speechRecognizer?.startListening(recIntent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "음성 인식을 시작하지 못했습니다.", Toast.LENGTH_SHORT).show()
+            pauseVoiceRecording()
+        }
+    }
+
+    private fun createVoiceListener(): RecognitionListener = object : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onBeginningOfSpeech() {}
+        override fun onRmsChanged(rmsdB: Float) {}
+        override fun onBufferReceived(buffer: ByteArray?) {}
+        override fun onEndOfSpeech() {}
+
+        override fun onError(error: Int) {
+            if (voiceState != VoiceState.RECORDING) return
+            val shouldRetry = error == SpeechRecognizer.ERROR_NO_MATCH ||
+                error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
+                error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+            if (shouldRetry && !voiceIsRestarting) {
+                voiceIsRestarting = true
+                voiceHandler.postDelayed({ restartSpeechRecognizerInternal() }, 250L)
+            } else if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                Toast.makeText(this@QuickInputActivity, "마이크 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
+                pauseVoiceRecording()
+            }
+        }
+
+        override fun onResults(results: Bundle?) {
+            if (voiceState != VoiceState.RECORDING) return
+            val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            val text = matches?.firstOrNull()?.trim().orEmpty()
+            if (text.isNotEmpty()) {
+                voiceCommittedChunk = if (voiceCommittedChunk.isEmpty()) text else "$voiceCommittedChunk $text"
+                applyVoiceTextToTitle("")
+            }
+            if (voiceState == VoiceState.RECORDING && !voiceIsRestarting) {
+                voiceIsRestarting = true
+                voiceHandler.postDelayed({ restartSpeechRecognizerInternal() }, 200L)
+            }
+        }
+
+        override fun onPartialResults(partialResults: Bundle?) {
+            if (voiceState != VoiceState.RECORDING) return
+            val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull()?.trim().orEmpty()
+            if (partial.isNotEmpty()) {
+                applyVoiceTextToTitle(partial)
+            }
+        }
+
+        override fun onEvent(eventType: Int, params: Bundle?) {}
+    }
+
+    private fun applyVoiceTextToTitle(partial: String) {
+        val merged = listOf(voiceBaseText, voiceCommittedChunk, partial)
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+        editTitle.setText(merged)
+        editTitle.setSelection(editTitle.text.length)
+        updateSaveButtonState()
+    }
+
+    private fun pauseVoiceRecording() {
+        voiceState = VoiceState.PAUSED
+        voiceHandler.removeCallbacks(voiceTimerRunnable)
+        try {
+            speechRecognizer?.stopListening()
+        } catch (_: Exception) {
+        }
+        updateVoiceUi()
+    }
+
+    private fun stopVoiceRecording() {
+        voiceState = VoiceState.IDLE
+        voiceElapsedSec = 0
+        releaseVoiceRecognizer()
+        updateVoiceUi()
+    }
+
+    private fun releaseVoiceRecognizer() {
+        voiceHandler.removeCallbacks(voiceTimerRunnable)
+        viewVoiceDot.clearAnimation()
+        try {
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+        } catch (_: Exception) {
+        }
+        speechRecognizer = null
+    }
+
+    private fun updateVoiceTimerText() {
+        val mins = voiceElapsedSec / 60
+        val secs = voiceElapsedSec % 60
+        txtVoiceTimer.text = String.format("%02d:%02d", mins, secs)
+    }
+
+    private fun updateVoiceUi() {
+        when (voiceState) {
+            VoiceState.IDLE -> {
+                badgeVoiceStatus.visibility = View.GONE
+                viewVoiceDot.clearAnimation()
+                btnVoiceRecPause.setImageResource(R.drawable.ic_voice_rec)
+                btnVoiceRecPause.clearColorFilter()
+                btnVoiceStop.alpha = 0.35f
+                btnVoiceStop.isEnabled = false
+                updateVoiceTimerText()
+            }
+            VoiceState.RECORDING -> {
+                badgeVoiceStatus.visibility = View.VISIBLE
+                viewVoiceDot.setBackgroundResource(R.drawable.bg_dot_live)
+                viewVoiceDot.startAnimation(voiceBlinkAnim)
+                txtVoiceBadge.text = "LIVE"
+                txtVoiceBadge.setBackgroundResource(R.drawable.bg_badge_live)
+                txtVoiceBadge.setTextColor(Color.parseColor("#E02E3F"))
+                btnVoiceRecPause.setImageResource(R.drawable.ic_voice_pause)
+                btnVoiceRecPause.setColorFilter(DarkUi.ink)
+                btnVoiceStop.alpha = 1.0f
+                btnVoiceStop.isEnabled = true
+                updateVoiceTimerText()
+            }
+            VoiceState.PAUSED -> {
+                badgeVoiceStatus.visibility = View.VISIBLE
+                viewVoiceDot.clearAnimation()
+                viewVoiceDot.setBackgroundResource(R.drawable.bg_dot_stop)
+                txtVoiceBadge.text = "STOP"
+                txtVoiceBadge.setBackgroundResource(R.drawable.bg_badge_stop)
+                txtVoiceBadge.setTextColor(Color.parseColor("#2563EB"))
+                btnVoiceRecPause.setImageResource(R.drawable.ic_voice_rec)
+                btnVoiceRecPause.clearColorFilter()
+                btnVoiceStop.alpha = 1.0f
+                btnVoiceStop.isEnabled = true
+                updateVoiceTimerText()
+            }
+        }
+    }
+
     private fun renderPhotos() {
         containerPhotos.removeAllViews()
-        containerPhotos.visibility = if (draftPhotoPaths.isEmpty()) View.GONE else View.VISIBLE
+        val vis = if (draftPhotoPaths.isEmpty()) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.scroll_photos)?.visibility = vis
+        containerPhotos.visibility = vis
         val inflater = LayoutInflater.from(this)
         draftPhotoPaths.forEach { path ->
             val thumb = inflater.inflate(R.layout.item_photo_thumb, containerPhotos, false)
             val img = thumb.findViewById<ImageView>(R.id.img_thumb_preview)
             val btnRemove = thumb.findViewById<TextView>(R.id.btn_thumb_remove)
             val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
-            BitmapFactory.decodeFile(path, opts)?.let { img.setImageBitmap(it) }
+            val bmp = BitmapFactory.decodeFile(path, opts)
+            if (bmp != null) {
+                img.setImageBitmap(bmp)
+                img.setOnClickListener { showPhotoZoomDialog(path) }
+            } else {
+                img.scaleType = ImageView.ScaleType.CENTER_INSIDE
+                img.setImageResource(R.drawable.ic_attach_file)
+                img.setColorFilter(DarkUi.ink)
+            }
             btnRemove.setOnClickListener {
                 draftPhotoPaths.remove(path)
                 renderPhotos()
@@ -451,6 +789,9 @@ class QuickInputActivity : AppCompatActivity() {
     }
 
     private fun submitMemo() {
+        if (voiceState != VoiceState.IDLE) {
+            stopVoiceRecording()
+        }
         val vault = com.pickle.memowidget.data.AccountVault(this)
         val validSubs = draftSubItems
             .map { SubItem(id = it.id, text = it.text.trim(), isDone = it.isDone) }
@@ -580,6 +921,10 @@ class QuickInputActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_INITIAL_CATEGORY = "extra_initial_category"
         const val EXTRA_EDIT_MEMO_ID = "extra_edit_memo_id"
+        const val EXTRA_LAUNCH_MODE = "extra_launch_mode"
+        const val LAUNCH_MODE_CHECK = "check"
+        const val LAUNCH_MODE_PHOTO = "photo"
+        const val LAUNCH_MODE_VOICE = "voice"
         private val STAR_GOLD = Color.parseColor("#FFB800")
     }
 }

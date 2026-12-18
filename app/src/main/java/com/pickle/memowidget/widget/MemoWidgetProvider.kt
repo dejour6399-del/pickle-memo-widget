@@ -125,17 +125,40 @@ class MemoWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_category_header, cyclePending)
 
-            val quickInputIntent = Intent(context, QuickInputActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                if (config.category != MemoRepository.FILTER_ALL) {
-                    putExtra(QuickInputActivity.EXTRA_INITIAL_CATEGORY, config.category)
-                }
-            }
-            val quickInputPending = PendingIntent.getActivity(
-                context, 2000 + appWidgetId, quickInputIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            views.setInt(R.id.widget_btn_add, "setColorFilter", primaryTextColor)
+            views.setInt(R.id.widget_btn_camera, "setColorFilter", primaryTextColor)
+            views.setImageViewResource(
+                R.id.widget_btn_voice,
+                if (isDark) R.drawable.ic_voice_rec_light else R.drawable.ic_voice_rec
             )
-            views.setOnClickPendingIntent(R.id.widget_btn_add, quickInputPending)
+
+            fun buildQuickPending(requestBase: Int, mode: String): PendingIntent {
+                val i = Intent(context, QuickInputActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    data = Uri.parse("pickle-quick:$mode:$appWidgetId")
+                    putExtra(QuickInputActivity.EXTRA_LAUNCH_MODE, mode)
+                    if (config.category != MemoRepository.FILTER_ALL) {
+                        putExtra(QuickInputActivity.EXTRA_INITIAL_CATEGORY, config.category)
+                    }
+                }
+                return PendingIntent.getActivity(
+                    context, requestBase + appWidgetId, i,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            }
+
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_add,
+                buildQuickPending(2000, QuickInputActivity.LAUNCH_MODE_CHECK)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_camera,
+                buildQuickPending(2100, QuickInputActivity.LAUNCH_MODE_PHOTO)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_voice,
+                buildQuickPending(2200, QuickInputActivity.LAUNCH_MODE_VOICE)
+            )
 
             val openAppIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

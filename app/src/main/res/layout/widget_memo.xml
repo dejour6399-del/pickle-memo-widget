@@ -48,10 +48,29 @@
 
             <ImageView
                 android:id="@+id/widget_btn_add"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:contentDescription="새 메모 추가"
-                android:src="@drawable/ic_widget_add" />
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="2dp"
+                android:contentDescription="새 리마인더 작성"
+                android:padding="3.5dp"
+                android:src="@drawable/ic_checklist_circle" />
+
+            <ImageView
+                android:id="@+id/widget_btn_camera"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="2dp"
+                android:contentDescription="사진 첨부로 새 리마인더"
+                android:padding="3.5dp"
+                android:src="@drawable/ic_camera" />
+
+            <ImageView
+                android:id="@+id/widget_btn_voice"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:contentDescription="음성 녹음으로 새 리마인더"
+                android:padding="3.5dp"
+                android:src="@drawable/ic_voice_rec" />
         </LinearLayout>
 
         <ImageView
