@@ -122,7 +122,7 @@ test('docs/index.html (iPhone PWA) 원래 UI 유지 + JS 구문 및 UUID·아이
   assert.doesNotMatch(html, /toggle-ui-edit-mode/, '임의 UI 편집 버튼 제거 확인');
 });
 
-test('docs/pwa/index.html 아이폰 PWA v1.0.7 기능 동기화(만든 날짜·첨부·확대·음성·빠른 시작) + 서비스워커 캐시 v8 검증', () => {
+test('docs/pwa/index.html 아이폰 PWA v1.0.7 기능 동기화(만든 날짜·첨부·확대·음성·빠른 시작) + 목록 카드 만든 날짜 + 서비스워커 캐시 v9 검증', () => {
   const pwaHtml = fs.readFileSync(path.join(ROOT, 'docs/pwa/index.html'), 'utf8');
   const scriptMatch = pwaHtml.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, 'docs/pwa/index.html에 인라인 <script>가 있어야 합니다.');
@@ -132,6 +132,9 @@ test('docs/pwa/index.html 아이폰 PWA v1.0.7 기능 동기화(만든 날짜·�
   // 상세 화면 만든 날짜 (MemoDetailActivity.kt 와 같은 형식)
   assert.match(pwaHtml, /만든 날짜: /);
   assert.match(js, /function fmtCreatedDate\(/);
+  // 목록 카드 만든 날짜 (모든 목록 카드 공통 memoCardHtml)
+  assert.match(pwaHtml, /\.card-created\s*\{/);
+  assert.match(js, /class="card-created">만든 날짜: ' \+ esc\(createdText\)/);
   // v1.0.7 퀵 입력: 최소 첨부 시트(사진/카메라/파일/×), 사진 확대, 사진 줄 위치
   assert.match(js, /data-kind="photo"/);
   assert.match(js, /data-kind="camera"/);
@@ -154,7 +157,7 @@ test('docs/pwa/index.html 아이폰 PWA v1.0.7 기능 동기화(만든 날짜·�
   assert.match(js, /var ACCOUNT_CATEGORY = '계정'/);
   assert.match(js, /function exportJson\(\)/);
   assert.match(js, /photoPaths: m\.photoPaths \|\| \[\]/);
-  // 서비스워커 캐시 v8
+  // 서비스워커 캐시 v9
   const sw = fs.readFileSync(path.join(ROOT, 'docs/pwa/sw.js'), 'utf8');
-  assert.match(sw, /var CACHE = 'mytodo-pwa-v8'/);
+  assert.match(sw, /var CACHE = 'mytodo-pwa-v9'/);
 });
