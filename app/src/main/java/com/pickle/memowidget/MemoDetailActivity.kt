@@ -28,9 +28,8 @@ class MemoDetailActivity : AppCompatActivity() {
     private var currentMemo: MemoItem? = null
 
     private lateinit var vault: com.pickle.memowidget.data.AccountVault
-    private var isBinding: Boolean = false
     private lateinit var btnStar: ImageView
-    private lateinit var txtTitle: android.widget.EditText
+    private lateinit var txtTitle: TextView
     private lateinit var containerSubItems: LinearLayout
     private lateinit var containerPhotos: LinearLayout
     private lateinit var rowSchedule: View
@@ -69,19 +68,10 @@ class MemoDetailActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_detail_back).setOnClickListener { finish() }
 
-        txtTitle.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) {
-                if (isBinding) return
-                val m = currentMemo ?: return
-                val newText = s?.toString()?.trim().orEmpty()
-                if (newText.isNotEmpty() && newText != m.content) {
-                    currentMemo = repo.updateMemo(m.copy(content = newText))
-                    MemoWidgetProvider.refreshAllWidgets(this@MemoDetailActivity)
-                }
-            }
-        })
+        // 제목 텍스트를 그냥 누르면 편집 화면(✓ 체크리스트·📷 카메라)으로 바로 들어간다.
+        txtTitle.setOnClickListener { openEditor() }
+        // 제목 아래 빈 칸을 눌러도 같은 편집 화면으로 — 체크리스트 줄은 각자 토글을 그대로 쓴다.
+        findViewById<View>(R.id.card_detail_body)?.setOnClickListener { openEditor() }
 
         btnStar.setOnClickListener {
             val m = currentMemo ?: return@setOnClickListener
@@ -102,12 +92,7 @@ class MemoDetailActivity : AppCompatActivity() {
             bindMemo()
         }
 
-        findViewById<View>(R.id.btn_detail_edit).setOnClickListener {
-            val m = currentMemo ?: return@setOnClickListener
-            startActivity(Intent(this, QuickInputActivity::class.java).apply {
-                putExtra(QuickInputActivity.EXTRA_EDIT_MEMO_ID, m.id)
-            })
-        }
+        findViewById<View>(R.id.btn_detail_edit).setOnClickListener { openEditor() }
 
         findViewById<View>(R.id.btn_detail_share).setOnClickListener {
             val m = currentMemo ?: return@setOnClickListener
@@ -153,9 +138,7 @@ class MemoDetailActivity : AppCompatActivity() {
         }
         if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY && !com.pickle.memowidget.data.AccountVault.isSessionUnlocked) {
             // 제목은 보여도 되고, 하위 내용(비밀번호 등)은 PIN 전까지 숨긴다.
-            isBinding = true
             txtTitle.setText(m.content)
-            isBinding = false
             containerSubItems.removeAllViews()
             containerSubItems.visibility = View.GONE
             com.pickle.memowidget.ui.promptAccountUnlock(this, cancelable = false, onCancel = { finish() }) {
@@ -166,16 +149,30 @@ class MemoDetailActivity : AppCompatActivity() {
         }
     }
 
+    private fun openEditor() {
+        val m = currentMemo ?: return
+        // 계정(잠금) 메모는 PIN 해제 뒤에만 편집한다 — 잠긴 채 열면 하위 항목이 암호문째 저장될 수 있다.
+        if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY &&
+            !com.pickle.memowidget.data.AccountVault.isSessionUnlocked
+        ) {
+            com.pickle.memowidget.ui.promptAccountUnlock(this, cancelable = false, onCancel = { finish() }) {
+                openEditor()
+            }
+            return
+        }
+        startActivity(Intent(this, QuickInputActivity::class.java).apply {
+            putExtra(QuickInputActivity.EXTRA_EDIT_MEMO_ID, m.id)
+        })
+    }
+
     private fun bindMemo() {
         val m = currentMemo ?: return
-        isBinding = true
         btnStar.setImageResource(if (m.isStarred) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
         // 선택: 골드 채움, 미선택: 중간 회색 외곽선(흰색은 라이트 배경에서 안 보임)
         btnStar.setColorFilter(if (m.isStarred) STAR_GOLD else DarkUi.muted)
         if (txtTitle.text.toString() != m.content) {
             txtTitle.setText(m.content)
         }
-        isBinding = false
         txtTitle.paintFlags = if (m.isDone) {
             txtTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         } else {
