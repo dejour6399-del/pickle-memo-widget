@@ -1,5 +1,5 @@
 /* MY TODO PWA — 캐시 우선(cache-first) 서비스워커 */
-var CACHE = 'mytodo-pwa-v6';
+var CACHE = 'mytodo-pwa-v7';
 var GIFS = [
   'gif_1103_confetti', 'gif_1140_warning_triangle', 'gif_12_layers', 'gif_120_folder', 'gif_146_cart',
   'gif_153_bar_chart_vertical_grow', 'gif_18_location_pin', 'gif_188_microphone', 'gif_19_magnifier', 'gif_237_star',
