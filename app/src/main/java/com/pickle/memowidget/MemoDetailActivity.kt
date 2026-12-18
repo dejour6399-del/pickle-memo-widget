@@ -3,8 +3,18 @@ package com.pickle.memowidget
 import com.pickle.memowidget.ui.DarkUi
 
 import android.app.AlertDialog
+import android.app.Dialog
+import android.content.ContentValues
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.view.ViewGroup
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.graphics.Color
 import android.graphics.Paint
 import android.os.Bundle
@@ -222,8 +232,18 @@ class MemoDetailActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(size, size).apply {
                         marginEnd = (8 * resources.displayMetrics.density).toInt()
                     }
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    setImageBitmap(BitmapFactory.decodeFile(path))
+                    isClickable = true
+                    isFocusable = true
+                    val bmp = decodeOrientedBitmap(path, 360)
+                    if (bmp != null) {
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        setImageBitmap(bmp)
+                        setOnClickListener { showPhotoZoomDialog(path) }
+                    } else {
+                        scaleType = ImageView.ScaleType.CENTER_INSIDE
+                        setImageResource(R.drawable.ic_attach_file)
+                        setColorFilter(DarkUi.ink)
+                    }
                 }
                 containerPhotos.addView(iv)
             }
@@ -253,6 +273,97 @@ class MemoDetailActivity : AppCompatActivity() {
             txtCreatedDate.visibility = View.VISIBLE
         } else {
             txtCreatedDate.visibility = View.GONE
+        }
+    }
+
+    private fun showPhotoZoomDialog(path: String) {
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_photo_zoom, null)
+        val img = view.findViewById<ImageView>(R.id.img_zoom_preview)
+        val bitmap = decodeOrientedBitmap(path, 2048)
+        if (bitmap == null) {
+            Toast.makeText(this, "이미지를 열 수 없습니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        img.setImageBitmap(bitmap)
+        val dialog = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen).apply {
+            setContentView(view)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        view.findViewById<View>(R.id.btn_zoom_download).setOnClickListener {
+            savePhotoToGallery(path)
+        }
+        view.findViewById<View>(R.id.btn_zoom_close).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.zoom_backdrop).setOnClickListener { dialog.dismiss() }
+        dialog.show()
+    }
+
+    private fun savePhotoToGallery(path: String) {
+        try {
+            val srcFile = File(path)
+            if (!srcFile.exists()) {
+                Toast.makeText(this, "저장할 이미지 파일을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val fileName = "pickle_${System.currentTimeMillis()}.jpg"
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PickleMemo")
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+            }
+            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            if (uri == null) {
+                Toast.makeText(this, "갤러리 저장에 실패했습니다.", Toast.LENGTH_SHORT).show()
+                return
+            }
+            contentResolver.openOutputStream(uri)?.use { out ->
+                srcFile.inputStream().use { input -> input.copyTo(out) }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                values.clear()
+                values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                contentResolver.update(uri, values, null, null)
+            }
+            Toast.makeText(this, "갤러리에 저장되었습니다.", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "갤러리 저장에 실패했습니다.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun decodeOrientedBitmap(path: String, maxDim: Int): Bitmap? {
+        return try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+            var sample = 1
+            while (bounds.outWidth / sample > maxDim * 2 || bounds.outHeight / sample > maxDim * 2) {
+                sample *= 2
+            }
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            val raw = BitmapFactory.decodeFile(path, opts) ?: return null
+            val orient = runCatching {
+                ExifInterface(path).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+                )
+            }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+            val deg = when (orient) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+            if (deg == 0f) raw else {
+                val m = Matrix().apply { postRotate(deg) }
+                Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true).also {
+                    if (it != raw) raw.recycle()
+                }
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 

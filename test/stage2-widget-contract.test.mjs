@@ -53,6 +53,7 @@ test('수정된 모든 Kotlin 파일 구문(괄호/중괄호/대괄호 균형) �
     'MemoListActivity.kt',
     'WidgetConfigActivity.kt',
     'QuickInputActivity.kt',
+    'MemoDetailActivity.kt',
     'widget/MemoWidgetProvider.kt',
     'widget/MemoWidgetService.kt',
   ];
@@ -163,7 +164,7 @@ test('docs/pwa/index.html 아이폰 PWA v1.0.7 기능 동기화(만든 날짜·�
   assert.match(sw, /var CACHE = 'mytodo-pwa-v9'/);
 });
 
-test('v1.0.8 위젯 사진 첨부 표시: 이모지 제거 + ic_widget_photo 라인 아이콘(14dp) + versionCode 47 검증', () => {
+test('v1.0.8 위젯 사진 첨부 표시: 이모지 제거 + ic_widget_photo 라인 아이콘(14dp) + v1.0.9 고화질 카메라·확대·다운로드 + versionCode 48 검증', () => {
   const service = kt('widget/MemoWidgetService.kt');
   const layout = fs.readFileSync(path.join(ROOT, 'app/src/main/res/layout/widget_item_memo.xml'), 'utf8');
   const icon = fs.readFileSync(path.join(ROOT, 'app/src/main/res/drawable/ic_widget_photo.xml'), 'utf8');
@@ -192,6 +193,40 @@ test('v1.0.8 위젯 사진 첨부 표시: 이모지 제거 + ic_widget_photo 라
   assert.match(icon, /Q6\.68,12\.99/);
   assert.match(icon, /C8\.92,17\.14/);
   // 버전
-  assert.match(gradle, /versionCode = 47/);
-  assert.match(gradle, /versionName = "1\.0\.8-widget-photo-icon"/);
+  assert.match(gradle, /versionCode = 48/);
+  assert.match(gradle, /versionName = "1\.0\.9-hq-camera"/);
+
+  // v1.0.9: 고화질 카메라(TakePicture + FileProvider)
+  const manifest = fs.readFileSync(path.join(ROOT, 'app/src/main/AndroidManifest.xml'), 'utf8');
+  const filePaths = fs.readFileSync(path.join(ROOT, 'app/src/main/res/xml/file_paths.xml'), 'utf8');
+  const quick = kt('QuickInputActivity.kt');
+  const detail = kt('MemoDetailActivity.kt');
+  const zoomLayout = fs.readFileSync(path.join(ROOT, 'app/src/main/res/layout/dialog_photo_zoom.xml'), 'utf8');
+  const downloadIcon = fs.readFileSync(path.join(ROOT, 'app/src/main/res/drawable/ic_download.xml'), 'utf8');
+  const zoomBtn = fs.readFileSync(path.join(ROOT, 'app/src/main/res/drawable/bg_zoom_btn.xml'), 'utf8');
+  assert.match(manifest, /androidx\.core\.content\.FileProvider/);
+  assert.match(manifest, /\$\{applicationId\}\.fileprovider/);
+  assert.match(manifest, /@xml\/file_paths/);
+  assert.match(filePaths, /files-path[\s\S]*path="memo_photos\/"/);
+  assert.match(quick, /ActivityResultContracts\.TakePicture\(\)/);
+  assert.match(quick, /FileProvider\.getUriForFile\(this, "\$packageName\.fileprovider", file\)/);
+  assert.doesNotMatch(quick, /TakePicturePreview/);
+  // EXIF 회전 보정 + OOM 방지 샘플링
+  assert.match(quick, /private fun decodeOrientedBitmap\(path: String, maxDim: Int\): Bitmap\?/);
+  assert.match(quick, /ExifInterface\.TAG_ORIENTATION/);
+  assert.match(quick, /inJustDecodeBounds = true/);
+  assert.match(quick, /inSampleSize = sample/);
+  assert.match(detail, /private fun decodeOrientedBitmap\(path: String, maxDim: Int\): Bitmap\?/);
+  // 사진 탭 확대 + 원본 갤러리 저장(Pictures/PickleMemo)
+  assert.match(detail, /setOnClickListener \{ showPhotoZoomDialog\(path\) \}/);
+  assert.match(detail, /private fun savePhotoToGallery\(path: String\)/);
+  assert.match(quick, /private fun savePhotoToGallery\(path: String\)/);
+  assert.match(detail, /Environment\.DIRECTORY_PICTURES \+ "\/PickleMemo"/);
+  assert.match(quick, /Environment\.DIRECTORY_PICTURES \+ "\/PickleMemo"/);
+  assert.match(detail, /R\.id\.btn_zoom_download/);
+  assert.match(zoomLayout, /android:id="@\+id\/btn_zoom_download"/);
+  assert.match(zoomLayout, /android:src="@drawable\/ic_download"/);
+  assert.match(zoomLayout, /@drawable\/bg_zoom_btn/);
+  assert.match(downloadIcon, /android:viewportWidth="24"/);
+  assert.match(zoomBtn, /android:shape="oval"/);
 });

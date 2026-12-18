@@ -5,7 +5,11 @@ import com.pickle.memowidget.ui.DarkUi
 import android.Manifest
 import android.app.Dialog
 import android.app.TimePickerDialog
+import android.content.ContentValues
 import android.content.Intent
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
@@ -17,7 +21,10 @@ import android.view.Window
 import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import android.graphics.Bitmap
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -150,15 +157,37 @@ class QuickInputActivity : AppCompatActivity() {
         }
     }
 
+    private var pendingCameraPhotoPath: String? = null
+
     private val takePhotoLauncher = registerForActivityResult(
-        ActivityResultContracts.TakePicturePreview()
-    ) { bitmap: Bitmap? ->
-        if (bitmap != null) {
-            saveBitmapToInternal(bitmap)?.let {
-                draftPhotoPaths.add(it)
+        ActivityResultContracts.TakePicture()
+    ) { success: Boolean ->
+        val path = pendingCameraPhotoPath
+        pendingCameraPhotoPath = null
+        if (success && !path.isNullOrBlank()) {
+            val f = File(path)
+            if (f.exists() && f.length() > 0L) {
+                draftPhotoPaths.add(path)
                 renderPhotos()
                 updateSaveButtonState()
+            } else {
+                f.delete()
             }
+        } else if (!path.isNullOrBlank()) {
+            File(path).delete()
+        }
+    }
+
+    private fun launchHighResCamera() {
+        try {
+            val dir = File(filesDir, "memo_photos").apply { mkdirs() }
+            val file = File(dir, "cam_${System.currentTimeMillis()}.jpg")
+            pendingCameraPhotoPath = file.absolutePath
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            takePhotoLauncher.launch(uri)
+        } catch (_: Exception) {
+            pendingCameraPhotoPath = null
+            Toast.makeText(this, "카메라를 실행하지 못했습니다.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -498,7 +527,7 @@ class QuickInputActivity : AppCompatActivity() {
         }
         popupView.findViewById<View>(R.id.menu_take_photo).setOnClickListener {
             popup.dismiss()
-            takePhotoLauncher.launch(null)
+            launchHighResCamera()
         }
         popupView.findViewById<View>(R.id.menu_pick_image).setOnClickListener {
             popup.dismiss()
@@ -549,7 +578,7 @@ class QuickInputActivity : AppCompatActivity() {
         }
         view.findViewById<View>(R.id.tile_attach_camera).setOnClickListener {
             dialog.dismiss()
-            takePhotoLauncher.launch(null)
+            launchHighResCamera()
         }
         view.findViewById<View>(R.id.tile_attach_file).setOnClickListener {
             dialog.dismiss()
@@ -561,7 +590,7 @@ class QuickInputActivity : AppCompatActivity() {
     private fun showPhotoZoomDialog(path: String) {
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_photo_zoom, null)
         val img = view.findViewById<ImageView>(R.id.img_zoom_preview)
-        val bitmap = BitmapFactory.decodeFile(path)
+        val bitmap = decodeOrientedBitmap(path, 2048)
         if (bitmap == null) {
             Toast.makeText(this, "이미지를 열 수 없습니다.", Toast.LENGTH_SHORT).show()
             return
@@ -572,10 +601,81 @@ class QuickInputActivity : AppCompatActivity() {
             window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
+        view.findViewById<View>(R.id.btn_zoom_download).setOnClickListener {
+            savePhotoToGallery(path)
+        }
         view.findViewById<View>(R.id.btn_zoom_close).setOnClickListener { dialog.dismiss() }
         view.findViewById<View>(R.id.zoom_backdrop).setOnClickListener { dialog.dismiss() }
-        img.setOnClickListener { dialog.dismiss() }
         dialog.show()
+    }
+
+    private fun savePhotoToGallery(path: String) {
+        try {
+            val srcFile = File(path)
+            if (!srcFile.exists()) {
+                Toast.makeText(this, "저장할 이미지 파일을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val fileName = "pickle_${System.currentTimeMillis()}.jpg"
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PickleMemo")
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+            }
+            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            if (uri == null) {
+                Toast.makeText(this, "갤러리 저장에 실패했습니다.", Toast.LENGTH_SHORT).show()
+                return
+            }
+            contentResolver.openOutputStream(uri)?.use { out ->
+                srcFile.inputStream().use { input -> input.copyTo(out) }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                values.clear()
+                values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                contentResolver.update(uri, values, null, null)
+            }
+            Toast.makeText(this, "갤러리에 저장되었습니다.", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "갤러리 저장에 실패했습니다.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun decodeOrientedBitmap(path: String, maxDim: Int): Bitmap? {
+        return try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+            var sample = 1
+            while (bounds.outWidth / sample > maxDim * 2 || bounds.outHeight / sample > maxDim * 2) {
+                sample *= 2
+            }
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            val raw = BitmapFactory.decodeFile(path, opts) ?: return null
+            val orient = runCatching {
+                ExifInterface(path).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+                )
+            }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+            val deg = when (orient) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+            if (deg == 0f) raw else {
+                val m = Matrix().apply { postRotate(deg) }
+                Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true).also {
+                    if (it != raw) raw.recycle()
+                }
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun startOrResumeVoiceRecording(resetTimer: Boolean) {
@@ -769,8 +869,7 @@ class QuickInputActivity : AppCompatActivity() {
             val thumb = inflater.inflate(R.layout.item_photo_thumb, containerPhotos, false)
             val img = thumb.findViewById<ImageView>(R.id.img_thumb_preview)
             val btnRemove = thumb.findViewById<TextView>(R.id.btn_thumb_remove)
-            val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
-            val bmp = BitmapFactory.decodeFile(path, opts)
+            val bmp = decodeOrientedBitmap(path, 320)
             if (bmp != null) {
                 img.setImageBitmap(bmp)
                 img.setOnClickListener { showPhotoZoomDialog(path) }
