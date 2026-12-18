@@ -3,4 +3,7 @@
     <files-path
         name="memo_photos"
         path="memo_photos/" />
+    <files-path
+        name="memo_files"
+        path="memo_files/" />
 </paths>

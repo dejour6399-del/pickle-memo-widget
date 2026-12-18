@@ -2,6 +2,7 @@ package com.pickle.memowidget
 
 import com.pickle.memowidget.ui.DarkUi
 
+import android.Manifest
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.ContentValues
@@ -24,10 +25,13 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.pickle.memowidget.data.AttachmentFiles
 import com.pickle.memowidget.data.MemoRepository
 import com.pickle.memowidget.model.CategoryProfile
 import com.pickle.memowidget.model.MemoItem
+import com.pickle.memowidget.ui.AttachmentActions
 import com.pickle.memowidget.widget.MemoWidgetProvider
 import java.io.File
 
@@ -42,12 +46,28 @@ class MemoDetailActivity : AppCompatActivity() {
     private lateinit var txtTitle: TextView
     private lateinit var containerSubItems: LinearLayout
     private lateinit var containerPhotos: LinearLayout
+    private lateinit var containerFiles: LinearLayout
     private lateinit var rowSchedule: View
     private lateinit var txtSchedule: TextView
     private lateinit var imgCategoryIcon: ImageView
     private lateinit var txtCategoryName: TextView
     private lateinit var txtCreatedDate: TextView
     private lateinit var txtDoneLabel: TextView
+
+    private var pendingDownloadPath: String? = null
+    private val storagePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val path = pendingDownloadPath
+        pendingDownloadPath = null
+        if (path != null) {
+            if (granted) {
+                AttachmentActions.tryDownload(this, path)
+            } else {
+                Toast.makeText(this, "다운로드 폴더에 저장하려면 저장 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +81,7 @@ class MemoDetailActivity : AppCompatActivity() {
         txtTitle = findViewById(R.id.txt_detail_title)
         containerSubItems = findViewById(R.id.container_detail_subitems)
         containerPhotos = findViewById(R.id.container_detail_photos)
+        containerFiles = findViewById(R.id.container_detail_files)
         rowSchedule = findViewById(R.id.row_detail_schedule)
         txtSchedule = findViewById(R.id.txt_detail_schedule)
         imgCategoryIcon = findViewById(R.id.img_detail_cat_icon)
@@ -159,6 +180,17 @@ class MemoDetailActivity : AppCompatActivity() {
         }
     }
 
+    private fun openAttachmentSheet(path: String) {
+        AttachmentActions.showSheet(this, path) { target -> requestAttachmentDownload(target) }
+    }
+
+    private fun requestAttachmentDownload(path: String) {
+        if (!AttachmentActions.tryDownload(this, path)) {
+            pendingDownloadPath = path
+            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+    }
+
     private fun openEditor() {
         val m = currentMemo ?: return
         // 계정(잠금) 메모는 PIN 해제 뒤에만 편집한다 — 잠긴 채 열면 하위 항목이 암호문째 저장될 수 있다.
@@ -221,12 +253,19 @@ class MemoDetailActivity : AppCompatActivity() {
         }
 
         containerPhotos.removeAllViews()
+        containerFiles.removeAllViews()
         val validPhotos = m.photoPaths.filter { File(it).exists() }
-        if (validPhotos.isEmpty()) {
+        val imageAttachments = mutableListOf<Pair<String, Bitmap>>()
+        val fileAttachments = mutableListOf<String>()
+        validPhotos.forEach { path ->
+            val bmp = decodeOrientedBitmap(path, 360)
+            if (bmp != null) imageAttachments.add(path to bmp) else fileAttachments.add(path)
+        }
+        if (imageAttachments.isEmpty()) {
             containerPhotos.visibility = View.GONE
         } else {
             containerPhotos.visibility = View.VISIBLE
-            validPhotos.forEach { path ->
+            imageAttachments.forEach { (path, bmp) ->
                 val iv = ImageView(this).apply {
                     val size = (88 * resources.displayMetrics.density).toInt()
                     layoutParams = LinearLayout.LayoutParams(size, size).apply {
@@ -234,18 +273,28 @@ class MemoDetailActivity : AppCompatActivity() {
                     }
                     isClickable = true
                     isFocusable = true
-                    val bmp = decodeOrientedBitmap(path, 360)
-                    if (bmp != null) {
-                        scaleType = ImageView.ScaleType.CENTER_CROP
-                        setImageBitmap(bmp)
-                        setOnClickListener { showPhotoZoomDialog(path) }
-                    } else {
-                        scaleType = ImageView.ScaleType.CENTER_INSIDE
-                        setImageResource(R.drawable.ic_attach_file)
-                        setColorFilter(DarkUi.ink)
-                    }
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setImageBitmap(bmp)
+                    setOnClickListener { showPhotoZoomDialog(path) }
                 }
                 containerPhotos.addView(iv)
+            }
+        }
+
+        // 이미지가 아닌 파일: 📎 + 파일명 카드. 탭하면 열기 / 다운로드 저장 시트.
+        if (fileAttachments.isEmpty()) {
+            containerFiles.visibility = View.GONE
+        } else {
+            containerFiles.visibility = View.VISIBLE
+            val inflater = LayoutInflater.from(this)
+            fileAttachments.forEach { path ->
+                val row = inflater.inflate(R.layout.item_file_row, containerFiles, false)
+                val icon = row.findViewById<ImageView>(R.id.img_file_row_icon)
+                val nameView = row.findViewById<TextView>(R.id.txt_file_row_name)
+                icon.setColorFilter(DarkUi.ink)
+                nameView.text = AttachmentFiles.displayName(path)
+                row.setOnClickListener { openAttachmentSheet(path) }
+                containerFiles.addView(row)
             }
         }
 
