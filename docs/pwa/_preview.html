@@ -15,7 +15,7 @@
   var p = new URLSearchParams(location.search);
   var y = parseInt(p.get('y') || '0', 10) || 0;
   var f = document.getElementById('f');
-  f.addEventListener('load', function () {
+  function run() {
     setTimeout(function () {
       try {
         var d = f.contentDocument;
@@ -34,8 +34,9 @@
       } catch (e) {
         document.title = 'err:' + e.message;
       }
-    }, 500);
-  });
+    }, 900);
+  }
+  run();
 })();
 </script>
 </body>
