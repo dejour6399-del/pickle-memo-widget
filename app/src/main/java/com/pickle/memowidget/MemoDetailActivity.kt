@@ -248,7 +248,12 @@ class MemoDetailActivity : AppCompatActivity() {
         } else {
             createdRaw
         }
-        txtCreatedDate.visibility = View.GONE
+        if (createdPretty.isNotBlank()) {
+            txtCreatedDate.text = "만든 날짜: $createdPretty"
+            txtCreatedDate.visibility = View.VISIBLE
+        } else {
+            txtCreatedDate.visibility = View.GONE
+        }
     }
 
     companion object {
