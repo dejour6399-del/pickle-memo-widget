@@ -54,6 +54,7 @@ test('수정된 모든 Kotlin 파일 구문(괄호/중괄호/대괄호 균형) �
     'WidgetConfigActivity.kt',
     'QuickInputActivity.kt',
     'widget/MemoWidgetProvider.kt',
+    'widget/MemoWidgetService.kt',
   ];
   for (const f of files) {
     checkBalancedDelimiters(kt(f), f);
@@ -160,4 +161,37 @@ test('docs/pwa/index.html 아이폰 PWA v1.0.7 기능 동기화(만든 날짜·�
   // 서비스워커 캐시 v9
   const sw = fs.readFileSync(path.join(ROOT, 'docs/pwa/sw.js'), 'utf8');
   assert.match(sw, /var CACHE = 'mytodo-pwa-v9'/);
+});
+
+test('v1.0.8 위젯 사진 첨부 표시: 이모지 제거 + ic_widget_photo 라인 아이콘(14dp) + versionCode 47 검증', () => {
+  const service = kt('widget/MemoWidgetService.kt');
+  const layout = fs.readFileSync(path.join(ROOT, 'app/src/main/res/layout/widget_item_memo.xml'), 'utf8');
+  const icon = fs.readFileSync(path.join(ROOT, 'app/src/main/res/drawable/ic_widget_photo.xml'), 'utf8');
+  const gradle = fs.readFileSync(path.join(ROOT, 'app/build.gradle.kts'), 'utf8');
+
+  // 제목 문자열에 사진 이모지가 더 이상 붙지 않는다 (text.append 는 별 표시 한 곳뿐)
+  assert.doesNotMatch(service, /🖼/);
+  assert.equal((service.match(/text\.append\(/g) || []).length, 1);
+  // 사진이 있을 때만 라인 아이콘 표시, 글자와 같은 ink·완료 불투명도 적용
+  assert.match(service, /val hasPhoto = item\.photoPaths\.isNotEmpty\(\) && item\.category != AccountVault\.ACCOUNT_CATEGORY/);
+  assert.match(service, /rv\.setViewVisibility\(R\.id\.item_photo_icon, if \(hasPhoto\) View\.VISIBLE else View\.GONE\)/);
+  assert.match(service, /rv\.setInt\(R\.id\.item_photo_icon, "setColorFilter", ink\)/);
+  assert.match(service, /rv\.setInt\(R\.id\.item_photo_icon, "setImageAlpha", if \(item\.isDone\) 0x88 else 0xFF\)/);
+  // 별(★) 표시는 그대로 유지
+  assert.match(service, /text\.append\("  ★"\)/);
+  // 레이아웃: 14dp ImageView, 기본 GONE, ic_widget_photo 사용
+  assert.match(layout, /android:id="@\+id\/item_photo_icon"/);
+  assert.match(layout, /android:layout_width="14dp"[\s\S]*android:layout_height="14dp"/);
+  assert.match(layout, /android:src="@drawable\/ic_widget_photo"/);
+  assert.match(layout, /android:visibility="gone"/);
+  // 아이콘: 24dp 벡터, #222222 라인(둥근 사각 프레임·동그라미·능선 두 개)
+  assert.match(icon, /android:viewportWidth="24"/);
+  assert.match(icon, /android:strokeColor="#222222"/);
+  assert.equal((icon.match(/<path/g) || []).length, 4);
+  assert.match(icon, /A1\.9,1\.9/);
+  assert.match(icon, /Q6\.68,12\.99/);
+  assert.match(icon, /C8\.92,17\.14/);
+  // 버전
+  assert.match(gradle, /versionCode = 47/);
+  assert.match(gradle, /versionName = "1\.0\.8-widget-photo-icon"/);
 });

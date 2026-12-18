@@ -26,4 +26,15 @@
         android:maxLines="1"
         android:textColor="#FFFFFF"
         android:textSize="18.5sp" />
+
+    <ImageView
+        android:id="@+id/item_photo_icon"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="1dp"
+        android:contentDescription="사진 첨부"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_photo"
+        android:visibility="gone" />
 </LinearLayout>

@@ -89,14 +89,24 @@ private class MemoRemoteViewsFactory(
             text.append("  ★")
             text.setSpan(ForegroundColorSpan(Color.parseColor("#FFC107")), start, text.length, 0)
         }
-        if (item.photoPaths.isNotEmpty() && item.category != AccountVault.ACCOUNT_CATEGORY) text.append("  🖼")
         rv.setTextViewText(R.id.item_content, text)
-        rv.setTextColor(R.id.item_content, if (item.isDone) (ink and 0x00FFFFFF) or (0x88 shl 24) else ink)
-        // 동그라미 = 완료, 글자 = 메모 열기
+        val textColor = if (item.isDone) (ink and 0x00FFFFFF) or (0x88 shl 24) else ink
+        rv.setTextColor(R.id.item_content, textColor)
+        // 사진 첨부 표시는 이모지 대신 글자 옆 라인 아이콘(ic_widget_photo)으로 그린다.
+        // 색은 글자와 같은 ink, 완료 항목은 글자와 같은 0x88 불투명도를 쓴다.
+        val hasPhoto = item.photoPaths.isNotEmpty() && item.category != AccountVault.ACCOUNT_CATEGORY
+        rv.setViewVisibility(R.id.item_photo_icon, if (hasPhoto) View.VISIBLE else View.GONE)
+        if (hasPhoto) {
+            rv.setInt(R.id.item_photo_icon, "setColorFilter", ink)
+            rv.setInt(R.id.item_photo_icon, "setImageAlpha", if (item.isDone) 0x88 else 0xFF)
+        }
+        // 동그라미 = 완료, 글자·사진 아이콘 = 메모 열기
         rv.setOnClickFillInIntent(R.id.item_check_circle, Intent().putExtra(MemoWidgetProvider.EXTRA_MEMO_ID, item.id))
-        rv.setOnClickFillInIntent(R.id.item_content, Intent()
+        val openIntent = Intent()
             .putExtra(MemoWidgetProvider.EXTRA_MEMO_ID, item.id)
-            .putExtra(WidgetItemClickActivity.EXTRA_OPEN, true))
+            .putExtra(WidgetItemClickActivity.EXTRA_OPEN, true)
+        rv.setOnClickFillInIntent(R.id.item_content, openIntent)
+        rv.setOnClickFillInIntent(R.id.item_photo_icon, openIntent)
         return rv
     }
 
