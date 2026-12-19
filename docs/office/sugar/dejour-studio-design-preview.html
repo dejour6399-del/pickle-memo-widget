@@ -1,0 +1,3979 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>드쥬르 플로우 스튜디오 — 디자인 편집 미리보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  /* ===== 2단계 개편 — 기본(소프트 블러시) 테마 ===== */
+  :root {
+    --bg: #fdf5f8;
+    --surface: #ffffff;
+    --surface-2: #fcf8fa;
+    --ink: #2b2930;
+    --ink-2: #4b4752;
+    --muted: #75707d;
+    --subtle: #9f9aa6;
+    --line: #e9dce2;
+    --line-2: #f4ecf0;
+    --accent: #de6b98;
+    --accent-ink: #ffffff;
+    --accent-soft: #fce3ee;
+    --accent-line: #f2b7cf;
+    --s2-yellow: #fef2a8;
+    --s2-mint: #b5eed8;
+    --s2-pink: #f9cfe0;
+    --s2-lav: #ded3f8;
+    --s2-sky: #e4eeff;
+    --s2-shadow: 3px 3px 0 rgba(232, 158, 192, 0.24);
+    --s2-dot: rgba(234, 156, 192, 0.48);
+    --s2-agent-bg: linear-gradient(90deg, #f9d6e6, #e8dffb);
+    --s2-send-bg: #d96994;
+    --s2-pill-bg: #d46a92;
+    --mod-border: #dfd3d9;
+    --kpi-border: #3a3338;
+    --hdr: 56px;
+    --sbw: 256px;
+    --r: 12px;
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  /* ===== 2단계 개편 — 민트 세이지 테마 ===== */
+  .dj-app[data-s2theme="mint"] {
+    --bg: #f6faf7;
+    --surface: #ffffff;
+    --surface-2: #f9fcfa;
+    --ink: #28302c;
+    --ink-2: #46504b;
+    --muted: #6e7872;
+    --subtle: #98a29c;
+    --line: #dce6e0;
+    --line-2: #edf3ef;
+    --accent: #4f8f6d;
+    --accent-soft: rgba(79, 143, 109, 0.12);
+    --accent-line: rgba(79, 143, 109, 0.35);
+    --s2-pink: rgba(79, 143, 109, 0.16);
+    --s2-shadow: 0 2px 10px rgba(40, 48, 44, 0.06);
+    --s2-dot: rgba(148, 186, 165, 0.34);
+    --s2-agent-bg: linear-gradient(90deg, rgba(220, 238, 228, 0.72), rgba(245, 239, 210, 0.72));
+    --s2-send-bg: #4f8f6d;
+    --s2-pill-bg: #4f8f6d;
+    --mod-border: #cddad3;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+  button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* ===== 앱 레이아웃 ===== */
+  .dj-app {
+    display: grid;
+    grid-template-rows: var(--hdr) minmax(0, 1fr);
+    grid-template-columns: var(--sbw) minmax(0, 1fr);
+    grid-template-areas:
+      "sb hdr"
+      "sb main";
+    height: 100vh;
+    width: 100%;
+    transition: grid-template-columns 0.2s ease;
+  }
+  .dj-app.sb-collapsed {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  /* ===== 사이드바 ===== */
+  .dj-sb {
+    grid-area: sb;
+    background: var(--surface);
+    border-right: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    z-index: 20;
+    transition: width 0.2s ease;
+  }
+  .dj-sb-brand {
+    height: var(--hdr);
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .dj-sb-brand-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    text-align: left;
+    padding: 4px 6px;
+    border-radius: 10px;
+    transition: background 0.15s;
+  }
+  .dj-sb-brand-left:hover { background: var(--surface-2); }
+  .dj-sb-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--s2-pink);
+    border: 1.5px solid var(--kpi-border);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 2px 2px 0 rgba(232, 158, 192, 0.3);
+  }
+  .dj-sb-brand-meta { min-width: 0; }
+  .dj-sb-brand-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dj-sb-brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dj-sb-brand-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .dj-sb-brand-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* 3-공간 전환 탭 */
+  .dj-biz-switch {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    margin: 10px 12px 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .dj-biz-btn {
+    height: 30px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .dj-biz-btn:hover { color: var(--ink); }
+  .dj-biz-btn.is-active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent), 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  /* 내비게이션 리스트 */
+  .dj-sb-navwrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 10px 12px;
+  }
+  .dj-nav-sec {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--subtle);
+    padding: 10px 10px 4px;
+    letter-spacing: 0.02em;
+  }
+  .dj-nav {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: background 0.12s, color 0.12s;
+    margin-bottom: 2px;
+    text-align: left;
+  }
+  .dj-nav:hover { background: var(--surface-2); color: var(--ink); }
+  .dj-nav.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .dj-nav.is-dragging { opacity: 0.45; }
+  .dj-nav.is-dragover { outline: 1.5px dashed var(--accent); }
+  .dj-nav__label {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dj-nav__count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .dj-nav.is-active .dj-nav__count {
+    background: var(--surface);
+    border-color: var(--accent-line);
+    color: var(--accent);
+  }
+  .dj-nav__badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--line-2);
+    color: var(--muted);
+  }
+  .dj-sb__foot {
+    border-top: 1px solid var(--line-2);
+    padding: 8px 10px;
+    flex-shrink: 0;
+  }
+
+  /* 접힘 상태 */
+  .dj-app.sb-collapsed .dj-sb-brand-meta,
+  .dj-app.sb-collapsed .dj-biz-switch,
+  .dj-app.sb-collapsed .dj-nav__label,
+  .dj-app.sb-collapsed .dj-nav__count,
+  .dj-app.sb-collapsed .dj-nav__badge,
+  .dj-app.sb-collapsed .dj-nav-sec {
+    display: none;
+  }
+  .dj-app.sb-collapsed .dj-sb-brand { justify-content: center; padding: 0 6px; }
+  .dj-app.sb-collapsed .dj-sb-brand-btn { display: none; }
+  .dj-app.sb-collapsed .dj-nav { justify-content: center; padding: 8px; }
+
+  /* ===== 상단바 ===== */
+  .dj-topbar {
+    grid-area: hdr;
+    height: var(--hdr);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 15;
+  }
+  .dj-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .dj-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+    flex-shrink: 0;
+    transition: all 0.14s;
+    position: relative;
+  }
+  .dj-icon-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .dj-top-search {
+    position: relative;
+    flex: 1;
+    max-width: 440px;
+  }
+  .dj-top-search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 54px 0 34px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dj-top-search input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .dj-top-search__ico {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--subtle);
+    pointer-events: none;
+  }
+  .dj-top-search__kbd {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+  .dj-search-pop {
+    position: absolute;
+    top: 42px;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(43, 41, 48, 0.12);
+    padding: 8px;
+    z-index: 40;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .dj-search-item {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    text-align: left;
+  }
+  .dj-search-item:hover { background: var(--accent-soft); }
+
+  .dj-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .dj-pill-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .dj-pill-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .dj-agentbtn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    background: var(--s2-agent-bg);
+    border: 1.5px solid var(--kpi-border);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    white-space: nowrap;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.06);
+  }
+  .dj-agentbtn:hover { transform: translateY(-1px); }
+  .dj-themetoggle {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+  }
+  .dj-themedot {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  }
+  .dj-notif-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #ef4444;
+  }
+
+  /* ===== 메인 콘텐츠 영역 (도트 패턴 배경) ===== */
+  .dj-main {
+    grid-area: main;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--s2-dot) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+  .s2-home {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+  }
+
+  /* 홈 상단 헤더 */
+  .s2-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .s2-date {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .s2-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .s2-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== 1행: 5개 마카롱 KPI 카드 ===== */
+  .s2-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .s2-kpi {
+    border: 1.5px solid var(--kpi-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--s2-shadow);
+    cursor: grab;
+    transition: transform 0.14s, box-shadow 0.14s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .s2-kpi:hover { transform: translateY(-2px); }
+  .s2-kpi.is-dragging { opacity: 0.45; }
+  .s2-kpi.is-dragover { outline: 2px dashed var(--accent); }
+  .s2-kpi.is-pink { background: var(--s2-pink); }
+  .s2-kpi.is-yellow { background: var(--s2-yellow); }
+  .s2-kpi.is-mint { background: var(--s2-mint); }
+  .s2-kpi.is-lav { background: var(--s2-lav); }
+  .s2-kpi.is-sky { background: var(--s2-sky); }
+  .s2-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .s2-kpi-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-align: left;
+  }
+  .s2-kpi-name:hover { text-decoration: underline; }
+  .s2-kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s2-kpi-line1 {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ===== 2행: 3개 모듈 카드 (1:1:2) ===== */
+  .s2-row-mid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+    gap: 16px;
+    margin-bottom: 18px;
+    align-items: start;
+  }
+  .s2-mod {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-radius: 16px;
+    box-shadow: var(--s2-shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .s2-mod-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .s2-mod-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .s2-mod-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s2-mod-body {
+    padding: 14px 16px;
+  }
+
+  /* 브리핑 */
+  .s2-alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .s2-alert-item {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .s2-alert-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .s2-alert-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .s2-brief-box {
+    background: var(--surface-2);
+    border: 1px dashed var(--accent-line);
+    border-radius: 12px;
+    padding: 11px 13px;
+  }
+  .s2-brief-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .s2-brief-line {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    margin: 2px 0;
+  }
+
+  /* 업무 현황 (AI 업무 일지) */
+  .s2-select {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 12px;
+    font-weight: 600;
+    outline: none;
+  }
+  .s2-ailog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s2-ailog-item {
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .s2-ailog-info { min-width: 0; flex: 1; }
+  .s2-ailog-title {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s2-ailog-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* 진행중인 프로젝트 */
+  .s2-proj-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .s2-proj-search {
+    position: relative;
+    flex: 1;
+    min-width: 150px;
+  }
+  .s2-proj-search input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px 0 30px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .s2-proj-search input:focus { border-color: var(--accent); background: var(--surface); }
+  .s2-proj-search svg {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--subtle);
+  }
+  .s2-proj-stabs {
+    display: inline-flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .s2-stab {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid transparent;
+  }
+  .s2-stab.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-line);
+  }
+  .s2-todo-quick {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .s2-todo-quick input {
+    flex: 1;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1.5px solid var(--accent-line);
+    background: var(--surface);
+    font-size: 13px;
+    outline: none;
+  }
+  .s2-btn-primary {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 9px;
+    background: var(--s2-send-bg);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .s2-btn-primary:hover { filter: brightness(0.95); }
+
+  .s2-todo-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .s2-todo-tbl th {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: left;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .s2-todo-tbl td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--line-2);
+    vertical-align: middle;
+  }
+  .s2-todo-tbl tr:last-child td { border-bottom: none; }
+  .s2-pill-stat {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .s2-pill-stat.st-ing { background: var(--s2-lav); color: #3d2c6d; border-color: #c7b6f2; }
+  .s2-pill-stat.st-wait { background: var(--s2-yellow); color: #665200; border-color: #ebd770; }
+  .s2-pill-stat.st-done { background: var(--s2-mint); color: #19543c; border-color: #8fd9bc; }
+  .s2-pill-stat.st-hold { background: var(--line-2); color: var(--muted); }
+  .s2-pill-cat {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .s2-ai-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--s2-sky);
+    color: #2555a8;
+    margin-right: 5px;
+  }
+
+  /* ===== 3행: 통합 캘린더 ===== */
+  .s2-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .s2-cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s2-cal-range {
+    font-size: 15px;
+    font-weight: 800;
+    margin-right: 6px;
+  }
+  .s2-cal-mode {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .s2-cal-mode button {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .s2-cal-mode button.is-active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+  .s2-cal-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .s2-cflt {
+    height: 27px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0.55;
+  }
+  .s2-cflt.is-on { opacity: 1; color: var(--ink); background: var(--surface); border-color: var(--kpi-border); }
+  .s2-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+
+  .s2-cal-pillbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--accent-line);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .s2-cal-pillbar input, .s2-cal-pillbar select {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .s2-cal-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .s2-cal-col {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .s2-cal-col.is-today {
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+  }
+  .s2-cal-dayhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .s2-cal-ev {
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+    cursor: pointer;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .s2-cal-ev.cat-res { background: var(--s2-pink); }
+  .s2-cal-ev.cat-plan { background: var(--s2-yellow); }
+  .s2-cal-ev.cat-proj { background: var(--s2-lav); }
+  .s2-cal-ev.cat-crane { background: var(--s2-mint); }
+
+  .s2-cal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s2-cal-lrow {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .s2-cal-ldate {
+    width: 96px;
+    font-size: 12.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* ===== 플로팅 드로어 (CEO 비서봇 / 브랜드 설정 / 모듈 보관함) ===== */
+  .dj-drawer {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 380px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 88px);
+    background: var(--surface);
+    border: 2px solid var(--kpi-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(43, 41, 48, 0.18);
+    display: flex;
+    flex-direction: column;
+    z-index: 60;
+    overflow: hidden;
+  }
+  .dj-drawer-head {
+    padding: 12px 14px;
+    background: var(--s2-agent-bg);
+    border-bottom: 1.5px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: move;
+    user-select: none;
+  }
+  .dj-drawer-body {
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dj-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .dj-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .dj-chip:hover, .dj-chip.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ===== 문서함 (Dejour Studio | Second Brain) ===== */
+  .sb-wrap {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--hdr));
+    padding: 16px 20px 18px;
+    gap: 12px;
+    max-width: 1520px;
+    margin: 0 auto;
+  }
+  .sb-wrap.is-full {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    max-width: none;
+    z-index: 70;
+    background: var(--bg);
+    background-image: radial-gradient(var(--s2-dot) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+  .sb-top {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    box-shadow: var(--s2-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .sb-stat-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sb-stat-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sb-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sb-search {
+    position: relative;
+    width: 210px;
+  }
+  .sb-search input {
+    width: 100%;
+    height: 32px;
+    padding: 0 28px 0 30px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .sb-search input:focus { border-color: var(--accent); background: var(--surface); }
+  .sb-search svg {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--subtle);
+  }
+  .sb-seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .sb-seg button {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .sb-seg button.is-active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+  .sb-body-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 14px;
+  }
+  .sb-body-grid.no-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sb-stage {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-radius: 16px;
+    box-shadow: var(--s2-shadow);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sb-canvas-wrap {
+    flex: 1;
+    position: relative;
+    min-height: 360px;
+    background: radial-gradient(circle at 50% 45%, var(--surface-2), var(--surface));
+  }
+  .sb-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  .sb-canvas:active { cursor: grabbing; }
+  .sb-map-ctrls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+    z-index: 5;
+  }
+  .sb-legend {
+    padding: 9px 14px;
+    border-top: 1px solid var(--line-2);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .sb-legend-items {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .sb-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    display: inline-block;
+    margin-right: 4px;
+  }
+  .sb-tip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    z-index: 10;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    max-width: 240px;
+  }
+
+  /* 계층 트리 뷰 */
+  .sb-treeview {
+    flex: 1;
+    overflow: auto;
+    padding: 16px;
+  }
+  .sb-tree-group {
+    margin-bottom: 14px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    background: var(--surface-2);
+  }
+  .sb-tree-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sb-tree-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .sb-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: border-color 0.14s, background 0.14s;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sb-card:hover, .sb-card.is-selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .sb-card-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sb-card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* 목록 보기 테이블 */
+  .sb-list {
+    flex: 1;
+    overflow: auto;
+    padding: 10px 14px;
+  }
+  .sb-list table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .sb-list th {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1.5px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+  }
+  .sb-list td {
+    padding: 10px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .sb-list tr { cursor: pointer; }
+  .sb-list tr:hover, .sb-list tr.is-selected { background: var(--accent-soft); }
+
+  /* 우측 상세 패널 */
+  .sb-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-radius: 16px;
+    box-shadow: var(--s2-shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sb-panel-head {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--line-2);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sb-chip {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .sb-panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sb-meta {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 5px 8px;
+    margin: 0;
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .sb-meta dt { color: var(--muted); font-weight: 600; }
+  .sb-meta dd { margin: 0; font-weight: 600; color: var(--ink); }
+  .sb-doc-preview {
+    padding: 12px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .sb-mark {
+    background: #fde047;
+    color: #1c1917;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+  .sb-manual-box {
+    border-top: 1px solid var(--line-2);
+    padding-top: 12px;
+  }
+  @media (max-width: 1024px) {
+    .sb-body-grid { grid-template-columns: 1fr; }
+    .sb-panel { max-height: 420px; }
+  }
+
+  /* ===== 결재함 / 업무현황 / 고정지출 / 할일 / 매출·예약 ===== */
+  .dj-5cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .dj-statcard {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    box-shadow: var(--s2-shadow);
+    text-align: left;
+    transition: transform 0.14s, border-color 0.14s;
+  }
+  .dj-statcard:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .dj-statcard.is-active { border-color: var(--accent); background: var(--accent-soft); }
+  .dj-statcard__k { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.03em; }
+  .dj-statcard__l { font-size: 13px; font-weight: 800; margin-top: 2px; }
+  .dj-statcard__v { font-size: 22px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+
+  /* 결재함 2단 */
+  .dj-ap-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .dj-ap-row {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .dj-ap-row:last-child { border-bottom: none; }
+  .dj-ap-row:hover, .dj-ap-row.is-selected { background: var(--accent-soft); }
+  .dj-ap-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .ap-wait { background: var(--s2-yellow); color: #665200; }
+  .ap-rev { background: var(--s2-lav); color: #3d2c6d; }
+  .ap-fix { background: #fee2e2; color: #991b1b; }
+  .ap-ok { background: var(--s2-mint); color: #19543c; }
+  .ap-hold { background: var(--line-2); color: var(--muted); }
+
+  /* 업무현황 칸반 & 카드 */
+  .wk-banner {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--s2-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wk-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .wk-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  .wk-card {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-left: 4px solid var(--accent);
+    border-radius: 13px;
+    padding: 13px 15px;
+    box-shadow: var(--s2-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wk-kanban {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(175px, 1fr));
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .wk-kcol {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 260px;
+  }
+
+  /* 고정지출 */
+  .s2-pay-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .s2-pay-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: start;
+  }
+  .s2-pay-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .pay-bars {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 6px;
+    align-items: end;
+    height: 170px;
+    padding-top: 16px;
+  }
+  .pay-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+    cursor: pointer;
+  }
+  .pay-bar-stack {
+    width: 100%;
+    max-width: 28px;
+    border-radius: 6px 6px 3px 3px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column-reverse;
+    border: 1px solid rgba(0,0,0,0.08);
+    transition: transform 0.14s;
+  }
+  .pay-bar-col:hover .pay-bar-stack { transform: translateY(-3px); }
+  .pay-bar-col.is-active .pay-bar-stack { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* 할일 3열 그리드 */
+  .pl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pl-card {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-radius: 13px;
+    padding: 13px 14px;
+    box-shadow: var(--s2-shadow);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  /* 매출·예약 체크보드 */
+  .cs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .cs-card {
+    background: var(--surface);
+    border: 1.5px solid var(--mod-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--s2-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  @media (max-width: 1024px) {
+    .dj-5cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dj-ap-cols, .s2-pay-kpis, .s2-pay-grid, .s2-pay-charts, .pl-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 토스트 & 팝오버 */
+  .dj-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 90;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+  .dj-popover {
+    position: fixed;
+    top: 62px;
+    right: 20px;
+    width: 280px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 14px 32px rgba(43, 41, 48, 0.14);
+    padding: 12px;
+    z-index: 55;
+  }
+
+  /* 반응형 */
+  @media (max-width: 1120px) {
+    .s2-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .s2-row-mid { grid-template-columns: 1fr; }
+    .s2-cal-week { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .dj-app {
+      grid-template-columns: 1fr;
+      grid-template-areas: "hdr" "main";
+    }
+    .dj-sb {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 260px;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+    }
+    .dj-sb.is-mobile-open { transform: translateX(0); box-shadow: 0 0 0 100vw rgba(0,0,0,0.28); }
+    .s2-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .s2-cal-week { grid-template-columns: 1fr; }
+    .dj-pill-btn span.hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app" class="dj-app" data-s2theme="blush"></div>
+
+<script>
+(function () {
+  // ===== 상태 저장소 (dejour-studio 2단계 구조 기반) =====
+  const WORKSPACES = [
+    { id: 'dejour', label: '업무관리', homeTitle: '오늘의 드쥬르 업무 브리핑' },
+    { id: 'content', label: '콘텐츠', homeTitle: '콘텐츠 스튜디오 제작 현황' },
+    { id: 'crane', label: '크레인', homeTitle: '영일크레인 현장 · 매출 현황' }
+  ];
+
+  const WS_MENUS = {
+    dejour: [
+      { id: 'home', label: '대시보드', icon: 'layout-dashboard' },
+      { id: 'calendar', label: '캘린더', icon: 'calendar', countKey: 'cal' },
+      { id: 'planner', label: '할 일', icon: 'check-square', countKey: 'todo' },
+      { id: 'appsheet', label: '매출·예약', icon: 'wallet', countKey: 'res' },
+      { id: 'payment', label: '고정지출', icon: 'credit-card', countKey: 'pay' },
+      { id: 'work', label: '업무 현황', icon: 'briefcase', countKey: 'work' },
+      { id: 'brain', label: '문서함', icon: 'folder-open' },
+      { id: 'notion', label: '드쥬르 오피스', icon: 'sparkles' },
+      { id: 'approve', label: '결재함', icon: 'stamp', countKey: 'approve' },
+      { id: 'work_order', label: '업무 지시', icon: 'send' }
+    ],
+    content: [
+      { id: 'home', label: '콘텐츠 홈', icon: 'layout-dashboard' },
+      { id: 'blog', label: '브랜드 블로그', icon: 'file-text', countKey: 'blog' },
+      { id: 'refdb', label: '레퍼런스 DB', icon: 'bookmark', countKey: 'ref' },
+      { id: 'approve', label: '콘텐츠 결재함', icon: 'stamp', countKey: 'approve' },
+      { id: 'reels', label: '릴스 · 캐러셀', icon: 'clapperboard', badge: '준비중' },
+      { id: 'ranking', label: '플레이스 키워드', icon: 'trending-up' }
+    ],
+    crane: [
+      { id: 'home', label: '크레인 홈', icon: 'layout-dashboard' },
+      { id: 'ylstudio', label: '현장 현황', icon: 'truck', countKey: 'yl' },
+      { id: 'crane_blog', label: '크레인 블로그', icon: 'file-pen-line', countKey: 'ylblog' },
+      { id: 'crane_order', label: '업무 지시', icon: 'send', badge: '남편숨김' }
+    ]
+  };
+
+  const HIDDEN_MENUS = [
+    { id: 'company', label: '회사 정보', icon: 'building-2' },
+    { id: 'skills', label: '스킬 보관함', icon: 'wand-2' },
+    { id: 'resource', label: '리소스', icon: 'box' }
+  ];
+
+  const state = {
+    theme: 'blush', // 'blush' | 'mint'
+    workspace: 'dejour',
+    page: 'work',
+    sbCollapsed: false,
+    mobileMenuOpen: false,
+    hiddenOpen: false,
+    searchQuery: '',
+    searchFocused: false,
+    popover: null, // 'quick' | 'notif' | null
+    drawer: null, // 'bot' | 'brand' | 'library' | null
+    drawerPos: null,
+    brand: {
+      logoText: 'D',
+      name: '드쥬르 플로우 스튜디오',
+      sub: 'Dejour AI Office'
+    },
+    homeModules: {
+      kpi: true,
+      alerts: true,
+      brief: true,
+      todos: true,
+      calendar: true
+    },
+    kpiOrder: {
+      dejour: ['k1', 'k2', 'k3', 'k4', 'k5'],
+      content: ['c1', 'c2', 'c3', 'c4', 'c5'],
+      crane: ['y1', 'y2', 'y3', 'y4', 'y5']
+    },
+    aiPeriod: 'all',
+    projSearch: '',
+    projStatus: '전체',
+    projQuickOpen: false,
+    calMode: 'week', // 'week' | 'month' | 'list'
+    calAddOpen: false,
+    calFilters: { res: true, plan: true, proj: true, crane: true },
+    botAgent: '설탕이',
+    botChips: [
+      '오늘 예약·매출 마감 정리해 줘',
+      '크레인 정보성 블로그 초안 검수',
+      '이번 주 미등록 시트 예약 확인',
+      '고정지출 이번 달 합계 브리핑'
+    ],
+    botLogs: [
+      { time: '10:12', agent: '설탕이', text: '오늘 네이버예약 4건 중 3건 시트 등록 확인 완료' },
+      { time: '09:40', agent: '미니미', text: '결재 대기 2건 요약 리포트 준비됨' }
+    ],
+    aiLogs: [
+      { id: 'a1', title: '스튜디오 네이버예약 버튼 연결 확인', ai: '설탕이', field: '드쥬르왁싱', status: '완료', period: 'today' },
+      { id: 'a2', title: '크레인 정보성 블로그 초안 검수 요청', ai: '미니미', field: '영일크레인', status: '대기', period: 'today' },
+      { id: 'a3', title: '12월 고정지출·구독 자동 집계', ai: '소규이', field: '업무관리', status: '진행중', period: 'week' },
+      { id: 'a4', title: '설탕이 채팅방 도트 배경 미세 조정', ai: '설탕이', field: 'AI·자동화', status: '완료', period: 'week' },
+      { id: 'a5', title: '겨울철 왁싱 후기 카드뉴스 레퍼런스 수집', ai: '후니훈', field: '콘텐츠', status: '수집', period: 'month' }
+    ],
+    projects: [
+      { id: 'p1', title: '드쥬르 스튜디오 2단계 디자인 고도화', ai: 'Gemini', status: '진행중', tag: '스튜디오', ws: 'dejour' },
+      { id: 'p2', title: '크레인 정보성 블로그 초안 검수', ai: '미니미', status: '검수대기', tag: '블로그', ws: 'crane' },
+      { id: 'p3', title: '12월 예약·매출 시트 자동 연동 점검', ai: '설탕이', status: '진행중', tag: '예약·매출', ws: 'dejour' },
+      { id: 'p4', title: '겨울 왁싱 케어 브랜드 블로그 시리즈', ai: '후니훈', status: '검수대기', tag: '콘텐츠', ws: 'content' },
+      { id: 'p5', title: '영일크레인 12월 현장 사진 포스팅', ai: '소규이', status: '보류', tag: '현장', ws: 'crane' }
+    ],
+    events: [
+      { id: 'e1', dayOffset: 0, time: '11:00', title: '김*연 브라질리언 (네이버예약)', cat: 'res', done: false },
+      { id: 'e2', dayOffset: 0, time: '14:00', title: '스튜디오 디자인 미팅', cat: 'plan', done: false },
+      { id: 'e3', dayOffset: 0, time: '16:30', title: '박*지 페이스 왁싱', cat: 'res', done: false },
+      { id: 'e4', dayOffset: 1, time: '10:00', title: '수성구 현장 25톤 크레인 배차', cat: 'crane', done: false },
+      { id: 'e5', dayOffset: 1, time: '15:00', title: '블로그 원고 최종 결재', cat: 'proj', done: false },
+      { id: 'e6', dayOffset: 2, time: '13:00', title: '이*현 바디 왁싱 (네이버예약)', cat: 'res', done: false },
+      { id: 'e7', dayOffset: 3, time: '11:30', title: '주간 플레이스 키워드 순위 점검', cat: 'plan', done: false }
+    ],
+    approvals: [
+      { id: 'ap1', title: '크레인 정보성 블로그 초안 (#12)', owner: '미니미', channel: '영일크레인 블로그', status: '결재 대기', step: '초안 검수', result: '25톤 크레인 수성구 현장 안전 점검 사례 및 FAQ 5종 작성 완료', review: '키워드 밀도 양호, 현장 사진 3장 첨부됨', history: '12-17 09:30 미니미 상신', opinion: '', date: '12-17' },
+      { id: 'ap2', title: '드쥬르 12월 이벤트 공지 배너 문구', owner: '후니훈', channel: '인스타 · 플레이스', status: '재검토', step: '카피 최종 확인', result: '겨울 보습 왁싱 첫 방문 20% 할인 배너 3종 시안', review: '할인율 표기 크기 확대 반영 완료', history: '12-16 18:10 후니훈 재상신', opinion: '', date: '12-16' },
+      { id: 'ap3', title: '스튜디오 네이버예약 버튼 PR #91 배포', owner: '설탕이', channel: '드쥬르 스튜디오', status: '승인', step: '배포 완료', result: '예약 현황 카드 금액 하단 [네이버예약] 링크 버튼 연결', review: '모바일·PC 정상 동작 확인', history: '12-10 14:20 대표 승인', opinion: '확인 완료, 그대로 배포해 주세요.', date: '12-10' },
+      { id: 'ap4', title: '겨울 왁싱 후기 카드뉴스 6장 구성안', owner: '소규이', channel: '인스타그램', status: '수정요청', step: '기획안 검수', result: '시술 전후 주의사항 6컷 카드뉴스 스토리보드', review: '첫 장 후킹 문구 톤 조정 필요', history: '12-15 11:05 대표 수정요청', opinion: '첫 장 문구를 조금 더 부드럽게 바꿔주세요.', date: '12-15' },
+      { id: 'ap5', title: '1월 정기구독 요금제 전환 검토', owner: '소규이', channel: '업무관리', status: '보류', step: '비용 검토', result: 'AI 툴 연간 결제 전환 시 18% 절감 시뮬레이션', review: '연말 정산 후 재검토 예정', history: '12-14 16:00 대표 보류', opinion: '1월 초에 다시 확인합시다.', date: '12-14' }
+    ],
+    apFilter: 'ALL',
+    apSelectedId: 'ap1',
+    apDrafts: {},
+    workTab: 'ING',
+    workSearch: '',
+    workPeriod: 'all',
+    workItems: [
+      { id: 'w1', title: '드쥬르 스튜디오 2단계 디자인 고도화', ai: 'Gemini', status: '진행중', date: '2026-12-17', bullets: ['문서함·업무현황·고정지출·결재함 화면 통합', '소프트 블러시·민트 세이지 테마 정교화', '불필요 메뉴(드쥬르 예약관리) 정리 완료'], next: '세부 카드 여백·컬러 피드백 반영' },
+      { id: 'w2', title: '크레인 정보성 블로그 초안 #12 검수', ai: '미니미', status: '중요', date: '2026-12-17', bullets: ['수성구 25톤 크레인 현장 안전 체크리스트', '네이버 블로그 발행용 소제목·이미지 배치'], next: '대표님 결재함 최종 승인 대기' },
+      { id: 'w3', title: '12월 예약·매출 시트 자동 연동 점검', ai: '설탕이', status: '진행중', date: '2026-12-16', bullets: ['오늘 예약 4건 중 3건 시트 등록 확인', '네이버예약 36진수 단축링크 정상 동작'], next: '미등록 1건 시트 반영' },
+      { id: 'w4', title: '스튜디오 네이버예약 버튼 연결 · 복구', ai: '설탕이', status: '완료', date: '2026-12-17', bullets: ['PR #91 머지 및 Cloudflare Pages 배포 완료', '예약 카드 하단 [네이버예약] 버튼 확인'], next: '완료' },
+      { id: 'w5', title: '겨울 왁싱 후기 릴스 레퍼런스 수집', ai: '후니훈', status: '수집', date: '2026-12-15', bullets: ['조회수 10만+ 뷰티 릴스 훅 패턴 8건 정리', '자막 폰트·전환 템포 분석'], next: '대본 초안 작성' },
+      { id: 'w6', title: '12월 고정지출·구독 정산표 업데이트', ai: '소규이', status: '대기', date: '2026-12-14', bullets: ['정기지출 5건 및 AI 구독 5건 합산 점검'], next: '세금계산서 대조' },
+      { id: 'w7', title: 'AI 툴 연간 결제 전환 검토', ai: '소규이', status: '보류', date: '2026-12-13', bullets: ['연간 결제 시 18% 비용 절감 추산'], next: '1월 초 재검토' }
+    ],
+    payMode: 'month', // 'month' | 'year'
+    payYear: 2026,
+    payMonth: 12,
+    paySearch: '',
+    payFixed: [
+      { id: 'pf1', name: '드쥬르 매장 임대료', cat: '임대·관리', amount: 650000 },
+      { id: 'pf2', name: '관리비 · 전기 · 수도', cat: '임대·관리', amount: 145000 },
+      { id: 'pf3', name: '왁스 · 스파출라 정기 소모품', cat: '소모품', amount: 220000 },
+      { id: 'pf4', name: '세무 기장료', cat: '세무·운영', amount: 110000 },
+      { id: 'pf5', name: '인터넷 · 매장 통신비', cat: '통신', amount: 48000 }
+    ],
+    paySubs: [
+      { id: 'ps1', name: 'Claude Pro / Team', end: '2026.12.28', amount: 88000 },
+      { id: 'ps2', name: 'Google Workspace + Gemini', end: '2026.12.25', amount: 62000 },
+      { id: 'ps3', name: 'Notion Plus', end: '2026.12.20', amount: 32000 },
+      { id: 'ps4', name: 'Cloudflare / 도메인 유지', end: '2027.03.10', amount: 28000 },
+      { id: 'ps5', name: 'Canva Pro · 캡컷', end: '2026.12.22', amount: 37000 }
+    ],
+    plannerTab: 'todo', // 'todo' | 'plan' | 'sub'
+    todoItems: [
+      { id: 't1', title: '오후 3시 예약 건 시트 매출 등록 확인', body: '네이버예약 입금액과 시트 결제 금액 대조', checked: false },
+      { id: 't2', title: '크레인 블로그 #12 초안 최종 승인', body: '결재함에서 사진 순서 확인 후 승인 버튼 클릭', checked: false },
+      { id: 't3', title: '12월 소모품 재고 파악 및 발주', body: '하드왁스 2통, 진정젤 3개 추가 주문 필요', checked: false }
+    ],
+    planItems: [
+      { id: 'pl1', start: '12/17', end: '12/17', title: '스튜디오 디자인 개편 2차 리뷰', checked: false },
+      { id: 'pl2', start: '12/18', end: '12/19', title: '수성구 현장 25톤 크레인 배차 및 촬영', checked: false },
+      { id: 'pl3', start: '12/20', end: '12/21', title: '겨울 이벤트 인스타 공지 발행', checked: false }
+    ],
+    salesCards: [
+      { id: 'sc1', group: 'today', time: '11:00', name: '김*연', service: '브라질리언 올누드', amount: 110000, status: '등록완료', naver: true, memo: '첫 방문 · 진정팩 추가' },
+      { id: 'sc2', group: 'today', time: '14:00', name: '이*서', service: '풀페이스 왁싱', amount: 90000, status: '등록완료', naver: true, memo: '재방문 고객' },
+      { id: 'sc3', group: 'today', time: '15:30', name: '최*아', service: '브라질리언 + 겨드랑이', amount: 120000, status: '예약 확정', naver: true, memo: '시트 매출 미등록 — 확인 필요' },
+      { id: 'sc4', group: 'today', time: '17:00', name: '박*지', service: '눈썹 · 인중 왁싱', amount: 60000, status: '등록완료', naver: false, memo: '전화 예약' },
+      { id: 'sc5', group: 'next', time: '내일 13:00', name: '정*현', service: '바디 하프 왁싱', amount: 95000, status: '예약 확정', naver: true, memo: '네이버예약 선결제' }
+    ],
+    brain: {
+      mode: 'map',       // 'map' | 'tree' | 'list'
+      dim: '2d',         // '2d' | '3d'
+      source: 'all',     // 'all' | 'notion' | 'github' | 'drive'
+      query: '',
+      selectedId: 'n_router',
+      full: false,
+      linkFormOpen: false,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      rotY: 0.25,
+      collapsedGroups: {},
+      nodes: [
+        { id: 'n_router', title: 'second-brain/AGENTS.md', source: 'github', cluster: 'HUB', type: 'guide', path: 'second-brain/AGENTS.md', updated: '2026-12-16', domain: '길잡이 라우터', body: '드쥬르 플로우 스튜디오 세컨드 브레인 전체 문서의 길잡이 라우터입니다. 노션 WORKSPACE, 콘텐츠 라이브러리, 영일크레인, GitHub BMAD·스킬, Google Drive 문서를 하나의 지식 지도로 연결합니다.' },
+        { id: 'n_ws_db', title: 'WORKSPACE 업무 DB', source: 'notion', cluster: 'WORKSPACE', type: 'database', path: 'Notion / WORKSPACE', updated: '2026-12-17', domain: '드쥬르왁싱', body: '예약·매출, 고정지출, 주간 플래너, 결재함이 연동되는 핵심 운영 데이터베이스입니다.' },
+        { id: 'n_ws_1', title: '스튜디오 네이버예약 버튼 연결 기록', source: 'notion', cluster: 'WORKSPACE', type: 'work', status: '완료', path: 'Notion / WORKSPACE / 예약·매출', updated: '2026-12-10', domain: '드쥬르왁싱', body: '구글 캘린더 일정 설명의 /n#코드를 읽어 예약 현황 카드 금액 아래 [네이버예약] 버튼을 표시합니다. PR #91 배포 완료.' },
+        { id: 'n_ws_2', title: '12월 고정지출·구독 정산 기준', source: 'notion', cluster: 'WORKSPACE', type: 'doc', path: 'Notion / WORKSPACE / 고정지출', updated: '2026-12-15', domain: '업무관리', body: '임대료, 소모품 정기배송, AI 구독(Claude/Gemini/Notion/Cloudflare) 항목을 월별 합산합니다.' },
+        { id: 'n_ct_db', title: 'CONTENT LIBRARY', source: 'notion', cluster: 'CONTENT', type: 'database', path: 'Notion / CONTENT LIBRARY', updated: '2026-12-16', domain: '콘텐츠', body: '브랜드 블로그 원고, 인스타 후기 레퍼런스, 릴스·캐러셀 기획안이 모이는 콘텐츠 허브입니다.' },
+        { id: 'n_ct_1', title: '겨울철 왁싱 후기 카드뉴스 레퍼런스', source: 'notion', cluster: 'CONTENT', type: 'doc', path: 'Notion / CONTENT / 레퍼런스 DB', updated: '2026-12-14', domain: '콘텐츠', body: '보습·진정 케어 중심의 6장 캐러셀 구성안과 첫 장 후킹 카피 레퍼런스 12종 정리.' },
+        { id: 'n_ai_1', title: 'AI 업무 일지 (설탕이·미니미)', source: 'notion', cluster: 'AILOG', type: 'database', path: 'Notion / AI WORK LOG', updated: '2026-12-17', domain: 'AI·자동화', body: '대표원장 지시사항과 AI 에이전트 작업 상태(수집·대기·진행중·완료)를 실시간 추적하는 업무 일지입니다.' },
+        { id: 'n_yl_1', title: '영일크레인 현장·매출 DB', source: 'notion', cluster: 'CRANE', type: 'database', path: 'Notion / YL CRANE', updated: '2026-12-16', domain: '영일크레인', body: '현장 배차 일정, 작업일지, 세금계산서 매출, 크레인 정보성 블로그 초안을 통합 관리합니다.' },
+        { id: 'n_yl_2', title: '크레인 정보성 블로그 초안 #12', source: 'notion', cluster: 'CRANE', type: 'work', status: '검수대기', path: 'Notion / YL CRANE / 블로그', updated: '2026-12-17', domain: '영일크레인', body: '25톤 크레인 현장 안전 점검 체크리스트와 수성구 작업 사례 초안. 원장님 최종 결재 대기 중.' },
+        { id: 'n_gh_repo', title: 'dejour6399-del/dejour-studio', source: 'github', cluster: 'GITHUB', type: 'repo', path: 'GitHub / main', updated: '2026-12-17', domain: '스튜디오', body: 'Cloudflare Pages로 배포되는 드쥬르 플로우 스튜디오 프론트엔드 및 Pages Functions 저장소 (commit 9a4f21c).' },
+        { id: 'n_gh_skill', title: 'ai-office-tech-strategist 스킬', source: 'github', cluster: 'GITHUB', type: 'skill', path: 'GitHub / skills / strategist.md', updated: '2026-12-12', domain: 'AI·자동화', body: 'Dejour AI OFFICE의 BMAD·GitHub·Syncthing·Orca 아키텍처 호환성을 검토하는 전략 스킬 문서.' },
+        { id: 'n_dr_folder', title: '드쥬르 브랜드 에셋 폴더', source: 'drive', cluster: 'DRIVE', type: 'folder', path: 'Google Drive / Dejour / Brand', updated: '2026-12-15', domain: '브랜드', body: '스튜디오 로고, 소프트 블러시·민트 세이지 컬러 가이드, 매장 사진 원본이 보관된 승인 폴더입니다.' },
+        { id: 'n_dr_pdf', title: '2026 겨울 이벤트 안내서.pdf', source: 'drive', cluster: 'DRIVE', type: 'doc', path: 'Google Drive / Dejour / 2026 겨울 이벤트 안내서.pdf', updated: '2026-12-13', domain: '드쥬르왁싱', body: 'PDF 본문 색인 완료(4쪽). 신규 고객 첫 방문 20% 할인 및 패키지 구성 안내 포함.' }
+      ],
+      edges: [
+        { from: 'n_router', to: 'n_ws_db', kind: 'contains' },
+        { from: 'n_router', to: 'n_ct_db', kind: 'contains' },
+        { from: 'n_router', to: 'n_ai_1', kind: 'contains' },
+        { from: 'n_router', to: 'n_yl_1', kind: 'contains' },
+        { from: 'n_router', to: 'n_gh_repo', kind: 'contains' },
+        { from: 'n_router', to: 'n_dr_folder', kind: 'contains' },
+        { from: 'n_ws_db', to: 'n_ws_1', kind: 'contains' },
+        { from: 'n_ws_db', to: 'n_ws_2', kind: 'contains' },
+        { from: 'n_ct_db', to: 'n_ct_1', kind: 'contains' },
+        { from: 'n_yl_1', to: 'n_yl_2', kind: 'contains' },
+        { from: 'n_gh_repo', to: 'n_gh_skill', kind: 'contains' },
+        { from: 'n_dr_folder', to: 'n_dr_pdf', kind: 'contains' },
+        { from: 'n_ws_1', to: 'n_gh_repo', kind: 'references' },
+        { from: 'n_yl_2', to: 'n_ct_db', kind: 'references' },
+        { from: 'n_ws_1', to: 'n_ai_1', kind: 'manual', rel: '상위 업무', tags: ['예약연동'], memo: 'PR #91 배포 후 AI 업무 일지 확인' }
+      ]
+    },
+    toast: ''
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    state.toast = msg;
+    render();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      state.toast = '';
+      render();
+    }, 2200);
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getCounts() {
+    return {
+      cal: state.events.length,
+      todo: state.projects.filter(p => p.status !== '완료').length,
+      res: state.events.filter(e => e.cat === 'res').length,
+      pay: 8,
+      work: state.aiLogs.filter(a => a.status !== '완료').length,
+      approve: state.approvals.length,
+      blog: 6,
+      ref: 24,
+      yl: 4,
+      ylblog: 3
+    };
+  }
+
+  function getKpis() {
+    const ws = state.workspace;
+    const ingWork = state.aiLogs.filter(a => a.status === '진행중' || a.status === '대기').length;
+    const pendingAp = state.approvals.length;
+    const openProj = state.projects.filter(p => p.status !== '완료').length;
+    const defs = {
+      dejour: {
+        k1: { id: 'k1', cls: 'is-lav', name: '진행 중 업무', val: `${ingWork}건`, sub: '중요 1 · 진행중 ' + ingWork, page: 'work' },
+        k2: { id: 'k2', cls: 'is-yellow', name: '결재 대기', val: `${pendingAp}건`, sub: '대기 1 · 검토 1', page: 'approve' },
+        k3: { id: 'k3', cls: 'is-pink', name: '예약 · 매출', val: '4건 · 38만원', sub: '시트 등록 3 / 4', page: 'appsheet' },
+        k4: { id: 'k4', cls: 'is-mint', name: '남은 할 일', val: `${openProj}건`, sub: '마감 지남 1 · 오늘 2', page: 'planner' },
+        k5: { id: 'k5', cls: 'is-sky', name: '고정지출', val: '142만원', sub: '정기지출 / 구독중', page: 'payment' }
+      },
+      content: {
+        c1: { id: 'c1', cls: 'is-pink', name: '수집 레퍼런스', val: '24건', sub: '브랜드 · 후기 · 인스타', page: 'refdb' },
+        c2: { id: 'c2', cls: 'is-yellow', name: '콘텐츠 결재 대기', val: `${pendingAp}건`, sub: '대기 1 · 검토 1', page: 'approve' },
+        c3: { id: 'c3', cls: 'is-lav', name: '블로그 발행 관리', val: '6건', sub: '브랜드 · 서브 초안', page: 'blog' },
+        c4: { id: 'c4', cls: 'is-mint', name: '릴스 · 캐러셀', val: '3건', sub: '대본 · 카드뉴스', page: 'reels' },
+        c5: { id: 'c5', cls: 'is-sky', name: '키워드 주간 조사', val: '82개', sub: '지역 × 왁싱 순위', page: 'ranking' }
+      },
+      crane: {
+        y1: { id: 'y1', cls: 'is-yellow', name: '이번 달 매출', val: '1,240만원', sub: '작업 11일 · 세금계산서', page: 'ylstudio' },
+        y2: { id: 'y2', cls: 'is-pink', name: '진행 중 현장', val: '4건', sub: '원본 2 · 초안 2', page: 'ylstudio' },
+        y3: { id: 'y3', cls: 'is-sky', name: '제작 중 정보성', val: '3건', sub: '완료 5 · 전체 8', page: 'crane_blog' },
+        y4: { id: 'y4', cls: 'is-mint', name: '남은 할 일', val: '3건', sub: '영일 크레인 업무', page: 'ylstudio' },
+        y5: { id: 'y5', cls: 'is-lav', name: '예정 일정', val: '2건', sub: '예정 2 · 완료 9', page: 'ylstudio' }
+      }
+    };
+    return state.kpiOrder[ws].map(id => defs[ws][id]);
+  }
+
+  function getBriefing() {
+    if (state.workspace === 'content') {
+      return {
+        alerts: [
+          { text: '결재 대기 콘텐츠 원고', count: state.approvals.length + '건', page: 'approve' },
+          { text: '브랜드 블로그 발행 예정', count: '2건', page: 'blog' },
+          { text: '이번 주 수집 레퍼런스 DB', count: '24건', page: 'refdb' }
+        ],
+        lines: [
+          '① 결재 대기 중인 콘텐츠 2건이 검수를 기다리고 있습니다.',
+          '② 브랜드 블로그 겨울 케어 시리즈 초안 2편이 작성 완료되었습니다.',
+          '③ 인스타 레퍼런스 DB에 신규 후기 포맷 4건이 추가되었습니다.',
+          '④ 대구 수성구 왁싱 핵심 키워드 82개 주간 추적이 정상입니다.'
+        ]
+      };
+    }
+    if (state.workspace === 'crane') {
+      return {
+        alerts: [
+          { text: '작업 완료 후 포스팅 밀린 현장', count: '2건', page: 'ylstudio' },
+          { text: '정보성 블로그 초안 검수 대기', count: '1건', page: 'crane_blog' },
+          { text: '내일 오전 배차 예정 일정', count: '1건', page: 'ylstudio' }
+        ],
+        lines: [
+          '① 이번 달 누적 크레인 매출은 1,240만원(작업 11일)입니다.',
+          '② 완료된 현장 중 사진 포스팅 대기 건이 2건 남아 있습니다.',
+          '③ 크레인 정보성 원고 #12 초안이 원장님 검수를 대기 중입니다.',
+          '④ 내일 10:00 수성구 25톤 크레인 배차 일정이 예정돼 있습니다.'
+        ]
+      };
+    }
+    return {
+      alerts: [
+        { text: '시트 매출 미등록 예약', count: '1건', page: 'appsheet' },
+        { text: '결재함 확인 대기 항목', count: state.approvals.length + '건', page: 'approve' },
+        { text: 'AI 업무 일지 확인 대기', count: state.aiLogs.filter(a => a.status === '대기').length + '건', page: 'work' }
+      ],
+      lines: [
+        '① 오늘 예약 4건(38만원) 중 3건이 시트에 등록 완료되었습니다.',
+        '② 결재함에서 크레인 블로그 초안 등 2건이 승인을 기다립니다.',
+        '③ 남은 할 일 5건 중 오늘 마감 예정 항목은 2건입니다.',
+        '④ 12월 고정지출·구독 합계는 142만원으로 집계되었습니다.'
+      ]
+    };
+  }
+
+  function statusClass(s) {
+    if (s === '진행중') return 'st-ing';
+    if (s === '검수대기') return 'st-wait';
+    if (s === '완료') return 'st-done';
+    return 'st-hold';
+  }
+
+  function nextStatus(s) {
+    const seq = ['진행중', '검수대기', '보류', '완료'];
+    return seq[(seq.indexOf(s) + 1) % seq.length];
+  }
+
+  function renderSidebar() {
+    const counts = getCounts();
+    const menus = WS_MENUS[state.workspace];
+    const logoText = state.workspace === 'crane' ? 'YL' : (state.brand.logoText || 'D');
+    return `
+      <aside class="dj-sb ${state.mobileMenuOpen ? 'is-mobile-open' : ''}">
+        <div class="dj-sb-brand">
+          <button class="dj-sb-brand-left" data-action="open-drawer" data-mode="brand" title="브랜드 설정 열기">
+            <div class="dj-sb-logo">${esc(logoText)}</div>
+            <div class="dj-sb-brand-meta">
+              <div class="dj-sb-brand-name">${esc(state.brand.name)}</div>
+              <div class="dj-sb-brand-sub">${esc(state.brand.sub)}</div>
+            </div>
+          </button>
+          <button class="dj-sb-brand-btn" data-action="toggle-sb" title="사이드바 접기">
+            <i data-lucide="panel-left-close" width="16" height="16"></i>
+          </button>
+        </div>
+
+        <div class="dj-biz-switch" role="tablist">
+          ${WORKSPACES.map(w => `
+            <button class="dj-biz-btn ${state.workspace === w.id ? 'is-active' : ''}" data-action="set-ws" data-ws="${w.id}">
+              ${w.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="dj-sb-navwrap">
+          <div class="dj-nav-sec">메뉴 (드래그 순서 변경)</div>
+          <div id="nav-list">
+            ${menus.map(m => `
+              <button class="dj-nav ${state.page === m.id ? 'is-active' : ''}" draggable="true" data-nav-id="${m.id}" data-action="go" data-page="${m.id}">
+                <i data-lucide="${m.icon}" width="16" height="16"></i>
+                <span class="dj-nav__label">${m.label}</span>
+                ${m.countKey ? `<span class="dj-nav__count">${counts[m.countKey] ?? 0}</span>` : ''}
+                ${m.badge ? `<span class="dj-nav__badge">${m.badge}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="dj-nav-sec" style="margin-top:6px;">
+            <button style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--subtle);" data-action="toggle-hidden">
+              <i data-lucide="${state.hiddenOpen ? 'chevron-down' : 'chevron-right'}" width="13" height="13"></i>
+              숨긴 메뉴 (${HIDDEN_MENUS.length})
+            </button>
+          </div>
+          ${state.hiddenOpen ? HIDDEN_MENUS.map(m => `
+            <button class="dj-nav ${state.page === m.id ? 'is-active' : ''}" data-action="go" data-page="${m.id}">
+              <i data-lucide="${m.icon}" width="15" height="15"></i>
+              <span class="dj-nav__label">${m.label}</span>
+            </button>
+          `).join('') : ''}
+        </div>
+
+        <div class="dj-sb__foot">
+          <button class="dj-nav" data-action="open-drawer" data-mode="library">
+            <i data-lucide="layout-grid" width="16" height="16"></i>
+            <span class="dj-nav__label">모듈 보관함</span>
+          </button>
+          <button class="dj-nav ${state.page === 'settings' ? 'is-active' : ''}" data-action="go" data-page="settings">
+            <i data-lucide="settings" width="16" height="16"></i>
+            <span class="dj-nav__label">설정</span>
+          </button>
+        </div>
+      </aside>
+    `;
+  }
+
+  function renderTopbar() {
+    const q = state.searchQuery.trim().toLowerCase();
+    let searchResults = [];
+    if (q) {
+      searchResults = [
+        ...state.projects.filter(p => p.title.toLowerCase().includes(q)).map(p => ({ type: '프로젝트', title: p.title, page: 'home' })),
+        ...state.aiLogs.filter(a => a.title.toLowerCase().includes(q)).map(a => ({ type: '업무일지', title: a.title, page: 'work' })),
+        ...state.events.filter(e => e.title.toLowerCase().includes(q)).map(e => ({ type: '일정', title: e.title, page: 'calendar' }))
+      ].slice(0, 6);
+    }
+    return `
+      <header class="dj-topbar">
+        <div class="dj-topbar-left">
+          <button class="dj-icon-btn" data-action="toggle-sb" title="사이드바 열기/접기">
+            <i data-lucide="menu" width="17" height="17"></i>
+          </button>
+          <div class="dj-top-search">
+            <i data-lucide="search" width="15" height="15" class="dj-top-search__ico"></i>
+            <input id="global-search" type="text" placeholder="업무, 프로젝트, 예약, 문서 통합 검색..." value="${esc(state.searchQuery)}" />
+            <span class="dj-top-search__kbd">⌘K</span>
+            ${state.searchFocused && q ? `
+              <div class="dj-search-pop">
+                ${searchResults.length ? searchResults.map(r => `
+                  <button class="dj-search-item" data-action="go" data-page="${r.page}">
+                    <span>${esc(r.title)}</span>
+                    <span class="s2-pill-cat">${r.type}</span>
+                  </button>
+                `).join('') : '<div style="padding:10px;font-size:12.5px;color:var(--muted);">검색 결과가 없습니다.</div>'}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="dj-topbar-right">
+          <button class="dj-pill-btn" data-action="go" data-page="brain">
+            <i data-lucide="book-open" width="14" height="14"></i>
+            <span class="hide-sm">문서 보기 3/3</span>
+          </button>
+          <button class="dj-agentbtn" data-action="open-drawer" data-mode="bot">
+            <i data-lucide="sparkles" width="14" height="14"></i>
+            <span>CEO 비서봇</span>
+          </button>
+          <button class="dj-icon-btn" data-action="toggle-pop" data-pop="quick" title="빠른 작업">
+            <i data-lucide="plus" width="16" height="16"></i>
+          </button>
+          <button class="dj-icon-btn" data-action="toggle-pop" data-pop="notif" title="알림">
+            <i data-lucide="bell" width="16" height="16"></i>
+            <span class="dj-notif-dot"></span>
+          </button>
+          <button class="dj-themetoggle" data-action="toggle-theme" title="테마 전환 (소프트 블러시 ↔ 민트 세이지)">
+            <span class="dj-themedot"></span>
+          </button>
+        </div>
+      </header>
+    `;
+  }
+
+  function renderCalendarModule() {
+    const days = [
+      { offset: 0, label: '목', num: '17', today: true },
+      { offset: 1, label: '금', num: '18', today: false },
+      { offset: 2, label: '토', num: '19', today: false },
+      { offset: 3, label: '일', num: '20', today: false },
+      { offset: 4, label: '월', num: '21', today: false },
+      { offset: 5, label: '화', num: '22', today: false },
+      { offset: 6, label: '수', num: '23', today: false }
+    ];
+    const filteredEvents = state.events.filter(e => {
+      if (state.workspace === 'crane') return e.cat === 'crane';
+      return state.calFilters[e.cat];
+    });
+
+    const filterBtns = state.workspace === 'crane'
+      ? [{ id: 'crane', label: 'CRANE', color: '#4f8f6d' }]
+      : [
+          { id: 'res', label: '예약', color: '#de6b98' },
+          { id: 'plan', label: '일정', color: '#d4a100' },
+          { id: 'proj', label: '프로젝트', color: '#7c5cd6' },
+          { id: 'crane', label: 'CRANE', color: '#3b9c72' }
+        ];
+
+    return `
+      <section class="s2-mod">
+        <div class="s2-mod-head">
+          <div class="s2-mod-title">
+            <i data-lucide="calendar" width="16" height="16"></i>
+            <span>통합 캘린더</span>
+          </div>
+          <div class="s2-mod-right">
+            <button class="dj-pill-btn" style="height:28px;font-size:12px;" data-action="toggle-cal-add">
+              ＋ 일정 추가
+            </button>
+            <div class="s2-cal-mode">
+              <button class="${state.calMode === 'week' ? 'is-active' : ''}" data-action="set-cal-mode" data-mode="week">주</button>
+              <button class="${state.calMode === 'month' ? 'is-active' : ''}" data-action="set-cal-mode" data-mode="month">월</button>
+              <button class="${state.calMode === 'list' ? 'is-active' : ''}" data-action="set-cal-mode" data-mode="list">목록</button>
+            </div>
+          </div>
+        </div>
+        <div class="s2-mod-body">
+          <div class="s2-cal-head">
+            <div class="s2-cal-nav">
+              <span class="s2-cal-range">2026년 12월 17일 ~ 23일</span>
+              <button class="dj-pill-btn" style="height:27px;padding:0 9px;font-size:12px;" data-action="toast" data-msg="오늘(12월 17일) 기준으로 표시 중입니다.">오늘</button>
+            </div>
+            <div class="s2-cal-filters">
+              ${filterBtns.map(f => `
+                <button class="s2-cflt ${state.calFilters[f.id] ? 'is-on' : ''}" data-action="toggle-cal-flt" data-cat="${f.id}">
+                  <span class="s2-dot" style="background:${f.color};"></span>${f.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${state.calAddOpen ? `
+            <form id="cal-add-form" class="s2-cal-pillbar">
+              <select id="cal-new-cat">
+                <option value="plan">일정</option>
+                <option value="res">예약</option>
+                <option value="proj">프로젝트</option>
+                <option value="crane">크레인</option>
+              </select>
+              <select id="cal-new-day">
+                ${days.map(d => `<option value="${d.offset}">12/${d.num} (${d.label})</option>`).join('')}
+              </select>
+              <input id="cal-new-time" type="time" value="14:00" />
+              <input id="cal-new-title" type="text" placeholder="예: 오후 2시 디자인 리뷰 · Enter 등록" style="flex:1;min-width:180px;" required />
+              <button type="submit" class="s2-btn-primary" style="height:32px;">등록 ↑</button>
+              <button type="button" class="dj-pill-btn" style="height:32px;" data-action="toggle-cal-add">×</button>
+            </form>
+          ` : ''}
+
+          ${state.calMode === 'list' ? `
+            <div class="s2-cal-list">
+              ${days.map(d => {
+                const evs = filteredEvents.filter(e => e.dayOffset === d.offset);
+                if (!evs.length) return '';
+                return `
+                  <div class="s2-cal-lrow">
+                    <div class="s2-cal-ldate">12월 ${d.num}일 (${d.label}) ${d.today ? '<span class="s2-ai-badge">오늘</span>' : ''}</div>
+                    <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+                      ${evs.map(e => `
+                        <div class="s2-cal-ev cat-${e.cat}" data-action="toggle-ev-done" data-id="${e.id}">
+                          <span style="${e.done ? 'text-decoration:line-through;opacity:0.55;' : ''}"><strong>${e.time}</strong> · ${esc(e.title)}</span>
+                          <button data-action="del-ev" data-id="${e.id}" title="삭제">×</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="s2-cal-week">
+              ${days.map(d => {
+                const evs = filteredEvents.filter(e => e.dayOffset === d.offset);
+                return `
+                  <div class="s2-cal-col ${d.today ? 'is-today' : ''}">
+                    <div class="s2-cal-dayhead">
+                      <span style="${d.label === '일' ? 'color:#d94862;' : ''}">${d.num}일 (${d.label}) ${d.today ? '· 오늘' : ''}</span>
+                      <button style="color:var(--muted);font-weight:700;" data-action="toggle-cal-add" title="일정 추가">＋</button>
+                    </div>
+                    ${evs.map(e => `
+                      <div class="s2-cal-ev cat-${e.cat}" data-action="toggle-ev-done" data-id="${e.id}">
+                        <span style="${e.done ? 'text-decoration:line-through;opacity:0.55;' : ''}"><strong>${e.time}</strong> ${esc(e.title)}</span>
+                        <button data-action="del-ev" data-id="${e.id}" title="삭제">×</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderHome() {
+    const wsObj = WORKSPACES.find(w => w.id === state.workspace);
+    const kpis = getKpis();
+    const brief = getBriefing();
+    const aiFiltered = state.aiLogs.filter(a => state.aiPeriod === 'all' || a.period === state.aiPeriod);
+    const projFiltered = state.projects.filter(p => {
+      if (state.projStatus !== '전체' && p.status !== state.projStatus) return false;
+      if (state.projSearch.trim() && !p.title.toLowerCase().includes(state.projSearch.trim().toLowerCase())) return false;
+      return true;
+    });
+
+    return `
+      <div class="s2-home">
+        <div class="s2-head">
+          <div>
+            <div class="s2-date">2026년 12월 17일 목요일 · ${state.theme === 'blush' ? '소프트 블러시' : '민트 세이지'} 테마</div>
+            <h1 class="s2-title">${wsObj.homeTitle}</h1>
+          </div>
+          <div class="s2-head-actions">
+            <button class="dj-pill-btn" data-action="toast" data-msg="현재 미리보기 데이터를 새로고침했습니다.">
+              <i data-lucide="refresh-cw" width="14" height="14"></i>
+              <span>새로고침</span>
+            </button>
+            <button class="dj-pill-btn" data-action="open-drawer" data-mode="library">
+              <i data-lucide="plus" width="14" height="14"></i>
+              <span>모듈 추가</span>
+            </button>
+          </div>
+        </div>
+
+        ${state.homeModules.kpi ? `
+          <div class="s2-kpi-grid" id="kpi-grid">
+            ${kpis.map(k => `
+              <div class="s2-kpi ${k.cls}" draggable="true" data-kpi-id="${k.id}">
+                <div class="s2-kpi-top">
+                  <button class="s2-kpi-name" data-action="go" data-page="${k.page}">
+                    <span>${k.name}</span>
+                    <i data-lucide="arrow-up-right" width="13" height="13"></i>
+                  </button>
+                  <i data-lucide="grip-vertical" width="13" height="13" style="opacity:0.45;"></i>
+                </div>
+                <div class="s2-kpi-val">${k.val}</div>
+                <div class="s2-kpi-line1">${k.sub}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="s2-row-mid">
+          ${state.homeModules.alerts ? `
+            <section class="s2-mod">
+              <div class="s2-mod-head">
+                <div class="s2-mod-title">
+                  <i data-lucide="folder" width="16" height="16"></i>
+                  <span>브리핑</span>
+                </div>
+              </div>
+              <div class="s2-mod-body">
+                <div class="s2-alert-list">
+                  ${brief.alerts.map(a => `
+                    <button class="s2-alert-item" data-action="go" data-page="${a.page}">
+                      <span>${a.text}</span>
+                      <span class="s2-alert-pill">${a.count}</span>
+                    </button>
+                  `).join('')}
+                </div>
+                <div class="s2-brief-box">
+                  <div class="s2-brief-title">아침 자동 요약 (AI 토큰 0원)</div>
+                  ${brief.lines.map(l => `<div class="s2-brief-line">${l}</div>`).join('')}
+                </div>
+              </div>
+            </section>
+          ` : ''}
+
+          ${state.homeModules.brief ? `
+            <section class="s2-mod">
+              <div class="s2-mod-head">
+                <div class="s2-mod-title">
+                  <i data-lucide="archive" width="16" height="16"></i>
+                  <span>업무 현황</span>
+                </div>
+                <div class="s2-mod-right">
+                  <select class="s2-select" id="ai-period-sel">
+                    <option value="all" ${state.aiPeriod === 'all' ? 'selected' : ''}>전체</option>
+                    <option value="today" ${state.aiPeriod === 'today' ? 'selected' : ''}>오늘</option>
+                    <option value="week" ${state.aiPeriod === 'week' ? 'selected' : ''}>이번 주</option>
+                    <option value="month" ${state.aiPeriod === 'month' ? 'selected' : ''}>이번 달</option>
+                  </select>
+                </div>
+              </div>
+              <div class="s2-mod-body">
+                <div class="s2-ailog-list">
+                  ${aiFiltered.map(a => `
+                    <div class="s2-ailog-item">
+                      <div class="s2-ailog-info">
+                        <div class="s2-ailog-title">${esc(a.title)}</div>
+                        <div class="s2-ailog-meta">${a.ai} · ${a.field}</div>
+                      </div>
+                      <select class="s2-select" data-ai-status-id="${a.id}">
+                        ${['수집', '대기', '진행중', '보류', '완료', '실패'].map(st => `
+                          <option value="${st}" ${a.status === st ? 'selected' : ''}>${st}</option>
+                        `).join('')}
+                      </select>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </section>
+          ` : ''}
+
+          ${state.homeModules.todos ? `
+            <section class="s2-mod">
+              <div class="s2-mod-head">
+                <div class="s2-mod-title">
+                  <i data-lucide="crown" width="16" height="16"></i>
+                  <span>진행중인 프로젝트</span>
+                </div>
+                <div class="s2-mod-right">
+                  <button class="dj-pill-btn" style="height:28px;font-size:12px;" data-action="toggle-proj-quick">＋ 추가</button>
+                </div>
+              </div>
+              <div class="s2-mod-body">
+                <div class="s2-proj-toolbar">
+                  <div class="s2-proj-search">
+                    <i data-lucide="search" width="13" height="13"></i>
+                    <input id="proj-search-inp" type="text" placeholder="프로젝트 검색" value="${esc(state.projSearch)}" />
+                  </div>
+                  <div class="s2-proj-stabs">
+                    ${['전체', '진행중', '검수대기', '완료', '보류'].map(st => `
+                      <button class="s2-stab ${state.projStatus === st ? 'is-active' : ''}" data-action="set-proj-status" data-st="${st}">${st}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                ${state.projQuickOpen ? `
+                  <form id="proj-add-form" class="s2-todo-quick">
+                    <input id="proj-new-title" type="text" placeholder="새 프로젝트 제목 입력..." required />
+                    <button type="submit" class="s2-btn-primary">추가</button>
+                    <button type="button" class="dj-pill-btn" data-action="toggle-proj-quick">×</button>
+                  </form>
+                ` : ''}
+
+                <table class="s2-todo-tbl">
+                  <thead>
+                    <tr>
+                      <th>Projects</th>
+                      <th style="width:92px;text-align:center;">Status</th>
+                      <th style="width:82px;text-align:center;">Tag</th>
+                      <th style="width:30px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${projFiltered.map(p => `
+                      <tr>
+                        <td>
+                          <span class="s2-ai-badge">${esc(p.ai)}</span>
+                          <span style="font-weight:600;">${esc(p.title)}</span>
+                        </td>
+                        <td style="text-align:center;">
+                          <button class="s2-pill-stat ${statusClass(p.status)}" data-action="cycle-proj-st" data-id="${p.id}" title="클릭해 상태 변경">${p.status}</button>
+                        </td>
+                        <td style="text-align:center;">
+                          <span class="s2-pill-cat">${esc(p.tag)}</span>
+                        </td>
+                        <td style="text-align:center;">
+                          <button style="color:var(--subtle);font-size:15px;" data-action="del-proj" data-id="${p.id}" title="삭제">×</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ` : ''}
+        </div>
+
+        ${state.homeModules.calendar ? renderCalendarModule() : ''}
+      </div>
+    `;
+  }
+
+  function markText(text, q) {
+    const safe = esc(text);
+    if (!q || !q.trim()) return safe;
+    const escapedQ = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="sb-mark">$1</mark>');
+  }
+
+  const SB_CLUSTER_META = {
+    HUB:       { label: '길잡이 라우터', color: '#de6b98', angle: 0, dist: 0 },
+    WORKSPACE: { label: 'WORKSPACE',    color: '#d97706', angle: -Math.PI * 0.78, dist: 145 },
+    CONTENT:   { label: 'CONTENT',      color: '#ec4899', angle: -Math.PI * 0.25, dist: 145 },
+    DRIVE:     { label: 'GOOGLE DRIVE', color: '#2563eb', angle: Math.PI * 0.12,  dist: 150 },
+    CRANE:     { label: 'YL CRANE',     color: '#059669', angle: Math.PI * 0.48,  dist: 145 },
+    AILOG:     { label: 'AI WORK LOG',  color: '#7c3aed', angle: Math.PI * 0.85,  dist: 145 },
+    GITHUB:    { label: 'GITHUB',       color: '#334155', angle: -Math.PI * 0.5,  dist: 150 }
+  };
+
+  function getFilteredBrainNodes() {
+    const b = state.brain;
+    const q = b.query.trim().toLowerCase();
+    return b.nodes.filter(n => {
+      if (b.source !== 'all' && n.source !== b.source) return false;
+      if (q && !(n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q) || n.path.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+
+  function renderBrainPage() {
+    const b = state.brain;
+    const nodes = getFilteredBrainNodes();
+    const sel = b.nodes.find(n => n.id === b.selectedId) || null;
+    const nNotion = b.nodes.filter(n => n.source === 'notion').length;
+    const nGit = b.nodes.filter(n => n.source === 'github').length;
+    const nDrive = b.nodes.filter(n => n.source === 'drive').length;
+    const nManual = b.edges.filter(e => e.kind === 'manual').length;
+
+    const srcLabels = { notion: '노션', github: 'GitHub', drive: 'Drive' };
+    const typeIcons = { guide: 'compass', database: 'database', repo: 'git-branch', folder: 'folder', skill: 'sparkles', work: 'check-square', doc: 'file-text' };
+
+    let stageHtml = '';
+    if (b.mode === 'map') {
+      stageHtml = `
+        <div class="sb-canvas-wrap" id="sb-canvas-wrap">
+          <canvas id="sb-canvas" class="sb-canvas"></canvas>
+          <div class="sb-map-ctrls">
+            <button class="dj-icon-btn" style="width:28px;height:28px;" data-action="sb-zoom" data-delta="0.15" title="확대">＋</button>
+            <button class="dj-icon-btn" style="width:28px;height:28px;" data-action="sb-zoom" data-delta="-0.15" title="축소">－</button>
+            <button class="dj-icon-btn" style="width:28px;height:28px;font-size:11px;font-weight:700;" data-action="sb-reset-view" title="시점 초기화">0</button>
+          </div>
+          <div id="sb-tip" class="sb-tip" style="display:none;"></div>
+        </div>
+        <div class="sb-legend">
+          <div class="sb-legend-items">
+            <span><span class="sb-legend-dot" style="background:#de6b98;"></span>길잡이</span>
+            <span><span class="sb-legend-dot" style="background:#d97706;"></span>WORKSPACE</span>
+            <span><span class="sb-legend-dot" style="background:#ec4899;"></span>CONTENT</span>
+            <span><span class="sb-legend-dot" style="background:#7c3aed;"></span>AI WORK LOG</span>
+            <span><span class="sb-legend-dot" style="background:#059669;"></span>YL CRANE</span>
+            <span><span class="sb-legend-dot" style="background:#334155;"></span>GITHUB</span>
+            <span><span class="sb-legend-dot" style="background:#2563eb;"></span>DRIVE</span>
+          </div>
+          <span>노드 클릭: 상세 패널 · 드래그: ${b.dim === '3d' ? '3D 회전' : '이동'} · 금색 점선: 대표 직접 연결</span>
+        </div>
+      `;
+    } else if (b.mode === 'tree') {
+      const grouped = {};
+      nodes.forEach(n => {
+        if (!grouped[n.cluster]) grouped[n.cluster] = [];
+        grouped[n.cluster].push(n);
+      });
+      stageHtml = `
+        <div class="sb-treeview">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-size:12.5px;font-weight:700;color:var(--muted);">총 ${nodes.length}개 항목 · 분야별 계층 트리</span>
+            <button class="dj-pill-btn" style="height:28px;font-size:12px;" data-action="sb-collapse-all">모두 접기/펼치기</button>
+          </div>
+          ${Object.keys(grouped).map(cl => {
+            const meta = SB_CLUSTER_META[cl] || { label: cl, color: '#888' };
+            const collapsed = !!b.collapsedGroups[cl];
+            return `
+              <div class="sb-tree-group">
+                <div class="sb-tree-head">
+                  <button style="display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;" data-action="sb-toggle-grp" data-grp="${cl}">
+                    <span class="sb-legend-dot" style="background:${meta.color};"></span>
+                    <span>${meta.label}</span>
+                    <span class="s2-pill-cat">${collapsed ? '+ ' + grouped[cl].length : '− ' + grouped[cl].length}</span>
+                  </button>
+                </div>
+                ${!collapsed ? `
+                  <div class="sb-tree-cards">
+                    ${grouped[cl].map(n => `
+                      <div class="sb-card ${b.selectedId === n.id ? 'is-selected' : ''}" data-action="sb-select" data-id="${n.id}">
+                        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                          <i data-lucide="${typeIcons[n.type] || 'file-text'}" width="15" height="15" style="color:${meta.color};flex-shrink:0;"></i>
+                          <div style="min-width:0;">
+                            <div class="sb-card-title">${markText(n.title, b.query)}</div>
+                            <div class="sb-card-sub">${srcLabels[n.source]} · ${n.updated}</div>
+                          </div>
+                        </div>
+                        <i data-lucide="eye" width="14" height="14" style="color:var(--muted);flex-shrink:0;"></i>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      const sorted = [...nodes].sort((a, z) => z.updated.localeCompare(a.updated));
+      stageHtml = `
+        <div class="sb-list">
+          <table>
+            <thead>
+              <tr>
+                <th>제목</th>
+                <th style="width:90px;">출처</th>
+                <th>상태 · 경로</th>
+                <th style="width:100px;">수정</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sorted.map(n => `
+                <tr class="${b.selectedId === n.id ? 'is-selected' : ''}" data-action="sb-select" data-id="${n.id}">
+                  <td style="font-weight:700;">${markText(n.title, b.query)}</td>
+                  <td><span class="s2-pill-cat">${srcLabels[n.source]}</span></td>
+                  <td style="color:var(--muted);font-size:12px;">${n.status ? `<strong>[${n.status}]</strong> ` : ''}${esc(n.path)}</td>
+                  <td style="color:var(--muted);font-size:12px;">${n.updated}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    let panelHtml = '';
+    if (sel) {
+      const outEdges = b.edges.filter(e => e.from === sel.id);
+      const inEdges = b.edges.filter(e => e.to === sel.id);
+      const manualEdges = b.edges.filter(e => e.kind === 'manual' && (e.from === sel.id || e.to === sel.id));
+      const otherNodes = b.nodes.filter(n => n.id !== sel.id);
+
+      panelHtml = `
+        <aside class="sb-panel">
+          <div class="sb-panel-head">
+            <div style="min-width:0;">
+              <span class="sb-chip">${srcLabels[sel.source]} · ${sel.type.toUpperCase()}</span>
+              <h3 style="margin:0;font-size:15px;font-weight:800;line-height:1.35;">${markText(sel.title, b.query)}</h3>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:3px;word-break:break-all;">${esc(sel.path)}</div>
+            </div>
+            <button class="dj-icon-btn" style="width:28px;height:28px;" data-action="sb-close-panel" title="닫기">×</button>
+          </div>
+          <div class="sb-panel-body">
+            <dl class="sb-meta">
+              <dt>수정 일시</dt><dd>${sel.updated}</dd>
+              <dt>분야</dt><dd>${esc(sel.domain)}</dd>
+              <dt>연결 수</dt><dd>나감 ${outEdges.length} · 들어옴 ${inEdges.length}</dd>
+              ${sel.status ? `<dt>상태</dt><dd>${esc(sel.status)}</dd>` : ''}
+            </dl>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="dj-pill-btn" style="height:29px;font-size:12px;" data-action="toast" data-msg="원본 페이지는 실서버 연동 시 새 탭으로 열립니다.">
+                <i data-lucide="external-link" width="13" height="13"></i>Page
+              </button>
+              <button class="dj-pill-btn" style="height:29px;font-size:12px;" data-action="sb-set-mode" data-mode="${b.mode === 'map' ? 'tree' : 'map'}">
+                ${b.mode === 'map' ? '탐색기에서 보기' : '뇌지도에서 위치 보기'}
+              </button>
+              ${sel.source === 'drive' ? `
+                <button class="dj-pill-btn" style="height:29px;font-size:12px;" data-action="toast" data-msg="Google Drive 버전 기록: v3 (2026-12-15) 최신">버전 기록</button>
+              ` : ''}
+            </div>
+
+            <div>
+              <div style="font-size:12px;font-weight:800;margin-bottom:6px;">문서 본문 미리보기</div>
+              <div class="sb-doc-preview">${markText(sel.body, b.query)}</div>
+            </div>
+
+            <div class="sb-manual-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:12px;font-weight:800;">대표 직접 연결 (${manualEdges.length})</span>
+                <button class="dj-pill-btn" style="height:26px;font-size:11.5px;" data-action="sb-toggle-linkform">${b.linkFormOpen ? '닫기' : '＋ 연결 추가'}</button>
+              </div>
+              ${b.linkFormOpen ? `
+                <form id="sb-link-form" style="display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--accent-line);margin-bottom:8px;">
+                  <select id="sb-link-target" class="s2-select" style="width:100%;height:30px;">
+                    ${otherNodes.map(o => `<option value="${o.id}">${esc(o.title)}</option>`).join('')}
+                  </select>
+                  <select id="sb-link-rel" class="s2-select" style="width:100%;height:30px;">
+                    <option value="참고자료">참고자료</option>
+                    <option value="관련 스킬">관련 스킬</option>
+                    <option value="관련 문서">관련 문서</option>
+                    <option value="상위 업무">상위 업무</option>
+                    <option value="기타">기타</option>
+                  </select>
+                  <input id="sb-link-memo" type="text" placeholder="메모 입력 (선택)" style="height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line);font-size:12px;" />
+                  <button type="submit" class="s2-btn-primary" style="height:30px;">저장</button>
+                </form>
+              ` : ''}
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                ${manualEdges.length ? manualEdges.map((e, i) => {
+                  const otherId = e.from === sel.id ? e.to : e.from;
+                  const other = b.nodes.find(n => n.id === otherId);
+                  return `
+                    <div style="padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <div>
+                        <div style="font-weight:700;">${other ? esc(other.title) : otherId}</div>
+                        <div style="font-size:11px;color:var(--muted);">${esc(e.rel || '연결')} ${e.memo ? '· ' + esc(e.memo) : ''}</div>
+                      </div>
+                      <button class="dj-pill-btn" style="height:24px;font-size:11px;padding:0 7px;" data-action="sb-unlink" data-from="${e.from}" data-to="${e.to}">풀기</button>
+                    </div>
+                  `;
+                }).join('') : '<div style="font-size:12px;color:var(--muted);">직접 연결된 자료가 없습니다.</div>'}
+              </div>
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    return `
+      <div class="sb-wrap ${b.full ? 'is-full' : ''}">
+        <div class="sb-top">
+          <div>
+            <div class="sb-stat-title">
+              <i data-lucide="brain" width="17" height="17" style="color:var(--accent);"></i>
+              <span>Dejour Studio | Second Brain</span>
+            </div>
+            <div class="sb-stat-sub">
+              <span>노션 ${nNotion}</span> ·
+              <span>GitHub ${nGit}</span> ·
+              <span>Google Drive ${nDrive}</span> ·
+              <span>연결 ${b.edges.length} (대표 ${nManual})</span> ·
+              <button style="color:var(--accent);font-weight:700;" data-action="toast" data-msg="Drive 변경 사항 확인 완료 (최신 상태)">Drive 변경 확인</button>
+            </div>
+          </div>
+          <div class="sb-tools">
+            <div class="sb-search">
+              <i data-lucide="search" width="13" height="13"></i>
+              <input id="sb-search-inp" type="text" placeholder="제목·본문·PDF 검색" value="${esc(b.query)}" />
+            </div>
+            <div class="sb-seg" aria-label="출처">
+              ${[['all','전체'],['notion','노션'],['github','GitHub'],['drive','Drive']].map(([v, lbl]) => `
+                <button class="${b.source === v ? 'is-active' : ''}" data-action="sb-set-src" data-src="${v}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div class="sb-seg" aria-label="보기">
+              <button class="${b.mode === 'map' ? 'is-active' : ''}" data-action="sb-set-mode" data-mode="map">뇌지도</button>
+              <button class="${b.mode !== 'map' ? 'is-active' : ''}" data-action="sb-set-mode" data-mode="tree">탐색기</button>
+            </div>
+            ${b.mode === 'map' ? `
+              <div class="sb-seg">
+                <button class="${b.dim === '2d' ? 'is-active' : ''}" data-action="sb-set-dim" data-dim="2d">2D</button>
+                <button class="${b.dim === '3d' ? 'is-active' : ''}" data-action="sb-set-dim" data-dim="3d">3D</button>
+              </div>
+            ` : `
+              <div class="sb-seg">
+                <button class="${b.mode === 'tree' ? 'is-active' : ''}" data-action="sb-set-mode" data-mode="tree">계층</button>
+                <button class="${b.mode === 'list' ? 'is-active' : ''}" data-action="sb-set-mode" data-mode="list">목록</button>
+              </div>
+            `}
+            <button class="dj-icon-btn" style="width:32px;height:32px;" data-action="sb-toggle-full" title="전체화면">
+              <i data-lucide="${b.full ? 'minimize-2' : 'maximize-2'}" width="14" height="14"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="sb-body-grid ${sel ? '' : 'no-panel'}">
+          <div class="sb-stage">${stageHtml}</div>
+          ${panelHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  let sbPositions = [];
+  function drawBrainCanvas() {
+    const canvas = document.getElementById('sb-canvas');
+    if (!canvas) return;
+    const wrap = document.getElementById('sb-canvas-wrap');
+    const dpr = window.devicePixelRatio || 1;
+    const w = wrap.clientWidth || 640;
+    const h = wrap.clientHeight || 420;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const b = state.brain;
+    const nodes = getFilteredBrainNodes();
+    const visibleIds = new Set(nodes.map(n => n.id));
+    const cx = w / 2 + b.panX;
+    const cy = h / 2 + b.panY;
+
+    // 노드 좌표 계산 (클러스터 기반 2D / 3D 투영)
+    const clusterIdx = {};
+    sbPositions = nodes.map(n => {
+      const m = SB_CLUSTER_META[n.cluster] || { angle: 0, dist: 120, color: '#888' };
+      clusterIdx[n.cluster] = (clusterIdx[n.cluster] || 0) + 1;
+      const idx = clusterIdx[n.cluster] - 1;
+      let x3 = 0, y3 = 0, z3 = 0;
+      if (n.cluster !== 'HUB') {
+        const spread = idx === 0 ? 0 : (idx % 2 === 1 ? 0.42 : -0.42) * Math.ceil(idx / 2);
+        const r = m.dist * 0.86 + (idx > 0 ? 84 : 0);
+        const ang = m.angle + spread;
+        x3 = Math.cos(ang) * r;
+        y3 = Math.sin(ang) * r;
+        z3 = (idx - 0.5) * 45;
+      }
+      let sx = x3, sy = y3, scale = 1;
+      if (b.dim === '3d') {
+        const cos = Math.cos(b.rotY), sin = Math.sin(b.rotY);
+        const rx = x3 * cos - z3 * sin;
+        const rz = x3 * sin + z3 * cos;
+        const persp = 520 / (520 - rz);
+        sx = rx * persp;
+        sy = y3 * persp;
+        scale = persp;
+      }
+      return {
+        node: n,
+        x: cx + sx * b.zoom,
+        y: cy + sy * b.zoom,
+        r: (n.cluster === 'HUB' ? 16 : (n.type === 'database' || n.type === 'repo' || n.type === 'folder' ? 12 : 9)) * b.zoom * scale,
+        color: m.color
+      };
+    });
+
+    const posMap = {};
+    sbPositions.forEach(p => { posMap[p.node.id] = p; });
+
+    // 연결선 그리기
+    b.edges.forEach(e => {
+      if (!visibleIds.has(e.from) || !visibleIds.has(e.to)) return;
+      const p1 = posMap[e.from], p2 = posMap[e.to];
+      if (!p1 || !p2) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      if (e.kind === 'manual') {
+        ctx.strokeStyle = '#eab308';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 4]);
+      } else if (e.kind === 'references') {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([3, 3]);
+      } else {
+        ctx.strokeStyle = 'rgba(148, 130, 145, 0.35)';
+        ctx.lineWidth = 1.4;
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 노드 그리기
+    sbPositions.forEach(p => {
+      const isSel = b.selectedId === p.node.id;
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = isSel ? '#2b2930' : '#ffffff';
+      ctx.lineWidth = isSel ? 3 : 2;
+      ctx.beginPath();
+      if (p.node.type === 'database' || p.node.type === 'repo' || p.node.type === 'folder') {
+        ctx.roundRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2, 5);
+      } else if (p.node.type === 'skill') {
+        ctx.moveTo(p.x, p.y - p.r * 1.2);
+        ctx.lineTo(p.x + p.r * 1.2, p.y);
+        ctx.lineTo(p.x, p.y + p.r * 1.2);
+        ctx.lineTo(p.x - p.r * 1.2, p.y);
+        ctx.closePath();
+      } else {
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = `${isSel ? '700' : '600'} 11.5px Pretendard, sans-serif`;
+      ctx.fillStyle = '#2b2930';
+      ctx.textAlign = 'center';
+      const shortTitle = p.node.title.length > 13 ? p.node.title.slice(0, 12) + '…' : p.node.title;
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(shortTitle, p.x, p.y + p.r + 14);
+      ctx.fillText(shortTitle, p.x, p.y + p.r + 14);
+      ctx.restore();
+    });
+  }
+
+  function apPillCls(st) {
+    if (st === '결재 대기') return 'ap-wait';
+    if (st === '재검토') return 'ap-rev';
+    if (st === '수정요청') return 'ap-fix';
+    if (st === '승인') return 'ap-ok';
+    return 'ap-hold';
+  }
+
+  function renderApprovePage() {
+    const all = state.approvals;
+    const cntWorking = all.filter(a => ['결재 대기','재검토','수정요청','보류'].includes(a.status)).length;
+    const cntPending = all.filter(a => ['결재 대기','재검토'].includes(a.status)).length;
+    const cntFix = all.filter(a => a.status === '수정요청').length;
+    const cntOk = all.filter(a => a.status === '승인').length;
+    const cntHold = all.filter(a => a.status === '보류').length;
+
+    const cards = [
+      { id: 'WORKING', k: 'WORKING', l: '진행중', v: cntWorking },
+      { id: 'PENDING', k: 'PENDING', l: '결재 대기', v: cntPending },
+      { id: 'REVISION', k: 'REVISION', l: '수정요청', v: cntFix },
+      { id: 'APPROVED', k: 'APPROVED', l: '승인', v: cntOk },
+      { id: 'HOLD', k: 'HOLD', l: '보류', v: cntHold }
+    ];
+
+    const filtered = all.filter(a => {
+      if (state.apFilter === 'ALL') return true;
+      if (state.apFilter === 'WORKING') return ['결재 대기','재검토','수정요청','보류'].includes(a.status);
+      if (state.apFilter === 'PENDING') return ['결재 대기','재검토'].includes(a.status);
+      if (state.apFilter === 'REVISION') return a.status === '수정요청';
+      if (state.apFilter === 'APPROVED') return a.status === '승인';
+      if (state.apFilter === 'HOLD') return a.status === '보류';
+      return true;
+    });
+    const sel = filtered.find(a => a.id === state.apSelectedId) || filtered[0] || null;
+    const isPending = sel && ['결재 대기','재검토','보류'].includes(sel.status);
+    const draftVal = sel ? (state.apDrafts[sel.id] ?? sel.opinion ?? '') : '';
+
+    return `
+      <div class="s2-home">
+        <div class="s2-head">
+          <div>
+            <div class="s2-date">드쥬르 결재함 DB · 상태 카드 클릭 시 필터 전환</div>
+            <h1 class="s2-title">결재함</h1>
+          </div>
+          <button class="dj-pill-btn" data-action="go" data-page="home">← 대시보드로</button>
+        </div>
+
+        <div class="dj-5cards">
+          ${cards.map(c => `
+            <button class="dj-statcard ${state.apFilter === c.id ? 'is-active' : ''}" data-action="ap-filter" data-f="${c.id}">
+              <div class="dj-statcard__k">${c.k}</div>
+              <div class="dj-statcard__l">${c.l}</div>
+              <div class="dj-statcard__v">${c.v}건</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="dj-ap-cols">
+          <section class="s2-mod">
+            <div class="s2-mod-head">
+              <div class="s2-mod-title">결재 목록 (${filtered.length}건)</div>
+              ${state.apFilter !== 'ALL' ? `<button class="dj-pill-btn" style="height:26px;font-size:11.5px;" data-action="ap-filter" data-f="ALL">전체 보기</button>` : ''}
+            </div>
+            <div>
+              ${filtered.length ? filtered.map(a => {
+                const pend = ['결재 대기','재검토','보류'].includes(a.status);
+                return `
+                  <div class="dj-ap-row ${sel && sel.id === a.id ? 'is-selected' : ''}" data-action="ap-select" data-id="${a.id}">
+                    <div style="min-width:0;flex:1;">
+                      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                        <span class="dj-ap-pill ${apPillCls(a.status)}">${a.status}</span>
+                        <span style="font-size:11.5px;color:var(--muted);">${a.owner} → 대표</span>
+                      </div>
+                      <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.title)}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                      ${pend ? `
+                        <button class="s2-btn-primary" style="height:27px;padding:0 10px;font-size:11.5px;" data-action="ap-decide" data-id="${a.id}" data-st="승인">승인</button>
+                        <button class="dj-pill-btn" style="height:27px;padding:0 9px;font-size:11.5px;" data-action="ap-focus-fix" data-id="${a.id}">수정요청</button>
+                      ` : `<span style="font-size:11.5px;color:var(--muted);">${a.date}</span>`}
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<div style="padding:28px;text-align:center;color:var(--muted);">해당 상태의 결재 항목이 없습니다.</div>'}
+            </div>
+          </section>
+
+          <section class="s2-mod">
+            ${sel ? `
+              <div class="s2-mod-head">
+                <div>
+                  <span class="dj-ap-pill ${apPillCls(sel.status)}" style="margin-bottom:5px;">${sel.status}</span>
+                  <div style="font-size:15px;font-weight:800;">${esc(sel.title)}</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:2px;">${sel.owner} → 대표 · ${esc(sel.channel)}</div>
+                </div>
+              </div>
+              <div class="s2-mod-body" style="display:flex;flex-direction:column;gap:12px;">
+                <dl class="sb-meta">
+                  <dt>단계</dt><dd>${esc(sel.step)}</dd>
+                  <dt>기획 결과</dt><dd>${esc(sel.result)}</dd>
+                  <dt>검수 의견</dt><dd>${esc(sel.review)}</dd>
+                  <dt>이력</dt><dd>${esc(sel.history)}</dd>
+                </dl>
+                ${isPending ? `
+                  <div>
+                    <div style="font-size:12px;font-weight:800;margin-bottom:6px;">대표 의견</div>
+                    <textarea id="ap-opinion-inp" rows="3" placeholder="수정요청 시 구체적인 의견을 입력해 주세요..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;outline:none;resize:vertical;">${esc(draftVal)}</textarea>
+                    <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;">
+                      <button class="s2-btn-primary" data-action="ap-decide" data-id="${sel.id}" data-st="승인">승인</button>
+                      <button class="dj-pill-btn" data-action="ap-decide" data-id="${sel.id}" data-st="수정요청">수정요청</button>
+                      ${sel.status !== '재검토' ? `<button class="dj-pill-btn" data-action="ap-decide" data-id="${sel.id}" data-st="재검토">재검토</button>` : ''}
+                      ${sel.status !== '보류' ? `<button class="dj-pill-btn" data-action="ap-decide" data-id="${sel.id}" data-st="보류">보류</button>` : ''}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="sb-doc-preview">
+                    <div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px;">저장된 대표 의견</div>
+                    <div>${esc(sel.opinion || '입력된 의견 없음')}</div>
+                  </div>
+                `}
+              </div>
+            ` : '<div class="s2-mod-body" style="color:var(--muted);">좌측에서 결재 항목을 선택해 주세요.</div>'}
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderWorkPage() {
+    const all = state.workItems;
+    const ingCnt = all.filter(w => w.status === '진행중').length;
+    const todayDone = all.filter(w => w.status === '완료' && w.date === '2026-12-17').length;
+    const openCnt = all.filter(w => w.status === '대기').length;
+    const topItem = all.find(w => w.status === '진행중') || all[0];
+
+    const tabs = ['ING', '중요', 'Youtube', 'Done', '보류', 'status', 'month', '피클'];
+    const filtered = all.filter(w => {
+      if (state.workSearch.trim()) {
+        const q = state.workSearch.trim().toLowerCase();
+        if (!(w.title.toLowerCase().includes(q) || w.bullets.join(' ').toLowerCase().includes(q))) return false;
+      }
+      if (state.workTab === 'ING') return ['진행중','중요','대기','수집'].includes(w.status);
+      if (state.workTab === '중요') return w.status === '중요';
+      if (state.workTab === 'Done') return w.status === '완료';
+      if (state.workTab === '보류') return w.status === '보류';
+      if (state.workTab === '피클') return w.ai === '설탕이' || w.ai === '미니미';
+      return true;
+    });
+
+    const kanbanCols = ['중요', '진행중', '대기', '수집', '보류', '완료'];
+
+    return `
+      <div class="s2-home">
+        <div class="wk-banner">
+          <div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--accent);">TODAY · 2026.12.17 (목)</div>
+            <div style="font-size:19px;font-weight:800;margin-top:2px;">대표님 업무</div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">
+              <strong>${esc(topItem.title)}</strong> <span style="color:var(--accent);font-weight:700;">▶ ${esc(topItem.next)}</span>
+            </div>
+          </div>
+          <button class="s2-btn-primary" data-action="wk-add-new">＋ New 업무</button>
+        </div>
+
+        <div class="dj-5cards">
+          <div class="dj-statcard"><div class="dj-statcard__k">WORKING</div><div class="dj-statcard__l">진행 중 프로젝트</div><div class="dj-statcard__v">${ingCnt}건</div></div>
+          <div class="dj-statcard"><div class="dj-statcard__k">TODAY</div><div class="dj-statcard__l">오늘 처리</div><div class="dj-statcard__v">${todayDone}건</div></div>
+          <div class="dj-statcard"><div class="dj-statcard__k">THIS WEEK</div><div class="dj-statcard__l">이번 주 처리</div><div class="dj-statcard__v">4건</div></div>
+          <div class="dj-statcard"><div class="dj-statcard__k">LAST WEEK</div><div class="dj-statcard__l">지난 주 처리</div><div class="dj-statcard__v">7건</div></div>
+          <div class="dj-statcard"><div class="dj-statcard__k">OPEN</div><div class="dj-statcard__l">미결 업무</div><div class="dj-statcard__v">${openCnt}건</div></div>
+        </div>
+
+        <div class="wk-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="sb-search" style="width:200px;">
+              <i data-lucide="search" width="13" height="13"></i>
+              <input id="wk-search-inp" type="text" placeholder="업무관리 검색" value="${esc(state.workSearch)}" />
+            </div>
+            <div class="sb-seg">
+              ${tabs.map(t => `<button class="${state.workTab === t ? 'is-active' : ''}" data-action="wk-set-tab" data-tab="${t}">${t}</button>`).join('')}
+            </div>
+          </div>
+          <select class="s2-select" id="wk-period-sel">
+            <option value="all" ${state.workPeriod === 'all' ? 'selected' : ''}>전체 기간</option>
+            <option value="today" ${state.workPeriod === 'today' ? 'selected' : ''}>오늘</option>
+            <option value="week" ${state.workPeriod === 'week' ? 'selected' : ''}>이번 주</option>
+            <option value="month" ${state.workPeriod === 'month' ? 'selected' : ''}>이번 달</option>
+          </select>
+        </div>
+
+        ${state.workTab === 'status' ? `
+          <div class="wk-kanban">
+            ${kanbanCols.map(col => {
+              const items = all.filter(w => w.status === col);
+              return `
+                <div class="wk-kcol">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="s2-pill-stat ${statusClass(col)}">${col}</span>
+                    <span style="font-size:11.5px;font-weight:700;color:var(--muted);">${items.length}</span>
+                  </div>
+                  ${items.map(w => `
+                    <div style="background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:12.5px;">
+                      <div style="font-weight:700;margin-bottom:4px;">${esc(w.title)}</div>
+                      <div style="font-size:11px;color:var(--muted);">👤 ${w.ai} · ${w.date}</div>
+                    </div>
+                  `).join('')}
+                  <button class="dj-pill-btn" style="height:28px;font-size:11.5px;justify-content:center;margin-top:auto;" data-action="wk-add-col" data-col="${col}">＋ 새 페이지</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="wk-card-grid">
+            ${filtered.map(w => `
+              <article class="wk-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                  <div style="font-size:14px;font-weight:800;line-height:1.35;">${esc(w.title)}</div>
+                  <span class="s2-pill-stat ${statusClass(w.status)}">${w.status}</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--muted);">👤 ${w.ai} · ${w.date}</div>
+                <ul style="margin:0;padding-left:16px;font-size:12.5px;color:var(--ink-2);line-height:1.55;">
+                  ${w.bullets.map(b => `<li>${esc(b)}</li>`).join('')}
+                </ul>
+                <div style="font-size:11.5px;color:var(--accent);font-weight:700;margin-top:auto;">▶ ${esc(w.next)}</div>
+              </article>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function renderPaymentPage() {
+    const mult = state.payMode === 'year' ? 12 : 1;
+    const q = state.paySearch.trim().toLowerCase();
+    const fixedRows = state.payFixed.filter(r => !q || r.name.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q));
+    const fixedSum = state.payFixed.reduce((acc, r) => acc + r.amount * mult, 0);
+    const subSum = state.paySubs.reduce((acc, r) => acc + r.amount * mult, 0);
+    const totalSum = fixedSum + subSum;
+    const fmtMan = (won) => Math.round(won / 10000).toLocaleString() + '만원';
+    const fmtWon = (won) => won.toLocaleString() + '원';
+
+    // 1~12월 누적 막대 데이터
+    const monthly = [132, 135, 138, 134, 140, 146, 139, 141, 144, 138, 140, Math.round(totalSum / (mult * 10000))];
+    const maxM = Math.max(...monthly, 150);
+
+    // 분류별 비중
+    const catTotals = {};
+    state.payFixed.forEach(r => { catTotals[r.cat] = (catTotals[r.cat] || 0) + r.amount * mult; });
+    catTotals['구독'] = subSum;
+    const catPalette = ['#de6b98', '#f59e0b', '#6366f1', '#10b981', '#0ea5e9'];
+    const catEntries = Object.entries(catTotals);
+
+    let offset = 0;
+    const donutSegs = catEntries.map(([name, val], i) => {
+      const pct = totalSum ? (val / totalSum) * 100 : 0;
+      const seg = { name, val, pct, color: catPalette[i % catPalette.length], dash: `${pct} ${100 - pct}`, offset: 25 - offset };
+      offset += pct;
+      return seg;
+    });
+
+    return `
+      <div class="s2-home">
+        <div class="s2-head">
+          <div>
+            <div class="s2-date">노션 정기 지출 DB · ${state.payMode === 'month' ? `${state.payYear}년 ${state.payMonth}월` : `${state.payYear}년 연간`}</div>
+            <h1 class="s2-title">구독 · 지출관리</h1>
+          </div>
+          <div class="s2-head-actions">
+            <div class="sb-seg">
+              <button class="${state.payMode === 'month' ? 'is-active' : ''}" data-action="pay-mode" data-m="month">월별</button>
+              <button class="${state.payMode === 'year' ? 'is-active' : ''}" data-action="pay-mode" data-m="year">연도별</button>
+            </div>
+            <div class="s2-cal-nav">
+              <button class="dj-icon-btn" style="width:28px;height:28px;" data-action="pay-step" data-d="-1">‹</button>
+              <span style="font-weight:800;font-size:13.5px;padding:0 6px;">${state.payMode === 'month' ? `${state.payYear}년 ${state.payMonth}월` : `${state.payYear}년`}</span>
+              <button class="dj-icon-btn" style="width:28px;height:28px;" data-action="pay-step" data-d="1">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="s2-pay-kpis">
+          <div class="s2-kpi is-pink" style="cursor:default;">
+            <div class="s2-kpi-name">고정지출 합계</div>
+            <div class="s2-kpi-val">${fmtMan(fixedSum)}</div>
+            <div class="s2-kpi-line1">${state.payMode === 'month' ? `${state.payMonth}월` : `${state.payYear}년`} · ${state.payFixed.length}건</div>
+          </div>
+          <div class="s2-kpi is-lav" style="cursor:default;">
+            <div class="s2-kpi-name">구독관리 합계</div>
+            <div class="s2-kpi-val">${fmtMan(subSum)}</div>
+            <div class="s2-kpi-line1">${state.payMode === 'month' ? `${state.payMonth}월` : `${state.payYear}년`} · ${state.paySubs.length}개 서비스</div>
+          </div>
+          <div class="s2-kpi is-sky" style="cursor:default;">
+            <div class="s2-kpi-name">총 정기지출</div>
+            <div class="s2-kpi-val">${fmtMan(totalSum)}</div>
+            <div class="s2-kpi-line1">${state.payMode === 'month' ? '전월 대비 +2만원' : `월 평균 ${fmtMan(totalSum / 12)}`}</div>
+          </div>
+        </div>
+
+        <div class="s2-pay-grid">
+          <section class="s2-mod">
+            <div class="s2-mod-head">
+              <div class="s2-mod-title">고정지출</div>
+              <div class="sb-search" style="width:180px;">
+                <i data-lucide="search" width="13" height="13"></i>
+                <input id="pay-search-inp" type="text" placeholder="항목 · 분류 검색" value="${esc(state.paySearch)}" />
+              </div>
+            </div>
+            <div class="s2-mod-body" style="padding:8px 14px;">
+              <table class="s2-todo-tbl">
+                <thead><tr><th style="width:32px;">#</th><th>항목</th><th style="width:92px;">분류</th><th style="text-align:right;">금액</th></tr></thead>
+                <tbody>
+                  ${fixedRows.map((r, idx) => `
+                    <tr>
+                      <td style="color:var(--muted);">${idx + 1}</td>
+                      <td style="font-weight:700;">${esc(r.name)}</td>
+                      <td><span class="s2-pill-cat">${esc(r.cat)}</span></td>
+                      <td style="text-align:right;font-weight:700;">${fmtWon(r.amount * mult)}</td>
+                    </tr>
+                  `).join('')}
+                  <tr style="background:var(--surface-2);font-weight:800;">
+                    <td colspan="3">TOTAL</td>
+                    <td style="text-align:right;color:var(--accent);">${fmtWon(fixedRows.reduce((a, r) => a + r.amount * mult, 0))}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="s2-mod">
+            <div class="s2-mod-head"><div class="s2-mod-title">구독관리</div></div>
+            <div class="s2-mod-body" style="padding:8px 14px;">
+              <table class="s2-todo-tbl">
+                <thead><tr><th>서비스</th><th style="width:94px;">종료일</th><th style="text-align:right;">${state.payMode === 'year' ? '연 구독료' : '구독료'}</th></tr></thead>
+                <tbody>
+                  ${state.paySubs.map(r => `
+                    <tr>
+                      <td style="font-weight:700;">${esc(r.name)}</td>
+                      <td style="font-size:12px;color:var(--muted);">${r.end}</td>
+                      <td style="text-align:right;font-weight:700;">${fmtWon(r.amount * mult)}</td>
+                    </tr>
+                  `).join('')}
+                  <tr style="background:var(--surface-2);font-weight:800;">
+                    <td colspan="2">TOTAL</td>
+                    <td style="text-align:right;color:var(--accent);">${fmtWon(subSum)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="s2-pay-charts">
+          <section class="s2-mod">
+            <div class="s2-mod-head">
+              <div class="s2-mod-title">월별 지출 추이 (단위: 만원 · 막대 클릭 시 해당 월 이동)</div>
+            </div>
+            <div class="s2-mod-body">
+              <div class="pay-bars">
+                ${monthly.map((val, idx) => {
+                  const m = idx + 1;
+                  const hPct = Math.round((val / maxM) * 100);
+                  return `
+                    <div class="pay-bar-col ${state.payMode === 'month' && state.payMonth === m ? 'is-active' : ''}" data-action="pay-pick-month" data-m="${m}">
+                      <span style="font-size:10.5px;font-weight:700;color:var(--muted);">${val}</span>
+                      <div class="pay-bar-stack" style="height:${hPct}%;">
+                        <div style="height:82%;background:var(--s2-pink);"></div>
+                        <div style="height:18%;background:var(--s2-lav);"></div>
+                      </div>
+                      <span style="font-size:11px;font-weight:700;">${m}월</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="s2-mod">
+            <div class="s2-mod-head"><div class="s2-mod-title">분류별 비중</div></div>
+            <div class="s2-mod-body" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+              <svg width="136" height="136" viewBox="0 0 42 42" style="flex-shrink:0;">
+                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--line-2)" stroke-width="5"></circle>
+                ${donutSegs.map(seg => `
+                  <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="${seg.color}" stroke-width="5" stroke-dasharray="${seg.dash}" stroke-dashoffset="${seg.offset}"></circle>
+                `).join('')}
+                <text x="21" y="20.5" text-anchor="middle" font-size="4.2" font-weight="800" fill="var(--ink)">${fmtMan(totalSum)}</text>
+                <text x="21" y="25" text-anchor="middle" font-size="2.8" fill="var(--muted)">합계</text>
+              </svg>
+              <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:140px;">
+                ${donutSegs.map(seg => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                    <span><span class="sb-legend-dot" style="background:${seg.color};"></span><strong>${seg.name}</strong></span>
+                    <span style="color:var(--muted);">${fmtMan(seg.val)} (${seg.pct.toFixed(0)}%)</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPlannerPage() {
+    const anyTodoSel = state.todoItems.some(t => t.checked);
+    const anyPlanSel = state.planItems.some(p => p.checked);
+    return `
+      <div class="s2-home">
+        <div class="s2-head">
+          <div>
+            <div class="s2-date">할 일 · 예정 일정 · 구독 관리</div>
+            <h1 class="s2-title">플래너</h1>
+          </div>
+          <div class="sb-seg">
+            <button class="${state.plannerTab === 'todo' ? 'is-active' : ''}" data-action="pl-tab" data-t="todo">todo</button>
+            <button class="${state.plannerTab === 'plan' ? 'is-active' : ''}" data-action="pl-tab" data-t="plan">plan</button>
+            <button class="${state.plannerTab === 'sub' ? 'is-active' : ''}" data-action="pl-tab" data-t="sub">Subscribed</button>
+          </div>
+        </div>
+
+        ${state.plannerTab === 'todo' ? `
+          <form id="pl-todo-form" class="s2-todo-quick" style="margin-bottom:14px;">
+            <input id="pl-todo-inp" type="text" placeholder="할 일 적기..." required />
+            <button type="submit" class="s2-btn-primary">추가</button>
+            ${anyTodoSel ? `
+              <button type="button" class="dj-pill-btn" data-action="pl-todo-done">선택 완료</button>
+              <button type="button" class="dj-pill-btn" data-action="pl-todo-del">지우기</button>
+            ` : ''}
+          </form>
+          <div class="pl-grid">
+            ${state.todoItems.map(t => `
+              <label class="pl-card" style="cursor:pointer;">
+                <input type="checkbox" data-action="pl-todo-chk" data-id="${t.id}" ${t.checked ? 'checked' : ''} style="margin-top:3px;" />
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${esc(t.title)}</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(t.body)}</div>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        ` : state.plannerTab === 'plan' ? `
+          <section class="s2-mod">
+            <div class="s2-mod-head">
+              <div class="s2-mod-title">SCHEDULED · 예정 일정</div>
+              ${anyPlanSel ? `<button class="dj-pill-btn" style="height:28px;font-size:12px;" data-action="pl-plan-done">선택 완료</button>` : ''}
+            </div>
+            <div class="s2-mod-body" style="display:flex;flex-direction:column;gap:8px;">
+              ${state.planItems.map(p => `
+                <label class="s2-ailog-item" style="cursor:pointer;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <input type="checkbox" data-action="pl-plan-chk" data-id="${p.id}" ${p.checked ? 'checked' : ''} />
+                    <span class="s2-pill-cat">${p.start}</span>
+                    <span style="font-weight:700;">${esc(p.title)}</span>
+                  </div>
+                  <span style="font-size:12px;color:var(--muted);">· ${p.end}</span>
+                </label>
+              `).join('')}
+            </div>
+          </section>
+        ` : `
+          <section class="s2-mod">
+            <div class="s2-mod-head"><div class="s2-mod-title">Subscribed · 구독 목록</div></div>
+            <div class="s2-mod-body" style="padding:8px 14px;">
+              <table class="s2-todo-tbl">
+                <thead><tr><th>항목</th><th>종료일</th><th style="text-align:right;">금액</th></tr></thead>
+                <tbody>
+                  ${state.paySubs.map(r => `<tr><td style="font-weight:700;">${esc(r.name)}</td><td style="color:var(--muted);">${r.end}</td><td style="text-align:right;font-weight:700;">${r.amount.toLocaleString()}원</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `}
+      </div>
+    `;
+  }
+
+  function renderAppSheetPage() {
+    const todayCards = state.salesCards.filter(c => c.group === 'today');
+    const nextCards = state.salesCards.filter(c => c.group === 'next');
+    const regCnt = todayCards.filter(c => c.status === '등록완료').length;
+    const todaySum = todayCards.reduce((a, c) => a + c.amount, 0);
+
+    return `
+      <div class="s2-home">
+        <div class="s2-head">
+          <div>
+            <div class="s2-date">드쥬르 매출 · 예약 체크보드</div>
+            <h1 class="s2-title">매출 · 예약 현황</h1>
+          </div>
+          <button class="dj-pill-btn" data-action="toast" data-msg="최신 캘린더·시트 현황을 다시 불러왔습니다.">🔄 다시 불러오기</button>
+        </div>
+
+        <div class="s2-pay-kpis">
+          <div class="s2-kpi is-pink" style="cursor:default;"><div class="s2-kpi-name">오늘 예약</div><div class="s2-kpi-val">${todayCards.length}건</div><div class="s2-kpi-line1">2026.12.17 기준</div></div>
+          <div class="s2-kpi is-mint" style="cursor:default;"><div class="s2-kpi-name">시트 매출등록</div><div class="s2-kpi-val">${regCnt} / ${todayCards.length}건</div><div class="s2-kpi-line1">미등록 ${todayCards.length - regCnt}건</div></div>
+          <div class="s2-kpi is-yellow" style="cursor:default;"><div class="s2-kpi-name">오늘 합계</div><div class="s2-kpi-val">${todaySum.toLocaleString()}원</div><div class="s2-kpi-line1">당일 결제 합계</div></div>
+        </div>
+
+        <div style="font-size:13.5px;font-weight:800;margin-bottom:10px;">오늘 예약 · 매출 현황</div>
+        <div class="cs-grid" style="margin-bottom:18px;">
+          ${todayCards.map(c => `
+            <div class="cs-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${c.time} · ${c.name}</strong>
+                <span class="s2-pill-stat ${c.status === '등록완료' ? 'st-done' : 'st-wait'}">${c.status}</span>
+              </div>
+              <div style="font-size:13px;color:var(--ink-2);">${c.service} · <strong>${c.amount.toLocaleString()}원</strong></div>
+              <div style="font-size:12px;color:var(--muted);">${esc(c.memo)}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                ${c.naver ? `<button class="dj-pill-btn" style="height:27px;font-size:11.5px;color:#03c75a;border-color:#03c75a;" data-action="toast" data-msg="네이버예약 상세 링크(/n#)로 연결됩니다.">네이버예약</button>` : ''}
+                <button class="dj-pill-btn" style="height:27px;font-size:11.5px;" data-action="sc-mark-reg" data-id="${c.id}">💰 매출등록</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="font-size:13.5px;font-weight:800;margin-bottom:10px;">내일 · 다음 예약</div>
+        <div class="cs-grid">
+          ${nextCards.map(c => `
+            <div class="cs-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${c.time} · ${c.name}</strong>
+                <span class="s2-pill-stat st-wait">${c.status}</span>
+              </div>
+              <div style="font-size:13px;color:var(--ink-2);">${c.service} · <strong>${c.amount.toLocaleString()}원</strong></div>
+              <div style="font-size:12px;color:var(--muted);">${esc(c.memo)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderWorkOrderPage() {
+    const title = state.workspace === 'crane' ? '영일크레인 업무 지시' : '드쥬르 업무 지시';
+    return `
+      <div class="s2-home">
+        <div class="s2-mod" style="max-width:620px;margin:28px auto;text-align:center;padding:34px 24px;">
+          <span class="sb-chip">준비 중</span>
+          <h2 style="margin:6px 0 8px;font-size:20px;font-weight:800;">${title}</h2>
+          <p style="margin:0 0 18px;font-size:13.5px;color:var(--muted);line-height:1.6;">AI 직원과 팀원에게 업무를 지시하고 진행 상황을 모아서 확인하는 화면입니다. 현재 준비 중입니다.</p>
+          <button class="dj-agentbtn" data-action="open-drawer" data-mode="bot">✨ CEO 비서봇으로 바로 지시하기</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSubpage() {
+    if (state.page === 'brain') {
+      return renderBrainPage();
+    }
+
+    if (state.page === 'approve') return renderApprovePage();
+    if (state.page === 'work') return renderWorkPage();
+    if (state.page === 'payment') return renderPaymentPage();
+    if (state.page === 'planner') return renderPlannerPage();
+    if (state.page === 'appsheet') return renderAppSheetPage();
+    if (state.page === 'work_order' || state.page === 'crane_order') return renderWorkOrderPage();
+
+    if (state.page === 'calendar') {
+      return `<div class="s2-home">${renderCalendarModule()}</div>`;
+    }
+
+    const allMenus = [...WS_MENUS.dejour, ...WS_MENUS.content, ...WS_MENUS.crane, ...HIDDEN_MENUS, { id: 'settings', label: '설정' }];
+    const cur = allMenus.find(m => m.id === state.page) || { label: state.page };
+    return `
+      <div class="s2-home">
+        <div class="s2-head">
+          <div>
+            <div class="s2-date">${WORKSPACES.find(w => w.id === state.workspace).label} 공간</div>
+            <h1 class="s2-title">${cur.label}</h1>
+          </div>
+          <button class="dj-pill-btn" data-action="go" data-page="home">← 대시보드로</button>
+        </div>
+        <div class="s2-mod">
+          <div class="s2-mod-head">
+            <div class="s2-mod-title">${cur.label} 디자인 미리보기 영역</div>
+          </div>
+          <div class="s2-mod-body" style="color:var(--ink-2);line-height:1.65;">
+            현재 <strong>${cur.label}</strong> 화면이 선택되어 있습니다. 이 화면의 레이아웃, 카드 배치, 컬러, 폰트를 어떻게 바꾸고 싶으신지 채팅으로 말씀해 주시면 바로 반영해 드릴게요.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDrawer() {
+    if (!state.drawer) return '';
+    const posStyle = state.drawerPos ? `left:${state.drawerPos.x}px;top:${state.drawerPos.y}px;right:auto;bottom:auto;` : '';
+    let title = 'CEO 비서봇';
+    let body = '';
+    if (state.drawer === 'bot') {
+      title = '✨ CEO 비서봇 (업무 지시)';
+      body = `
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">담당 AI 에이전트</div>
+          <div class="dj-chip-row">
+            ${['설탕이', '미니미', '소규이', '후니훈'].map(ag => `
+              <button class="dj-chip ${state.botAgent === ag ? 'is-active' : ''}" data-action="set-agent" data-ag="${ag}">${ag}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">자주 쓰는 업무 지시</div>
+          <div class="dj-chip-row">
+            ${state.botChips.map(c => `
+              <button class="dj-chip" data-action="run-bot-chip" data-text="${esc(c)}">${esc(c)}</button>
+            `).join('')}
+          </div>
+        </div>
+        <form id="bot-cmd-form" style="display:flex;gap:6px;">
+          <input id="bot-cmd-inp" type="text" placeholder="${state.botAgent}에게 지시 입력..." style="flex:1;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);outline:none;" required />
+          <button type="submit" class="s2-btn-primary">전송</button>
+        </form>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);">최근 실행 로그</div>
+          ${state.botLogs.map(l => `
+            <div style="font-size:12px;padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);">
+              <strong>[${l.agent}]</strong> ${esc(l.text)} <span style="color:var(--subtle);margin-left:4px;">${l.time}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (state.drawer === 'brand') {
+      title = '🎨 브랜드 · 로고 설정';
+      body = `
+        <form id="brand-form" style="display:flex;flex-direction:column;gap:10px;">
+          <label style="font-size:12px;font-weight:700;">로고 글자 (최대 2자)
+            <input id="brand-logo" maxlength="2" value="${esc(state.brand.logoText)}" style="width:100%;margin-top:4px;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);" />
+          </label>
+          <label style="font-size:12px;font-weight:700;">대시보드 이름
+            <input id="brand-name" value="${esc(state.brand.name)}" style="width:100%;margin-top:4px;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);" />
+          </label>
+          <label style="font-size:12px;font-weight:700;">보조 문구
+            <input id="brand-sub" value="${esc(state.brand.sub)}" style="width:100%;margin-top:4px;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);" />
+          </label>
+          <button type="submit" class="s2-btn-primary">변경사항 적용</button>
+        </form>
+      `;
+    } else if (state.drawer === 'library') {
+      title = '🧩 홈 모듈 보관함';
+      const mods = [
+        { key: 'kpi', label: '5개 마카롱 KPI 카드' },
+        { key: 'alerts', label: '브리핑 & 아침 자동 요약' },
+        { key: 'brief', label: '업무 현황 (AI 업무 일지)' },
+        { key: 'todos', label: '진행중인 프로젝트' },
+        { key: 'calendar', label: '통합 캘린더' }
+      ];
+      body = `
+        <div style="font-size:12.5px;color:var(--muted);">홈 대시보드에 표시할 모듈을 켜고 끌 수 있습니다.</div>
+        ${mods.map(m => `
+          <label style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-weight:600;font-size:13px;cursor:pointer;">
+            <span>${m.label}</span>
+            <input type="checkbox" data-mod-toggle="${m.key}" ${state.homeModules[m.key] ? 'checked' : ''} />
+          </label>
+        `).join('')}
+      `;
+    }
+
+    return `
+      <div class="dj-drawer" id="floating-drawer" style="${posStyle}">
+        <div class="dj-drawer-head" id="drawer-drag-handle" title="드래그해 이동 · 더블클릭 시 위치 초기화">
+          <strong style="font-size:13.5px;">${title}</strong>
+          <button data-action="close-drawer" style="font-size:16px;padding:2px 6px;">×</button>
+        </div>
+        <div class="dj-drawer-body">${body}</div>
+      </div>
+    `;
+  }
+
+  function renderPopover() {
+    if (!state.popover) return '';
+    if (state.popover === 'quick') {
+      return `
+        <div class="dj-popover">
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">빠른 작업</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <button class="s2-alert-item" data-action="quick-add-proj">＋ 새 프로젝트 바로 추가</button>
+            <button class="s2-alert-item" data-action="quick-add-cal">＋ 새 일정 바로 추가</button>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="dj-popover">
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">최근 알림</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;">
+          <div style="padding:8px;border-radius:8px;background:var(--surface-2);">크레인 정보성 블로그 초안이 결재 대기 중입니다.</div>
+          <div style="padding:8px;border-radius:8px;background:var(--surface-2);">오늘 네이버예약 4건 중 1건 시트 미등록 상태입니다.</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+    app.dataset.s2theme = state.theme;
+    app.className = `dj-app ${state.sbCollapsed ? 'sb-collapsed' : ''}`;
+    app.innerHTML = `
+      ${renderSidebar()}
+      ${renderTopbar()}
+      <main class="dj-main">
+        ${state.page === 'home' ? renderHome() : renderSubpage()}
+      </main>
+      ${renderDrawer()}
+      ${renderPopover()}
+      ${state.toast ? `<div class="dj-toast">${esc(state.toast)}</div>` : ''}
+    `;
+
+    if (window.lucide && window.lucide.createIcons) {
+      window.lucide.createIcons();
+    }
+    bindEvents();
+  }
+
+  let dragKpiId = null;
+  function bindEvents() {
+    // 클릭 액션 위임
+    document.querySelectorAll('[data-action]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        const act = el.dataset.action;
+        if (act === 'del-ev' || act === 'del-proj') e.stopPropagation();
+
+        if (act === 'toggle-sb') {
+          if (window.innerWidth <= 768) state.mobileMenuOpen = !state.mobileMenuOpen;
+          else state.sbCollapsed = !state.sbCollapsed;
+          render();
+        } else if (act === 'set-ws') {
+          state.workspace = el.dataset.ws;
+          state.page = 'home';
+          state.mobileMenuOpen = false;
+          render();
+        } else if (act === 'go') {
+          state.page = el.dataset.page;
+          state.mobileMenuOpen = false;
+          state.popover = null;
+          state.searchFocused = false;
+          render();
+        } else if (act === 'toggle-hidden') {
+          state.hiddenOpen = !state.hiddenOpen;
+          render();
+        } else if (act === 'toggle-theme') {
+          state.theme = state.theme === 'blush' ? 'mint' : 'blush';
+          showToast(state.theme === 'blush' ? '소프트 블러시 테마로 전환했습니다.' : '민트 세이지 테마로 전환했습니다.');
+        } else if (act === 'open-drawer') {
+          state.drawer = state.drawer === el.dataset.mode ? null : el.dataset.mode;
+          state.popover = null;
+          render();
+        } else if (act === 'close-drawer') {
+          state.drawer = null;
+          render();
+        } else if (act === 'toggle-pop') {
+          state.popover = state.popover === el.dataset.pop ? null : el.dataset.pop;
+          render();
+        } else if (act === 'set-proj-status') {
+          state.projStatus = el.dataset.st;
+          render();
+        } else if (act === 'toggle-proj-quick') {
+          state.projQuickOpen = !state.projQuickOpen;
+          render();
+        } else if (act === 'cycle-proj-st') {
+          const item = state.projects.find(p => p.id === el.dataset.id);
+          if (item) {
+            item.status = nextStatus(item.status);
+            showToast(`'${item.title}' 상태를 [${item.status}]로 변경했습니다.`);
+          }
+        } else if (act === 'del-proj') {
+          state.projects = state.projects.filter(p => p.id !== el.dataset.id);
+          showToast('프로젝트를 목록에서 제거했습니다.');
+        } else if (act === 'toggle-cal-add') {
+          state.calAddOpen = !state.calAddOpen;
+          render();
+        } else if (act === 'set-cal-mode') {
+          state.calMode = el.dataset.mode;
+          render();
+        } else if (act === 'toggle-cal-flt') {
+          const cat = el.dataset.cat;
+          state.calFilters[cat] = !state.calFilters[cat];
+          render();
+        } else if (act === 'toggle-ev-done') {
+          const ev = state.events.find(x => x.id === el.dataset.id);
+          if (ev) { ev.done = !ev.done; render(); }
+        } else if (act === 'del-ev') {
+          state.events = state.events.filter(x => x.id !== el.dataset.id);
+          showToast('일정을 삭제했습니다.');
+        } else if (act === 'set-agent') {
+          state.botAgent = el.dataset.ag;
+          render();
+        } else if (act === 'run-bot-chip') {
+          const now = new Date();
+          const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          state.botLogs.unshift({ time: t, agent: state.botAgent, text: el.dataset.text });
+          showToast(`${state.botAgent}에게 업무 지시를 전송했습니다.`);
+        } else if (act === 'approve-item') {
+          state.approvals = state.approvals.filter(a => a.id !== el.dataset.id);
+          showToast('결재 승인을 완료했습니다.');
+        } else if (act === 'quick-add-proj') {
+          state.page = 'home';
+          state.projQuickOpen = true;
+          state.popover = null;
+          render();
+        } else if (act === 'quick-add-cal') {
+          state.page = 'home';
+          state.calAddOpen = true;
+          state.popover = null;
+          render();
+        } else if (act === 'sb-set-mode') {
+          state.brain.mode = el.dataset.mode;
+          render();
+        } else if (act === 'sb-set-dim') {
+          state.brain.dim = el.dataset.dim;
+          render();
+        } else if (act === 'sb-set-src') {
+          state.brain.source = el.dataset.src;
+          render();
+        } else if (act === 'sb-select') {
+          state.brain.selectedId = el.dataset.id;
+          state.brain.linkFormOpen = false;
+          render();
+        } else if (act === 'sb-close-panel') {
+          state.brain.selectedId = null;
+          render();
+        } else if (act === 'sb-toggle-full') {
+          state.brain.full = !state.brain.full;
+          render();
+        } else if (act === 'sb-zoom') {
+          state.brain.zoom = Math.max(0.55, Math.min(2.0, state.brain.zoom + Number(el.dataset.delta)));
+          drawBrainCanvas();
+        } else if (act === 'sb-reset-view') {
+          state.brain.zoom = 1; state.brain.panX = 0; state.brain.panY = 0; state.brain.rotY = 0.25;
+          drawBrainCanvas();
+        } else if (act === 'sb-toggle-grp') {
+          const g = el.dataset.grp;
+          state.brain.collapsedGroups[g] = !state.brain.collapsedGroups[g];
+          render();
+        } else if (act === 'sb-collapse-all') {
+          const keys = Object.keys(SB_CLUSTER_META);
+          const anyOpen = keys.some(k => !state.brain.collapsedGroups[k]);
+          keys.forEach(k => { state.brain.collapsedGroups[k] = anyOpen; });
+          render();
+        } else if (act === 'sb-toggle-linkform') {
+          state.brain.linkFormOpen = !state.brain.linkFormOpen;
+          render();
+        } else if (act === 'sb-unlink') {
+          state.brain.edges = state.brain.edges.filter(x => !(x.kind === 'manual' && x.from === el.dataset.from && x.to === el.dataset.to));
+          showToast('직접 연결을 해제했습니다.');
+        } else if (act === 'ap-filter') {
+          state.apFilter = state.apFilter === el.dataset.f ? 'ALL' : el.dataset.f;
+          render();
+        } else if (act === 'ap-select') {
+          state.apSelectedId = el.dataset.id;
+          render();
+        } else if (act === 'ap-focus-fix') {
+          e.stopPropagation();
+          state.apSelectedId = el.dataset.id;
+          render();
+          const ta = document.getElementById('ap-opinion-inp');
+          if (ta) ta.focus();
+        } else if (act === 'ap-decide') {
+          e.stopPropagation();
+          const item = state.approvals.find(a => a.id === el.dataset.id);
+          const st = el.dataset.st;
+          if (!item) return;
+          const draft = (state.apDrafts[item.id] ?? item.opinion ?? '').trim();
+          if (st === '수정요청' && !draft) {
+            state.apSelectedId = item.id;
+            showToast('수정요청 시 대표 의견을 먼저 입력해 주세요.');
+            const ta = document.getElementById('ap-opinion-inp');
+            if (ta) ta.focus();
+            return;
+          }
+          item.status = st;
+          if (draft) item.opinion = draft;
+          item.history = `12-17 대표 ${st}`;
+          showToast(`'${item.title}' 항목을 [${st}] 처리했습니다.`);
+        } else if (act === 'wk-set-tab') {
+          state.workTab = el.dataset.tab;
+          render();
+        } else if (act === 'wk-add-new' || act === 'wk-add-col') {
+          const st = el.dataset.col || '진행중';
+          state.workItems.unshift({ id: 'w' + Date.now(), title: '새 업무 (' + st + ')', ai: '설탕이', status: st, date: '2026-12-17', bullets: ['새로 추가된 업무 항목입니다.'], next: '상세 내용 정리' });
+          showToast(`새 업무를 [${st}] 상태로 추가했습니다.`);
+        } else if (act === 'pay-mode') {
+          state.payMode = el.dataset.m;
+          render();
+        } else if (act === 'pay-step') {
+          const d = Number(el.dataset.d);
+          if (state.payMode === 'year') state.payYear = Math.max(2024, Math.min(2030, state.payYear + d));
+          else {
+            state.payMonth += d;
+            if (state.payMonth < 1) { state.payMonth = 12; state.payYear--; }
+            if (state.payMonth > 12) { state.payMonth = 1; state.payYear++; }
+          }
+          render();
+        } else if (act === 'pay-pick-month') {
+          state.payMode = 'month';
+          state.payMonth = Number(el.dataset.m);
+          render();
+        } else if (act === 'pl-tab') {
+          state.plannerTab = el.dataset.t;
+          render();
+        } else if (act === 'pl-todo-chk') {
+          const t = state.todoItems.find(x => x.id === el.dataset.id);
+          if (t) { t.checked = !t.checked; render(); }
+        } else if (act === 'pl-todo-done' || act === 'pl-todo-del') {
+          state.todoItems = state.todoItems.filter(x => !x.checked);
+          showToast(act === 'pl-todo-done' ? '선택한 할 일을 완료했습니다.' : '선택한 할 일을 삭제했습니다.');
+        } else if (act === 'pl-plan-chk') {
+          const p = state.planItems.find(x => x.id === el.dataset.id);
+          if (p) { p.checked = !p.checked; render(); }
+        } else if (act === 'pl-plan-done') {
+          state.planItems = state.planItems.filter(x => !x.checked);
+          showToast('선택한 예정 일정을 완료 처리했습니다.');
+        } else if (act === 'sc-mark-reg') {
+          const c = state.salesCards.find(x => x.id === el.dataset.id);
+          if (c) { c.status = '등록완료'; showToast(`${c.name} 고객 매출을 시트 등록완료로 표시했습니다.`); }
+        } else if (act === 'toast') {
+          showToast(el.dataset.msg);
+        }
+      });
+    });
+
+    // 검색 입력
+    const gs = document.getElementById('global-search');
+    if (gs) {
+      gs.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        state.searchFocused = true;
+        render();
+        const next = document.getElementById('global-search');
+        if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+      });
+      gs.addEventListener('focus', () => { state.searchFocused = true; });
+    }
+
+    // 프로젝트 검색
+    const ps = document.getElementById('proj-search-inp');
+    if (ps) {
+      ps.addEventListener('input', (e) => {
+        state.projSearch = e.target.value;
+        render();
+        const next = document.getElementById('proj-search-inp');
+        if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+      });
+    }
+
+    // AI 업무 일지 기간 필터 & 상태 변경
+    const ap = document.getElementById('ai-period-sel');
+    if (ap) ap.addEventListener('change', (e) => { state.aiPeriod = e.target.value; render(); });
+
+    document.querySelectorAll('[data-ai-status-id]').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        const log = state.aiLogs.find(a => a.id === sel.dataset.aiStatusId);
+        if (log) {
+          log.status = e.target.value;
+          showToast(`업무 상태를 [${log.status}]로 변경했습니다.`);
+        }
+      });
+    });
+
+    // 프로젝트 추가 폼
+    const pForm = document.getElementById('proj-add-form');
+    if (pForm) {
+      pForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('proj-new-title').value.trim();
+        if (!val) return;
+        state.projects.unshift({ id: 'p' + Date.now(), title: val, ai: 'Gemini', status: '진행중', tag: '신규', ws: state.workspace });
+        state.projQuickOpen = false;
+        showToast('새 프로젝트를 추가했습니다.');
+      });
+    }
+
+    // 일정 추가 폼
+    const cForm = document.getElementById('cal-add-form');
+    if (cForm) {
+      cForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('cal-new-title').value.trim();
+        if (!title) return;
+        state.events.push({
+          id: 'e' + Date.now(),
+          cat: document.getElementById('cal-new-cat').value,
+          dayOffset: Number(document.getElementById('cal-new-day').value),
+          time: document.getElementById('cal-new-time').value || '14:00',
+          title,
+          done: false
+        });
+        state.calAddOpen = false;
+        showToast('캘린더에 일정을 등록했습니다.');
+      });
+    }
+
+    // CEO 비서봇 지시 폼
+    const bForm = document.getElementById('bot-cmd-form');
+    if (bForm) {
+      bForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('bot-cmd-inp').value.trim();
+        if (!text) return;
+        const now = new Date();
+        const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        state.botLogs.unshift({ time: t, agent: state.botAgent, text });
+        showToast(`${state.botAgent}에게 지시를 보냈습니다.`);
+      });
+    }
+
+    // 브랜드 설정 폼
+    const brForm = document.getElementById('brand-form');
+    if (brForm) {
+      brForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.brand.logoText = document.getElementById('brand-logo').value.trim() || 'D';
+        state.brand.name = document.getElementById('brand-name').value.trim() || '드쥬르 플로우 스튜디오';
+        state.brand.sub = document.getElementById('brand-sub').value.trim();
+        showToast('브랜드 설정을 적용했습니다.');
+      });
+    }
+
+    // 모듈 보관함 토글
+    document.querySelectorAll('[data-mod-toggle]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        state.homeModules[chk.dataset.modToggle] = chk.checked;
+        render();
+      });
+    });
+
+    // KPI 카드 드래그 순서 변경
+    document.querySelectorAll('.s2-kpi').forEach(card => {
+      card.addEventListener('dragstart', () => {
+        dragKpiId = card.dataset.kpiId;
+        card.classList.add('is-dragging');
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('is-dragging');
+        document.querySelectorAll('.s2-kpi').forEach(c => c.classList.remove('is-dragover'));
+      });
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        card.classList.add('is-dragover');
+      });
+      card.addEventListener('dragleave', () => card.classList.remove('is-dragover'));
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const targetId = card.dataset.kpiId;
+        if (!dragKpiId || dragKpiId === targetId) return;
+        const arr = [...state.kpiOrder[state.workspace]];
+        const from = arr.indexOf(dragKpiId);
+        const to = arr.indexOf(targetId);
+        arr.splice(from, 1);
+        arr.splice(to, 0, dragKpiId);
+        state.kpiOrder[state.workspace] = arr;
+        showToast('KPI 카드 순서를 변경했습니다.');
+      });
+    });
+
+    // 플로팅 드로어 드래그 이동
+    const handle = document.getElementById('drawer-drag-handle');
+    const drawer = document.getElementById('floating-drawer');
+    if (handle && drawer) {
+      handle.addEventListener('dblclick', () => {
+        state.drawerPos = null;
+        render();
+      });
+      handle.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        const rect = drawer.getBoundingClientRect();
+        const ox = e.clientX - rect.left;
+        const oy = e.clientY - rect.top;
+        const onMove = (ev) => {
+          const x = Math.max(8, Math.min(window.innerWidth - rect.width - 8, ev.clientX - ox));
+          const y = Math.max(8, Math.min(window.innerHeight - 60, ev.clientY - oy));
+          state.drawerPos = { x, y };
+          drawer.style.left = x + 'px';
+          drawer.style.top = y + 'px';
+          drawer.style.right = 'auto';
+          drawer.style.bottom = 'auto';
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    }
+    // 문서함(Second Brain) 검색·연결 폼·캔버스 인터랙션
+    const apOp = document.getElementById('ap-opinion-inp');
+    if (apOp) apOp.addEventListener('input', (e) => { state.apDrafts[state.apSelectedId] = e.target.value; });
+
+    const wkSearch = document.getElementById('wk-search-inp');
+    if (wkSearch) wkSearch.addEventListener('input', (e) => {
+      state.workSearch = e.target.value; render();
+      const n = document.getElementById('wk-search-inp'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    });
+    const wkPer = document.getElementById('wk-period-sel');
+    if (wkPer) wkPer.addEventListener('change', (e) => { state.workPeriod = e.target.value; render(); });
+
+    const paySearch = document.getElementById('pay-search-inp');
+    if (paySearch) paySearch.addEventListener('input', (e) => {
+      state.paySearch = e.target.value; render();
+      const n = document.getElementById('pay-search-inp'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    });
+
+    const plForm = document.getElementById('pl-todo-form');
+    if (plForm) plForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = document.getElementById('pl-todo-inp').value.trim();
+      if (!v) return;
+      state.todoItems.unshift({ id: 't' + Date.now(), title: v, body: '새로 등록한 할 일', checked: false });
+      showToast('할 일을 추가했습니다.');
+    });
+
+    const sbSearch = document.getElementById('sb-search-inp');
+    if (sbSearch) {
+      sbSearch.addEventListener('input', (e) => {
+        state.brain.query = e.target.value;
+        render();
+        const next = document.getElementById('sb-search-inp');
+        if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+      });
+    }
+
+    const sbLinkForm = document.getElementById('sb-link-form');
+    if (sbLinkForm) {
+      sbLinkForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const to = document.getElementById('sb-link-target').value;
+        const rel = document.getElementById('sb-link-rel').value;
+        const memo = document.getElementById('sb-link-memo').value.trim();
+        state.brain.edges.push({ from: state.brain.selectedId, to, kind: 'manual', rel, memo });
+        state.brain.linkFormOpen = false;
+        showToast('대표 직접 연결을 추가했습니다.');
+      });
+    }
+
+    if (state.page === 'brain' && state.brain.mode === 'map') {
+      drawBrainCanvas();
+      const canvas = document.getElementById('sb-canvas');
+      const tip = document.getElementById('sb-tip');
+      if (canvas) {
+        let dragging = false, moved = false, lx = 0, ly = 0;
+        const hitNode = (mx, my) => sbPositions.find(p => Math.hypot(p.x - mx, p.y - my) <= p.r + 6);
+        canvas.addEventListener('mousedown', (e) => {
+          dragging = true; moved = false; lx = e.clientX; ly = e.clientY;
+        });
+        canvas.addEventListener('mousemove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+          if (dragging) {
+            const dx = e.clientX - lx, dy = e.clientY - ly;
+            if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+            lx = e.clientX; ly = e.clientY;
+            if (state.brain.dim === '3d') state.brain.rotY += dx * 0.01;
+            else { state.brain.panX += dx; state.brain.panY += dy; }
+            drawBrainCanvas();
+            return;
+          }
+          const h = hitNode(mx, my);
+          if (h && tip) {
+            tip.style.display = 'block';
+            tip.style.left = Math.min(rect.width - 200, mx + 14) + 'px';
+            tip.style.top = Math.max(8, my - 12) + 'px';
+            tip.innerHTML = `<strong>${esc(h.node.title)}</strong><br/>${h.node.cluster} · 눌러서 자세히 보기`;
+            canvas.style.cursor = 'pointer';
+          } else if (tip) {
+            tip.style.display = 'none';
+            canvas.style.cursor = 'grab';
+          }
+        });
+        canvas.addEventListener('mouseup', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const h = hitNode(e.clientX - rect.left, e.clientY - rect.top);
+          dragging = false;
+          if (!moved && h) {
+            state.brain.selectedId = h.node.id;
+            state.brain.linkFormOpen = false;
+            render();
+          }
+        });
+        canvas.addEventListener('mouseleave', () => { dragging = false; if (tip) tip.style.display = 'none'; });
+      }
+    }
+  }
+
+  // 단축키 Cmd/Ctrl + K
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const gs = document.getElementById('global-search');
+      if (gs) gs.focus();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

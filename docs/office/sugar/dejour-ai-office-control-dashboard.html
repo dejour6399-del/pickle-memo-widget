@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>드쥬르 AI 오피스 · 세션·산출물 관제 대시보드</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #090D1A;
+      color: #E5E7EB;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(19, 26, 46, 0.96) 0%, rgba(13, 18, 34, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .module-card {
+      background: rgba(17, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    }
+    .module-card:hover {
+      border-color: rgba(139, 98, 196, 0.55);
+    }
+    .module-card.selected {
+      border-color: #8B62C4;
+      background: rgba(34, 27, 60, 0.92);
+      box-shadow: 0 0 0 1px rgba(139, 98, 196, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+
+    <!-- Top Dashboard Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold mb-1">
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">D FLOW OFFICE · pickle-office</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Gemini × Antigravity 연동</span>
+          <span class="text-slate-400">기준: 2026-12-19 17:06 KST</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+          드쥬르 AI 오피스 · 프로젝트 세션 관제 대시보드
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="https://docs.google.com/spreadsheets/d/1CoBUR---evTydgXiQBLCcRXFnWGBMuKBJnqGHLZeQHI/edit"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition"
+        >
+          연동 시트 열기 ↗
+        </a>
+        <a
+          href="https://drive.google.com/file/d/1i7H5W8BNrLyyFP7MHypJKgcWyp5psEVI/view?usp=drivesdk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-400/40 text-xs font-bold transition"
+        >
+          기준 셸(356KB) 열기 ↗
+        </a>
+        <button
+          id="copyAllHandoffBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-[#8B62C4] hover:bg-[#7A51B3] text-white text-xs font-bold transition"
+        >
+          전체 현황 인계 복사
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <div class="panel rounded-2xl p-4">
+        <div class="text-[11px] font-semibold text-slate-400">전체 평균 진행도</div>
+        <div class="mt-1 flex items-end justify-between">
+          <span id="kpiAvgProgress" class="text-2xl font-extrabold text-white">81%</span>
+          <span class="text-[11px] font-bold text-purple-300">7개 모듈 추적중</span>
+        </div>
+        <div class="mt-2.5 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+          <div id="kpiProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#8B62C4] to-emerald-400" style="width: 81%"></div>
+        </div>
+      </div>
+
+      <div class="panel rounded-2xl p-4">
+        <div class="text-[11px] font-semibold text-slate-400">상태별 현황</div>
+        <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300">진행중 <span id="kpiInProgress">2</span></span>
+          <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300">대기·검수 <span id="kpiPending">2</span></span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">완료 <span id="kpiDone">3</span></span>
+        </div>
+      </div>
+
+      <div class="panel rounded-2xl p-4">
+        <div class="text-[11px] font-semibold text-slate-400">디자인 기준본 (Single Source)</div>
+        <div class="mt-1 text-sm font-extrabold text-purple-200 truncate">office-ui-design-shell.html</div>
+        <div class="mt-1 text-[11px] text-slate-400">5.5MB → <span class="text-emerald-300 font-bold">356KB</span> (93% 경량화)</div>
+      </div>
+
+      <div class="panel rounded-2xl p-4">
+        <div class="text-[11px] font-semibold text-slate-400">안티그래비티 다음 1순위</div>
+        <div class="mt-1 text-sm font-extrabold text-amber-300 truncate">셸 인터랙션 3종 본체 역반영</div>
+        <div class="mt-1 text-[11px] text-slate-400">토글 · 수정모드 · 아이콘 드래그</div>
+      </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div id="filterGroup" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900">전체 (7)</button>
+        <button type="button" data-filter="진행중" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:text-white">진행중</button>
+        <button type="button" data-filter="대기" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:text-white">대기</button>
+        <button type="button" data-filter="검수대기" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:text-white">검수대기</button>
+        <button type="button" data-filter="완료" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:text-white">완료</button>
+      </div>
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="모듈 · 파일 · 기능 검색..."
+        class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#8B62C4]"
+      />
+    </div>
+
+    <!-- Main Dashboard Grid: Left Module Tiles + Right Detail Inspector -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left: Module Cards (7 cols) -->
+      <section id="moduleGrid" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3"></section>
+
+      <!-- Right: Visual Inspector Panel (5 cols) -->
+      <aside id="inspectorPanel" class="lg:col-span-5 panel rounded-2xl p-5 lg:sticky lg:top-5"></aside>
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const MODULES = [
+      {
+        id: 'design-edit',
+        area: '경량 셸 인터랙션',
+        title: '오피스 디자인 수정 (토글·수정모드·드래그)',
+        date: '12/19 12:40',
+        status: '진행중',
+        progress: 75,
+        sessionUrl: 'https://gemini.google.com/app/5debcf9d36898abb',
+        driveFileName: 'office-ui-design-shell.html',
+        driveFileUrl: 'https://drive.google.com/file/d/1i7H5W8BNrLyyFP7MHypJKgcWyp5psEVI/view?usp=drivesdk',
+        artifact: '[캔버스 시안] 토글·수정모드·9종 드래그 반영본',
+        visualType: 'rail-ux',
+        doneSteps: [
+          '원본 1:1 경량 셸 로드 (CSS·ID 무변경)',
+          '좌측 활성 아이콘 재클릭 → #sub-sidebar 토글',
+          '상단 수정 모드 + 메뉴 이름 수정 모달 연결',
+          '좌측 9종 아이콘 드래그 순서 변경 + 초기화'
+        ],
+        nextSteps: [
+          'd_flow_office.html 본체에 인터랙션 3종 역반영',
+          '+ 업무지시 등 모달 디자인 세부 수정 이어가기'
+        ],
+        protect: '라벤더 토큰(#8B62C4/#F9F6FD), 본체 API(/api/brain/drive/*), 35종 GIF'
+      },
+      {
+        id: 'light-shell',
+        area: '5.5MB 병목 해소',
+        title: '1:1 경량 디자인 셸 추출 (356KB)',
+        date: '12/19 12:33',
+        status: '대기',
+        progress: 70,
+        sessionUrl: 'https://gemini.google.com/app/97fa07615dfdfd9e',
+        driveFileName: 'office-ui-design-shell.html',
+        driveFileUrl: 'https://drive.google.com/file/d/1i7H5W8BNrLyyFP7MHypJKgcWyp5psEVI/view?usp=drivesdk',
+        artifact: '[지시문] 안티그래비티 경량 셸 추출 지시문',
+        visualType: 'shell-size',
+        doneSteps: [
+          '5.5MB 멈춤 원인(944KB JS + 4.34MB base64) 분리',
+          '원본 CSS·8개 탭·디오라마 보존 356KB 셸 생성'
+        ],
+        nextSteps: [
+          '앞으로 모든 UI 수정의 유일한 기준본으로 고정'
+        ],
+        protect: '원본 8개 탭 ID·클래스 구조 100% 유지'
+      },
+      {
+        id: 'triple-ai',
+        area: '트리플 AI 회의실',
+        title: 'ONE TABLE 다크 3컬럼 콕핏 통합',
+        date: '12/19 05:58',
+        status: '완료',
+        progress: 90,
+        sessionUrl: 'https://gemini.google.com/app/381d84f6d696489b',
+        driveFileName: 'triple-ai-council-export.html',
+        driveFileUrl: 'https://drive.google.com/file/d/1_8lCFw61FoWQlgONRLNgQZlJt8DeDMS-/view?usp=drivesdk',
+        artifact: '[백업 HTML] 다크 3컬럼 단독 백업본',
+        visualType: 'triple-dark',
+        doneSteps: [
+          'pickle-office PR #46 main 병합 완료',
+          '라벤더 오피스와 독립된 다크 테마 유지',
+          '단독 HTML 백업 및 캔버스 로드 검증'
+        ],
+        nextSteps: [
+          '회담 종료 → Brain Drive 회의록 자동 저장 연동'
+        ],
+        protect: '#council-root, CouncilModule, sw.js 예외 규칙'
+      },
+      {
+        id: 'carousel',
+        area: '캐러셀 에디터',
+        title: '라벤더 테마 캐러셀 에디터 백업',
+        date: '12/19 06:12',
+        status: '완료',
+        progress: 85,
+        sessionUrl: 'https://gemini.google.com/app/97fa07615dfdfd9e',
+        driveFileName: 'carousel-editor-export.html',
+        driveFileUrl: 'https://drive.google.com/file/d/1biqOLIrZjrM9kt852DcjOVmdkENaUiZw/view?usp=drivesdk',
+        artifact: '[백업 HTML] 라벤더 캐러셀 단독 파일',
+        visualType: 'carousel',
+        doneSteps: [
+          '라벤더 스튜디오 테마 적용 완료',
+          '구글 드라이브 단독 백업 위치 확정'
+        ],
+        nextSteps: [
+          '오피스 좌측 레일 탭 동선 연결'
+        ],
+        protect: '라벤더 팔레트 및 에디터 상태 유지'
+      },
+      {
+        id: 'modals-cs',
+        area: '모달 UI 7종',
+        title: '오피스 드쥬르 CS · 핵심 모달 7종 시안',
+        date: '12/19 06:17',
+        status: '진행중',
+        progress: 60,
+        sessionUrl: 'https://gemini.google.com/app/5a6e9df9b62f7a67',
+        driveFileName: '없음 (채팅 캔버스)',
+        driveFileUrl: '',
+        artifact: '[캔버스 시안] 업무지시·예약·잠금 등 모달 7종',
+        visualType: 'modals',
+        doneSteps: [
+          '업무지시·예약작업·폴더추가·잠금 등 7종 구성',
+          '단독/오버레이·너비 전환 테스트 구현'
+        ],
+        nextSteps: [
+          '경량 셸 기준본에 최종 확정 모달 스타일 반영'
+        ],
+        protect: '라벤더 미니멀 톤 및 기존 모달 ID'
+      },
+      {
+        id: 'deploy-zip',
+        area: '실서비스 패키징',
+        title: 'd_flow_office_deploy.zip 배포본 대조',
+        date: '12/19 08:21',
+        status: '검수대기',
+        progress: 85,
+        sessionUrl: 'https://gemini.google.com/app/f90a67530731a394',
+        driveFileName: '없음 (채팅 ZIP)',
+        driveFileUrl: '',
+        artifact: '[ZIP] d_flow_office_deploy.zip 실서비스 패키지',
+        visualType: 'deploy',
+        doneSteps: [
+          '더미 목업 제거 및 문서함 잠금·GIF 35종 보존',
+          '원본과 1:1 최종 대조 완료'
+        ],
+        nextSteps: [
+          '아이콘 삭제 요청 누락 여부 최종 확인'
+        ],
+        protect: '운영 API 엔드포인트 및 35종 호버 GIF'
+      },
+      {
+        id: 'workspace-ui',
+        area: '자료 문서·보관함',
+        title: '슈퍼팀 AI 워크스페이스 UI 정리',
+        date: '12/19 05:46',
+        status: '완료',
+        progress: 100,
+        sessionUrl: 'https://gemini.google.com/app/6e78a9e6566eb451',
+        driveFileName: '없음 (채팅 ZIP)',
+        driveFileUrl: '',
+        artifact: '[ZIP] d_flow_office_updated.zip',
+        visualType: 'docs-ui',
+        doneSteps: [
+          '좌측 메뉴명 "자료 문서" · 헤더 "보관함" 정리',
+          '캔버스 history API 보안 오류 예외 처리 완료'
+        ],
+        nextSteps: [
+          '완료 (경량 셸 워크플로우로 전환됨)'
+        ],
+        protect: '문서함 잠금 폴더 썸네일 숨김 규칙'
+      }
+    ];
+
+    let selectedId = MODULES[0].id;
+    let activeFilter = 'ALL';
+    let searchQuery = '';
+
+    function statusBadgeClass(status) {
+      if (status === '완료') return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
+      if (status === '진행중') return 'bg-sky-500/15 text-sky-300 border-sky-400/30';
+      if (status === '검수대기') return 'bg-purple-500/20 text-purple-200 border-purple-400/30';
+      return 'bg-amber-500/15 text-amber-300 border-amber-400/30';
+    }
+
+    function renderMiniGraphic(type) {
+      if (type === 'rail-ux') {
+        return `
+          <div class="rounded-xl bg-[#F9F6FD] border border-purple-200/40 p-2.5 text-slate-800 flex gap-2 h-28">
+            <div class="w-10 bg-[#F5F0FB] rounded-lg p-1 flex flex-col items-center justify-between border border-purple-100">
+              <span class="w-6 h-4 rounded bg-[#8B62C4] text-white text-[8px] font-bold flex items-center justify-center">채팅</span>
+              <span class="w-6 h-4 rounded bg-white border border-purple-200 text-[8px] font-bold flex items-center justify-center">↕업무</span>
+              <span class="w-6 h-4 rounded bg-white border border-purple-200 text-[8px] font-bold flex items-center justify-center">자료</span>
+            </div>
+            <div class="w-16 bg-white rounded-lg p-1.5 border border-dashed border-purple-300 flex flex-col justify-center items-center text-center">
+              <span class="text-[10px] font-extrabold text-[#8B62C4]">◀▶</span>
+              <span class="text-[8px] font-bold text-purple-800">메뉴 토글</span>
+            </div>
+            <div class="flex-1 bg-white rounded-lg p-2 border border-purple-100 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-1.5 py-0.5 rounded bg-[#8B62C4] text-white text-[8px] font-bold">수정 ON</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[8px] font-bold">저장</span>
+              </div>
+              <div class="rounded bg-purple-50 border border-purple-200 px-2 py-1 text-[9px] font-bold text-[#4C2D7A]">이름 수정 모달 + 9종 드래그</div>
+            </div>
+          </div>`;
+      }
+      if (type === 'shell-size') {
+        return `
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 h-28 flex items-center justify-between gap-3">
+            <div class="flex-1 rounded-lg bg-rose-500/10 border border-rose-400/30 p-2.5 text-center">
+              <div class="text-[10px] text-rose-300 font-bold">기존 본체 (멈춤)</div>
+              <div class="text-lg font-extrabold text-white">5.5 MB</div>
+              <div class="text-[9px] text-slate-400">GIF 4.34MB + JS 944KB</div>
+            </div>
+            <div class="text-purple-300 font-extrabold text-base">→</div>
+            <div class="flex-1 rounded-lg bg-emerald-500/10 border border-emerald-400/30 p-2.5 text-center">
+              <div class="text-[10px] text-emerald-300 font-bold">1:1 경량 셸</div>
+              <div class="text-lg font-extrabold text-white">356 KB</div>
+              <div class="text-[9px] text-slate-400">CSS·HTML 100% 보존</div>
+            </div>
+          </div>`;
+      }
+      if (type === 'triple-dark') {
+        return `
+          <div class="rounded-xl bg-[#0B0F1A] border border-slate-700 p-2.5 h-28 flex gap-2">
+            <div class="w-16 rounded-lg bg-slate-900 border border-slate-800 p-1.5 text-[8px] text-slate-400 font-bold">의제 · 참가 AI</div>
+            <div class="flex-1 rounded-lg bg-gradient-to-br from-indigo-950 to-slate-900 border border-indigo-500/40 p-2 flex flex-col items-center justify-center">
+              <div class="w-8 h-8 rounded-full bg-indigo-500/30 border border-indigo-400 flex items-center justify-center text-[9px] font-extrabold text-indigo-200">CORE</div>
+              <div class="text-[9px] text-indigo-200 font-bold mt-1">ONE TABLE 다크 3컬럼 (main 병합)</div>
+            </div>
+            <div class="w-16 rounded-lg bg-slate-900 border border-slate-800 p-1.5 text-[8px] text-emerald-300 font-bold">회의록 → Drive</div>
+          </div>`;
+      }
+      return `
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 h-28 flex items-center justify-center gap-2">
+          <div class="px-3 py-2 rounded-lg bg-purple-500/15 border border-purple-400/30 text-center">
+            <div class="text-[10px] font-bold text-purple-200">라벤더 스튜디오 기준</div>
+            <div class="text-xs font-extrabold text-white mt-0.5">원본 1:1 보존 · 역반영 대기</div>
+          </div>
+        </div>`;
+    }
+
+    function buildModuleHandoff(m) {
+      return `# [인계 스펙] ${m.title}
+- 영역: 드쥬르 AI 오피스 > ${m.area} (${m.date})
+- 진행도: ${m.progress}% (${m.status})
+- 원본 세션 URL: ${m.sessionUrl}
+- 드라이브 기준 파일: ${m.driveFileUrl || m.driveFileName}
+- 아티팩트: ${m.artifact}
+
+## 완료된 구현
+${m.doneSteps.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+
+## 다음 할 일
+${m.nextSteps.map((s) => `- [ ] ${s}`).join('\n')}
+
+## 보호 영역
+- ${m.protect}`;
+    }
+
+    function buildAllHandoff() {
+      return `# [드쥬르 AI 오피스 전체 관제 현황] (2026-12-19)
+- 기준 경량 셸: https://drive.google.com/file/d/1i7H5W8BNrLyyFP7MHypJKgcWyp5psEVI/view?usp=drivesdk
+- 연동 시트: https://docs.google.com/spreadsheets/d/1CoBUR---evTydgXiQBLCcRXFnWGBMuKBJnqGHLZeQHI/edit
+
+` + MODULES.map((m) => `- [${m.status} · ${m.progress}%] ${m.title} | 세션: ${m.sessionUrl} | 다음: ${m.nextSteps[0]}`).join('\n');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); }
+      catch (e) { showToast('복사에 실패했습니다.'); }
+      document.body.removeChild(ta);
+    }
+
+    function getFilteredModules() {
+      return MODULES.filter((m) => {
+        const matchStatus = activeFilter === 'ALL' || m.status === activeFilter;
+        const q = searchQuery.trim().toLowerCase();
+        const matchQuery = !q || m.title.toLowerCase().includes(q) || m.area.toLowerCase().includes(q) || m.driveFileName.toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+    }
+
+    function renderGrid() {
+      const list = getFilteredModules();
+      const grid = document.getElementById('moduleGrid');
+      grid.innerHTML = '';
+
+      if (!list.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 panel rounded-2xl p-8 text-center text-xs text-slate-400">조건에 맞는 세션 모듈이 없습니다.</div>';
+        return;
+      }
+
+      if (!list.some((x) => x.id === selectedId)) {
+        selectedId = list[0].id;
+      }
+
+      list.forEach((m) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `module-card text-left rounded-2xl p-4 flex flex-col justify-between gap-3 ${m.id === selectedId ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold text-purple-300">${m.area}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeClass(m.status)}">${m.status}</span>
+            </div>
+            <div class="text-sm font-bold text-white leading-snug">${m.title}</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">${m.date}</span>
+              <span class="font-extrabold text-emerald-300">${m.progress}%</span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#8B62C4] to-emerald-400" style="width:${m.progress}%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 truncate">다음: ${m.nextSteps[0]}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          selectedId = m.id;
+          renderGrid();
+          renderInspector();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderInspector() {
+      const m = MODULES.find((x) => x.id === selectedId) || MODULES[0];
+      const panel = document.getElementById('inspectorPanel');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/30">${m.area}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusBadgeClass(m.status)}">${m.status} · ${m.progress}%</span>
+        </div>
+        <h2 class="text-base font-extrabold text-white mb-3">${m.title}</h2>
+
+        <!-- Visual Mini Diagram -->
+        <div class="mb-4">${renderMiniGraphic(m.visualType)}</div>
+
+        <!-- 3-Artifact Links -->
+        <div class="grid grid-cols-1 gap-2 mb-4 text-xs">
+          <a href="${m.sessionUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 font-bold transition">
+            <span>작업 세션 원본 바로 열기</span>
+            <span>↗</span>
+          </a>
+          ${m.driveFileUrl
+            ? `<a href="${m.driveFileUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-purple-200 font-semibold transition">
+                <span class="truncate">드라이브 파일: ${m.driveFileName}</span>
+                <span>↗</span>
+              </a>`
+            : `<div class="px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 text-slate-400">드라이브 파일: ${m.driveFileName}</div>`
+          }
+          <div class="px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 text-slate-300">
+            <span class="text-slate-400 font-semibold">아티팩트:</span> ${m.artifact}
+          </div>
+        </div>
+
+        <!-- Done vs Next -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 text-[11px]">
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+            <div class="font-bold text-emerald-300 mb-1.5">완료된 구현</div>
+            <ul class="space-y-1 text-slate-300">
+              ${m.doneSteps.map((s) => `<li>• ${s}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+            <div class="font-bold text-amber-300 mb-1.5">남은 작업</div>
+            <ul class="space-y-1 text-slate-300">
+              ${m.nextSteps.map((s) => `<li>• ${s}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <button id="copySingleSpecBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#8B62C4] hover:bg-[#7A51B3] text-white text-xs font-extrabold transition">
+          이 모듈 안티그래비티 인계 스펙 복사
+        </button>
+      `;
+
+      document.getElementById('copySingleSpecBtn').addEventListener('click', () => {
+        copyText(buildModuleHandoff(m), `'${m.area}' 인계 스펙 복사 완료`);
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const active = b.getAttribute('data-filter') === activeFilter;
+          b.className = active
+            ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900'
+            : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:text-white';
+        });
+        renderGrid();
+        renderInspector();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
+      renderInspector();
+    });
+
+    document.getElementById('copyAllHandoffBtn').addEventListener('click', () => {
+      copyText(buildAllHandoff(), '전체 오피스 현황 인계 스펙 복사 완료');
+    });
+
+    renderGrid();
+    renderInspector();
+  </script>
+</body>
+</html>

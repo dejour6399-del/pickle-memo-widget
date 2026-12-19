@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>작업 매뉴얼 1호 · 오피스 디자인 수정 (비주얼 요약)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #0B1020;
+      color: #E5E7EB;
+    }
+    .step-card {
+      background: linear-gradient(180deg, rgba(21, 28, 50, 0.96) 0%, rgba(14, 20, 38, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .step-card:hover {
+      border-color: rgba(139, 98, 196, 0.65);
+    }
+    .mini-screen {
+      background: #F9F6FD;
+      border: 2px solid #2A3352;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .pulse-ring {
+      box-shadow: 0 0 0 3px rgba(139, 98, 196, 0.45);
+    }
+    .mini-rail-item.dragging {
+      opacity: 0.4;
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Slim Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold mb-1.5">
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">드쥬르 AI 오피스</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">진행도 75%</span>
+          <span class="text-slate-400">2026-12-19 12:40</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+          오피스 디자인 수정 · 핵심 4단계 한눈에 보기
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 mr-1">
+          <button id="modeVisualBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900">4단계 그림 보기</button>
+          <button id="modeTryBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white">직접 눌러보기</button>
+        </div>
+        <a
+          href="https://gemini.google.com/app/5debcf9d36898abb"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-bold transition"
+        >
+          원본 세션 열기 ↗
+        </a>
+        <button
+          id="copyHandoffBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#8B62C4] hover:bg-[#7A51B3] text-white text-xs font-bold transition"
+        >
+          안티그래비티 인계 복사
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Visual 4-Step Cards (Image-First, Minimal Text) -->
+    <section id="visualSection">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+        <!-- STEP 1 -->
+        <article class="step-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[11px] font-extrabold">STEP 1</span>
+              <span class="text-[11px] text-emerald-300 font-semibold">원본 1:1 고정</span>
+            </div>
+            <h2 class="text-sm font-bold text-white">경량 셸 원본 그대로 띄움</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5 mb-3">축소 없이 라벤더 원본 디자인 유지</p>
+
+            <!-- Mini UI Diagram 1 -->
+            <div class="mini-screen h-56 flex flex-col text-slate-800">
+              <div class="h-7 bg-white border-b border-purple-100 px-2.5 flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-[#5B3593]">D FLOW OFFICE</span>
+                <span class="px-1.5 py-0.5 rounded bg-purple-100 text-[#8B62C4] text-[9px] font-bold">356KB 셸</span>
+              </div>
+              <div class="flex-1 flex">
+                <div class="w-8 bg-[#F5F0FB] border-r border-purple-100 py-2 flex flex-col items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-md bg-[#8B62C4] text-white text-[8px] flex items-center justify-center font-bold">채</span>
+                  <span class="w-5 h-5 rounded-md bg-white border border-purple-100 text-[8px] flex items-center justify-center">업</span>
+                  <span class="w-5 h-5 rounded-md bg-white border border-purple-100 text-[8px] flex items-center justify-center">자</span>
+                  <span class="w-5 h-5 rounded-md bg-white border border-purple-100 text-[8px] flex items-center justify-center">고</span>
+                  <span class="w-5 h-5 rounded-md bg-slate-800 text-white text-[8px] flex items-center justify-center">회</span>
+                </div>
+                <div class="w-16 bg-white border-r border-purple-100 p-1.5 space-y-1">
+                  <div class="h-2.5 w-10 rounded bg-purple-100"></div>
+                  <div class="h-4 rounded bg-[#F5F0FB]"></div>
+                  <div class="h-4 rounded bg-slate-50"></div>
+                  <div class="h-4 rounded bg-slate-50"></div>
+                </div>
+                <div class="flex-1 p-2 flex flex-col justify-between bg-[#F9F6FD]">
+                  <div class="rounded-lg bg-white border border-purple-100 p-2 text-center">
+                    <div class="text-[9px] font-bold text-[#8B62C4]">Flow Studio 3D</div>
+                    <div class="mt-1 h-12 rounded bg-gradient-to-br from-purple-100 to-indigo-50 flex items-center justify-center text-[9px] text-purple-700 font-semibold">원본 1:1 레이아웃</div>
+                  </div>
+                  <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-1 text-[9px] text-emerald-700 font-bold text-center">
+                    ID · CSS 100% 보존
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-open-try="1" class="try-jump-btn mt-3 w-full py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+            시뮬레이터에서 보기
+          </button>
+        </article>
+
+        <!-- STEP 2 -->
+        <article class="step-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[11px] font-extrabold">STEP 2</span>
+              <span class="text-[11px] text-emerald-300 font-semibold">토글 복구</span>
+            </div>
+            <h2 class="text-sm font-bold text-white">아이콘 재클릭 → 세로 메뉴 접기</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5 mb-3">열린 탭 아이콘을 다시 누르면 접힘</p>
+
+            <!-- Mini UI Diagram 2 -->
+            <div class="mini-screen h-56 flex flex-col text-slate-800">
+              <div class="h-7 bg-white border-b border-purple-100 px-2.5 flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-[#5B3593]">세로 메뉴 토글</span>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[9px] font-bold">#sub-sidebar</span>
+              </div>
+              <div class="flex-1 flex">
+                <div class="w-9 bg-[#F5F0FB] border-r border-purple-100 py-2 flex flex-col items-center gap-1.5">
+                  <span class="w-6 h-6 rounded-md bg-[#8B62C4] text-white text-[9px] flex items-center justify-center font-extrabold pulse-ring">채</span>
+                  <span class="text-[8px] font-bold text-[#8B62C4]">다시 클릭</span>
+                  <span class="w-5 h-5 rounded-md bg-white border border-purple-100 text-[8px] flex items-center justify-center">업</span>
+                  <span class="w-5 h-5 rounded-md bg-white border border-purple-100 text-[8px] flex items-center justify-center">자</span>
+                </div>
+                <div class="w-12 bg-purple-50/70 border-r border-dashed border-purple-300 flex flex-col items-center justify-center p-1 text-center">
+                  <span class="text-xs font-extrabold text-[#8B62C4]">◀▶</span>
+                  <span class="text-[8px] font-bold text-purple-700 leading-tight mt-0.5">열림/닫힘</span>
+                </div>
+                <div class="flex-1 p-2 flex flex-col justify-between bg-[#F9F6FD]">
+                  <div class="rounded-lg bg-white border border-purple-100 p-2 space-y-1">
+                    <div class="text-[9px] font-bold text-slate-700">넓어진 메인 화면</div>
+                    <div class="h-3 w-full rounded bg-slate-100"></div>
+                    <div class="h-3 w-3/4 rounded bg-slate-100"></div>
+                    <div class="h-8 w-full rounded bg-purple-50 border border-purple-100"></div>
+                  </div>
+                  <div class="rounded-lg bg-purple-100/80 px-2 py-1 text-[9px] text-[#5B3593] font-bold text-center">
+                    switchTab 토글 연결 완료
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-open-try="2" class="try-jump-btn mt-3 w-full py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+            직접 접고 펼쳐보기
+          </button>
+        </article>
+
+        <!-- STEP 3 -->
+        <article class="step-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[11px] font-extrabold">STEP 3</span>
+              <span class="text-[11px] text-emerald-300 font-semibold">편집 연결</span>
+            </div>
+            <h2 class="text-sm font-bold text-white">수정 모드 + 이름 수정 모달</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5 mb-3">수정 ON → 메뉴·제목 클릭 편집</p>
+
+            <!-- Mini UI Diagram 3 -->
+            <div class="mini-screen h-56 flex flex-col text-slate-800 relative">
+              <div class="h-7 bg-white border-b border-purple-100 px-2 flex items-center justify-between">
+                <div class="flex items-center gap-1">
+                  <span class="px-1.5 py-0.5 rounded bg-[#8B62C4] text-white text-[8px] font-bold">수정 ON</span>
+                  <span class="px-1 py-0.5 rounded bg-slate-100 text-slate-600 text-[8px] font-bold">되돌리기</span>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[8px] font-bold">저장</span>
+              </div>
+              <div class="flex-1 bg-[#F9F6FD] p-2.5 flex flex-col items-center justify-center">
+                <div class="w-full rounded-xl bg-white border-2 border-[#8B62C4] p-2.5 shadow-md">
+                  <div class="text-[10px] font-extrabold text-[#4C2D7A] mb-1">메뉴 이름 수정 모달</div>
+                  <div class="px-2 py-1 rounded-md border border-purple-200 bg-purple-50/40 text-[10px] font-semibold text-slate-700">
+                    자료 문서 |
+                  </div>
+                  <div class="mt-2 flex justify-end gap-1">
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-[9px] text-slate-600 font-bold">취소</span>
+                    <span class="px-2 py-0.5 rounded bg-[#8B62C4] text-[9px] text-white font-bold">적용</span>
+                  </div>
+                </div>
+                <div class="mt-2 text-[9px] text-purple-800 font-semibold text-center">
+                  수정 ON 중 좌측 아이콘 클릭 시 자동 팝업
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-open-try="3" class="try-jump-btn mt-3 w-full py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+            수정 모드 켜서 해보기
+          </button>
+        </article>
+
+        <!-- STEP 4 -->
+        <article class="step-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[11px] font-extrabold">STEP 4</span>
+              <span class="text-[11px] text-emerald-300 font-semibold">드래그 구현</span>
+            </div>
+            <h2 class="text-sm font-bold text-white">좌측 9종 아이콘 순서 이동</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5 mb-3">드래그 재배치 + 초기화 복원</p>
+
+            <!-- Mini UI Diagram 4 -->
+            <div class="mini-screen h-56 flex flex-col text-slate-800">
+              <div class="h-7 bg-white border-b border-purple-100 px-2.5 flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-[#5B3593]">레일 드래그 이동</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">9종 지원</span>
+              </div>
+              <div class="flex-1 flex">
+                <div class="w-12 bg-[#F5F0FB] border-r border-purple-100 py-2 flex flex-col items-center gap-1.5">
+                  <span class="w-7 h-5 rounded bg-white border border-purple-100 text-[8px] flex items-center justify-center font-bold">채팅</span>
+                  <span class="w-7 h-5 rounded bg-[#8B62C4] text-white text-[8px] flex items-center justify-center font-bold shadow pulse-ring">↕ 업무</span>
+                  <span class="w-7 h-5 rounded border border-dashed border-[#8B62C4] bg-purple-100/50 text-[8px] flex items-center justify-center text-purple-700 font-bold">여기</span>
+                  <span class="w-7 h-5 rounded bg-white border border-purple-100 text-[8px] flex items-center justify-center font-bold">자료</span>
+                  <span class="w-7 h-5 rounded bg-slate-800 text-white text-[8px] flex items-center justify-center font-bold">회담</span>
+                </div>
+                <div class="flex-1 p-2.5 flex flex-col justify-between bg-[#F9F6FD]">
+                  <div class="space-y-1.5">
+                    <div class="rounded-lg bg-white border border-purple-100 p-2 text-[9px] font-bold text-slate-700">
+                      1. 위아래 드래그로 순서 변경
+                    </div>
+                    <div class="rounded-lg bg-white border border-purple-100 p-2 text-[9px] font-bold text-slate-700">
+                      2. 되돌리기 · 초기화 즉시 복원
+                    </div>
+                  </div>
+                  <div class="rounded-lg bg-amber-50 border border-amber-200 px-2 py-1 text-[9px] text-amber-800 font-bold text-center">
+                    남은 일: 본체 역반영 + 모달 수정
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-open-try="4" class="try-jump-btn mt-3 w-full py-2 rounded-xl bg-[#8B62C4] hover:bg-[#7A51B3] text-xs font-bold text-white transition">
+            직접 드래그해 보기
+          </button>
+        </article>
+      </div>
+
+      <!-- Compact Footer Link Strip -->
+      <footer class="mt-5 rounded-2xl bg-slate-900/80 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          <div>
+            <span class="text-slate-400 mr-1.5 font-semibold">세션 URL:</span>
+            <a href="https://gemini.google.com/app/5debcf9d36898abb" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:underline font-medium">gemini.google.com/app/5debcf9d36898abb</a>
+          </div>
+          <div>
+            <span class="text-slate-400 mr-1.5 font-semibold">기준 파일:</span>
+            <a href="https://drive.google.com/file/d/1i7H5W8BNrLyyFP7MHypJKgcWyp5psEVI/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="text-purple-300 hover:underline font-medium">office-ui-design-shell.html</a>
+          </div>
+        </div>
+        <div class="text-amber-300 font-semibold">
+          다음 단계: 본체(d_flow_office.html) 역반영 → + 업무지시 모달 수정
+        </div>
+      </footer>
+    </section>
+
+    <!-- VIEW 2: Live Interactive Mini Simulator -->
+    <section id="trySection" class="hidden">
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">구현 기능 직접 눌러보기</h2>
+            <p class="text-xs text-slate-400">좌측 아이콘 재클릭(접기) · 수정 모드 ON(이름 수정) · 아이콘 드래그(순서 변경)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="simResetBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">초기화</button>
+            <button id="simEditToggle" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-purple-200 border border-purple-400/30">수정 모드: OFF</button>
+          </div>
+        </div>
+
+        <div class="mini-screen text-slate-800">
+          <div class="h-11 px-4 bg-white border-b border-purple-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#8B62C4]"></span>
+              <span id="simHeaderTitle" class="text-sm font-extrabold text-[#4C2D7A]">D FLOW OFFICE · 채팅</span>
+              <span id="simEditBadge" class="hidden px-2 py-0.5 rounded-full bg-purple-100 text-[#8B62C4] text-[10px] font-bold">수정 ON</span>
+            </div>
+            <div id="simEditActions" class="hidden items-center gap-1.5">
+              <button id="simUndoBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">되돌리기</button>
+              <button id="simSaveBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#8B62C4] hover:bg-[#7A51B3] text-xs font-bold text-white">저장</button>
+            </div>
+          </div>
+
+          <div class="flex min-h-[320px]">
+            <aside id="simRail" class="w-16 bg-[#F5F0FB] border-r border-purple-100 py-2.5 flex flex-col items-center gap-1.5 select-none"></aside>
+            <aside id="simSubSidebar" class="w-48 bg-white border-r border-purple-100 p-3 space-y-1.5 text-xs">
+              <div class="text-[10px] font-bold text-slate-400">세로 메뉴</div>
+              <div class="p-2 rounded-lg bg-[#F5F0FB] text-[#5B3593] font-bold">활성 스레드</div>
+              <div class="p-2 rounded-lg bg-slate-50 text-slate-600">미니미 · 드쥬르</div>
+              <div class="p-2 rounded-lg bg-slate-50 text-slate-600">후니훈 · 영일크레인</div>
+            </aside>
+            <main class="flex-1 p-5 flex flex-col justify-between bg-[#F9F6FD]">
+              <div id="simStatusBox" class="p-3.5 rounded-xl bg-white border border-purple-100 text-xs text-slate-700 font-medium">
+                좌측 보라색 아이콘을 한 번 더 눌러 메뉴를 접거나, 위에서 <strong>수정 모드</strong>를 켜고 아이콘을 눌러보세요.
+              </div>
+              <div class="text-[11px] text-slate-500">
+                현재 순서: <span id="simOrderPreview" class="font-bold text-slate-700"></span>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rename Modal -->
+      <div id="simRenameModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+        <div class="w-full max-w-xs rounded-2xl bg-white text-slate-800 p-4 shadow-2xl border border-purple-200">
+          <h3 class="text-sm font-extrabold text-[#4C2D7A] mb-2">메뉴 이름 수정</h3>
+          <input id="simRenameInput" type="text" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B62C4]" />
+          <div class="mt-3 flex justify-end gap-2">
+            <button id="simRenameCancel" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">취소</button>
+            <button id="simRenameSave" type="button" class="px-3 py-1.5 rounded-lg bg-[#8B62C4] text-xs font-bold text-white">적용</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const HANDOFF_MARKDOWN = `# [작업 일지] 오피스 디자인 수정 · 좌측 레일 토글 · 수정 모드 · 아이콘 드래그
+- 작업일시: 2026-12-19 12:40 (KST)
+- 진행도: 75% (캔버스 3종 인터랙션 구현 완료 / d_flow_office.html 본체 역반영 전)
+- 원본 세션 URL: https://gemini.google.com/app/5debcf9d36898abb
+- 드라이브 기준 파일: https://drive.google.com/file/d/1i7H5W8BNrLyyFP7MHypJKgcWyp5psEVI/view?usp=drivesdk (office-ui-design-shell.html)
+
+## 구현 완료 (3종)
+1. 좌측 레일 토글: 활성 아이콘 재클릭 시 #sub-sidebar 열림/닫힘
+2. 상단 수정 모드: 수정 ON 시 저장·되돌리기·초기화 노출 + 메뉴 이름 수정 모달
+3. 좌측 9종 아이콘 드래그 순서 변경 + 되돌리기/초기화 복원
+
+## 보호 영역
+- 라벤더 토큰(#8B62C4, #F9F6FD, #F5F0FB) 및 원본 ID/class 유지
+- 본체 API(/api/brain/drive/*), 트리플 AI(#council-root), 캐러셀, 35종 GIF 보존
+
+## 다음 할 일
+- [ ] 인터랙션 3종 d_flow_office.html 본체 역반영
+- [ ] + 업무지시 등 모달 디자인 수정`;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('안티그래비티 인계 스펙 복사 완료')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('안티그래비티 인계 스펙 복사 완료'); }
+      catch (e) { showToast('복사에 실패했습니다.'); }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('copyHandoffBtn').addEventListener('click', () => copyText(HANDOFF_MARKDOWN));
+
+    const visualSection = document.getElementById('visualSection');
+    const trySection = document.getElementById('trySection');
+    const modeVisualBtn = document.getElementById('modeVisualBtn');
+    const modeTryBtn = document.getElementById('modeTryBtn');
+
+    function setMode(mode) {
+      const isVisual = mode === 'visual';
+      visualSection.classList.toggle('hidden', !isVisual);
+      trySection.classList.toggle('hidden', isVisual);
+      modeVisualBtn.className = isVisual
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+      modeTryBtn.className = !isVisual
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+    }
+    modeVisualBtn.addEventListener('click', () => setMode('visual'));
+    modeTryBtn.addEventListener('click', () => setMode('try'));
+
+    document.querySelectorAll('.try-jump-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const step = btn.getAttribute('data-open-try');
+        setMode('try');
+        if (step === '2') toggleSubSidebar();
+        else if (step === '3' && !simState.editMode) toggleEditMode();
+        else if (step === '4') setSimStatus('좌측 아이콘을 위아래로 드래그해 순서를 바꿔보세요.');
+      });
+    });
+
+    const DEFAULT_ITEMS = [
+      { id: 'chat', label: '채팅' },
+      { id: 'alarm', label: '알림' },
+      { id: 'task', label: '업무' },
+      { id: 'docs', label: '자료' },
+      { id: 'cs', label: '고객' },
+      { id: 'agent', label: '비서' },
+      { id: 'mosaic', label: '모자' },
+      { id: 'carousel', label: '캐러' },
+      { id: 'council', label: '회담' }
+    ];
+
+    const simState = {
+      items: DEFAULT_ITEMS.map((x) => ({ ...x })),
+      history: [],
+      activeId: 'chat',
+      sidebarOpen: true,
+      editMode: false,
+      renamingId: null,
+      draggedId: null
+    };
+
+    function setSimStatus(msg) {
+      document.getElementById('simStatusBox').innerHTML = msg;
+    }
+
+    function toggleSubSidebar() {
+      simState.sidebarOpen = !simState.sidebarOpen;
+      document.getElementById('simSubSidebar').classList.toggle('hidden', !simState.sidebarOpen);
+      setSimStatus(simState.sidebarOpen ? '세로 메뉴가 펼쳐졌습니다.' : '세로 메뉴가 접혔습니다.');
+    }
+
+    function toggleEditMode() {
+      simState.editMode = !simState.editMode;
+      const btn = document.getElementById('simEditToggle');
+      btn.textContent = simState.editMode ? '수정 모드: ON' : '수정 모드: OFF';
+      btn.className = simState.editMode
+        ? 'px-3.5 py-1.5 rounded-lg bg-[#8B62C4] text-xs font-bold text-white border border-purple-300'
+        : 'px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-purple-200 border border-purple-400/30';
+      document.getElementById('simEditBadge').classList.toggle('hidden', !simState.editMode);
+      const actions = document.getElementById('simEditActions');
+      actions.classList.toggle('hidden', !simState.editMode);
+      actions.classList.toggle('flex', simState.editMode);
+      setSimStatus(simState.editMode ? '수정 모드 ON — 좌측 아이콘을 클릭하면 이름 수정 모달이 열립니다.' : '수정 모드 OFF');
+    }
+
+    function renderSimRail() {
+      const rail = document.getElementById('simRail');
+      rail.innerHTML = '';
+      simState.items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.draggable = true;
+        const isActive = item.id === simState.activeId;
+        btn.className = `mini-rail-item w-11 h-8 rounded-lg text-[10px] font-bold cursor-grab ${
+          isActive ? 'bg-[#8B62C4] text-white' : 'bg-white text-slate-600 border border-purple-100 hover:bg-purple-50'
+        }`;
+        btn.textContent = item.label;
+
+        btn.addEventListener('click', () => {
+          if (simState.editMode) {
+            simState.renamingId = item.id;
+            document.getElementById('simRenameInput').value = item.label;
+            document.getElementById('simRenameModal').classList.remove('hidden');
+            return;
+          }
+          if (simState.activeId === item.id) {
+            toggleSubSidebar();
+          } else {
+            simState.activeId = item.id;
+            simState.sidebarOpen = true;
+            document.getElementById('simSubSidebar').classList.remove('hidden');
+            document.getElementById('simHeaderTitle').textContent = `D FLOW OFFICE · ${item.label}`;
+            renderSimRail();
+          }
+        });
+
+        btn.addEventListener('dragstart', () => { simState.draggedId = item.id; btn.classList.add('dragging'); });
+        btn.addEventListener('dragend', () => { simState.draggedId = null; btn.classList.remove('dragging'); });
+        btn.addEventListener('dragover', (e) => e.preventDefault());
+        btn.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (!simState.draggedId || simState.draggedId === item.id) return;
+          simState.history.push(simState.items.map((x) => ({ ...x })));
+          const fromIdx = simState.items.findIndex((x) => x.id === simState.draggedId);
+          const toIdx = simState.items.findIndex((x) => x.id === item.id);
+          const [moved] = simState.items.splice(fromIdx, 1);
+          simState.items.splice(toIdx, 0, moved);
+          setSimStatus(`<strong>${moved.label}</strong> 아이콘 순서를 이동했습니다.`);
+          renderSimRail();
+        });
+
+        rail.appendChild(btn);
+      });
+      document.getElementById('simOrderPreview').textContent = simState.items.map((x) => x.label).join(' → ');
+    }
+
+    document.getElementById('simEditToggle').addEventListener('click', toggleEditMode);
+    document.getElementById('simUndoBtn').addEventListener('click', () => {
+      if (!simState.history.length) return showToast('되돌릴 기록이 없습니다.');
+      simState.items = simState.history.pop();
+      renderSimRail();
+      setSimStatus('직전 상태로 되돌렸습니다.');
+    });
+    document.getElementById('simSaveBtn').addEventListener('click', () => showToast('편집 상태를 저장했습니다.'));
+    document.getElementById('simResetBtn').addEventListener('click', () => {
+      simState.items = DEFAULT_ITEMS.map((x) => ({ ...x }));
+      simState.history = [];
+      simState.activeId = 'chat';
+      simState.sidebarOpen = true;
+      document.getElementById('simSubSidebar').classList.remove('hidden');
+      document.getElementById('simHeaderTitle').textContent = 'D FLOW OFFICE · 채팅';
+      renderSimRail();
+      setSimStatus('기본값으로 초기화했습니다.');
+    });
+    document.getElementById('simRenameCancel').addEventListener('click', () => {
+      document.getElementById('simRenameModal').classList.add('hidden');
+    });
+    document.getElementById('simRenameSave').addEventListener('click', () => {
+      const val = document.getElementById('simRenameInput').value.trim();
+      if (!val || !simState.renamingId) return;
+      simState.history.push(simState.items.map((x) => ({ ...x })));
+      const target = simState.items.find((x) => x.id === simState.renamingId);
+      if (target) {
+        target.label = val;
+        if (simState.activeId === target.id) document.getElementById('simHeaderTitle').textContent = `D FLOW OFFICE · ${val}`;
+        setSimStatus(`메뉴 이름을 <strong>${val}</strong>(으)로 바꿨습니다.`);
+      }
+      document.getElementById('simRenameModal').classList.add('hidden');
+      renderSimRail();
+    });
+
+    renderSimRail();
+  </script>
+</body>
+</html>

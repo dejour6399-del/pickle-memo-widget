@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오피스 디자인 수정 · 3초 직관 사용설명서</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #0B1020;
+      color: #F8FAFC;
+    }
+    .device-frame {
+      background: #F9F6FD;
+      border: 8px solid #1E293B;
+      border-radius: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .focus-ring {
+      box-shadow: 0 0 0 3px #A855F7, 0 0 18px rgba(168, 85, 247, 0.65);
+    }
+    .focus-ring-red {
+      box-shadow: 0 0 0 3px #F43F5E, 0 0 18px rgba(244, 63, 94, 0.65);
+    }
+    .zoom-card {
+      background: #FFFFFF;
+      color: #1E293B;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .zoom-card.active {
+      border-color: #8B62C4;
+      box-shadow: 0 0 0 3px rgba(139, 98, 196, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased flex items-center justify-center p-4 sm:p-6">
+  <div class="w-full max-w-6xl">
+
+    <!-- Minimal Top Title Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold mb-2">
+          드쥬르 AI 오피스 · 3가지 변경점 시연
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          오피스 좌측 메뉴 토글 · 수정 모드 · 아이콘 드래그
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="https://gemini.google.com/app/5debcf9d36898abb"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-200 border border-indigo-400/30 text-xs font-bold transition"
+        >
+          작업 세션 열기 ↗
+        </a>
+        <a
+          href="https://drive.google.com/file/d/1i7H5W8BNrLyyFP7MHypJKgcWyp5psEVI/view?usp=drivesdk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 border border-purple-400/30 text-xs font-bold transition"
+        >
+          기준 파일 ↗
+        </a>
+        <button
+          id="copySpecBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-[#8B62C4] hover:bg-[#7A51B3] text-white text-xs font-bold transition"
+        >
+          인계 복사
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Visual Stage (Matches Reference Screenshots) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+      <!-- LEFT: Big Realistic Interactive D FLOW OFFICE Screen (7 cols) -->
+      <div class="lg:col-span-7">
+        <div class="device-frame text-slate-800">
+          <!-- Fake Window Top Bar -->
+          <div class="h-12 bg-white border-b border-purple-100 px-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-[#8B62C4]"></span>
+              <span id="officeTitle" class="text-sm font-extrabold text-[#4C2D7A]">D FLOW OFFICE</span>
+              <span id="editPill" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 text-[10px] font-extrabold">수정 ON</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="editActionUndo" type="button" class="hidden px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">되돌리기</button>
+              <button id="editActionSave" type="button" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-xs font-bold">저장</button>
+              <button
+                id="screenEditBtn"
+                type="button"
+                class="px-3 py-1 rounded-full bg-[#F5F0FB] text-[#6B3FA0] border border-purple-200 text-xs font-extrabold transition"
+              >
+                수정 OFF
+              </button>
+            </div>
+          </div>
+
+          <!-- Office Body -->
+          <div class="flex h-[390px] relative">
+            <!-- Left Icon Rail -->
+            <aside id="officeRail" class="w-16 bg-[#F5F0FB] border-r border-purple-100 py-3 flex flex-col items-center gap-2 select-none"></aside>
+
+            <!-- Collapsible Sub Sidebar -->
+            <aside id="officeSubMenu" class="w-44 bg-white border-r border-purple-100 p-3 flex flex-col justify-between transition-all">
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-extrabold text-slate-400 px-1">채팅 · 브리핑</div>
+                <div class="px-2.5 py-2 rounded-xl bg-[#F5F0FB] text-[#5B3593] text-xs font-bold">미니미 · 드쥬르</div>
+                <div class="px-2.5 py-2 rounded-xl bg-slate-50 text-slate-600 text-xs font-semibold">설탕이 · 예약 CS</div>
+                <div class="px-2.5 py-2 rounded-xl bg-slate-50 text-slate-600 text-xs font-semibold">후니훈 · 영일크레인</div>
+              </div>
+              <div class="p-2 rounded-xl bg-purple-50 text-[10px] font-bold text-[#6B3FA0] text-center">
+                ◀ 아이콘 재클릭 시 접힘
+              </div>
+            </aside>
+
+            <!-- Main Lavender Stage -->
+            <main class="flex-1 bg-[#F9F6FD] p-5 flex flex-col justify-between relative">
+              <div class="rounded-2xl bg-white border border-purple-100 p-4 flex-1 flex flex-col items-center justify-center text-center shadow-sm">
+                <div id="stageBadge" class="px-3 py-1 rounded-full bg-purple-100 text-[#6B3FA0] text-xs font-extrabold mb-3">
+                  STEP 1 · 세로 메뉴 접기
+                </div>
+                <div id="stageBigText" class="text-lg font-extrabold text-slate-800">
+                  보라색 '채팅' 아이콘을 한 번 더 눌러보세요
+                </div>
+                <div id="stageSubText" class="text-xs text-slate-500 mt-1.5">
+                  세로 메뉴가 닫히고 작업 공간이 넓어집니다
+                </div>
+              </div>
+
+              <!-- Floating Rename Modal (Shown in Step 2) -->
+              <div id="renameOverlay" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+                <div class="w-full max-w-[260px] rounded-2xl bg-white p-4 shadow-2xl border-2 border-[#8B62C4]">
+                  <div class="text-xs font-extrabold text-[#4C2D7A] mb-2">메뉴 이름 수정</div>
+                  <input id="renameInput" type="text" value="자료 문서" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#8B62C4]" />
+                  <div class="mt-3 flex justify-end gap-1.5">
+                    <button id="renameCancel" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">취소</button>
+                    <button id="renameApply" type="button" class="px-3 py-1.5 rounded-lg bg-[#8B62C4] text-xs font-bold text-white">적용</button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: 3 Big Tap Buttons + Zoomed-In Visual Strip (5 cols) -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- 3 Big State Buttons (Shorts Tap Controls) -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
+          <div class="text-xs font-extrabold text-white mb-3">상태별 직접 눌러보기</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btnStep1" type="button" class="py-2.5 px-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg transition">
+              ① 메뉴 접기
+            </button>
+            <button id="btnStep2" type="button" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 text-xs font-extrabold transition">
+              ② 수정 모드
+            </button>
+            <button id="btnStep3" type="button" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 border border-purple-400/30 text-xs font-extrabold transition">
+              ③ 아이콘 이동
+            </button>
+          </div>
+        </div>
+
+        <!-- Zoomed-In 3-Stage Visual Strip -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-white mb-1">바뀐 화면 확대 보기 (클릭 시 전환)</div>
+
+          <!-- Zoom 1 -->
+          <button id="zoom1" type="button" class="zoom-card active w-full p-3 text-left flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-extrabold text-rose-600">① 세로 메뉴 토글</div>
+              <div class="text-xs font-bold text-slate-700 mt-0.5">열린 아이콘 재클릭 ◀▶</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="w-8 h-8 rounded-lg bg-[#8B62C4] text-white text-[10px] font-extrabold flex items-center justify-center focus-ring-red">채팅</span>
+              <span class="text-xs font-extrabold text-slate-400">→</span>
+              <span class="px-2 py-1 rounded-lg bg-slate-100 text-[10px] font-extrabold text-slate-700">메뉴 접힘</span>
+            </div>
+          </button>
+
+          <!-- Zoom 2 -->
+          <button id="zoom2" type="button" class="zoom-card w-full p-3 text-left flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-extrabold text-amber-600">② 수정 모드 + 이름 모달</div>
+              <div class="text-xs font-bold text-slate-700 mt-0.5">수정 ON → 클릭 편집</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="px-2 py-1 rounded-full bg-[#8B62C4] text-white text-[10px] font-extrabold">수정 ON</span>
+              <span class="px-2 py-1 rounded-lg bg-emerald-500 text-white text-[10px] font-extrabold">저장</span>
+            </div>
+          </button>
+
+          <!-- Zoom 3 -->
+          <button id="zoom3" type="button" class="zoom-card w-full p-3 text-left flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-extrabold text-purple-700">③ 좌측 아이콘 순서 이동</div>
+              <div class="text-xs font-bold text-slate-700 mt-0.5">위아래 드래그 · 초기화</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="px-2 py-1 rounded-lg bg-[#F5F0FB] border border-purple-200 text-[10px] font-extrabold text-[#5B3593]">↕ 업무</span>
+              <span class="px-2 py-1 rounded-lg border border-dashed border-[#8B62C4] text-[10px] font-extrabold text-purple-600">이동</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 1-Line Next Action Bar -->
+        <div class="rounded-2xl bg-emerald-950/40 border border-emerald-500/30 px-4 py-3 flex items-center justify-between text-xs">
+          <span class="text-emerald-300 font-extrabold">진행도 75%</span>
+          <span class="text-slate-200 font-semibold">다음: 본체 역반영 + 모달 수정</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const HANDOFF_SPEC = `# [작업 일지] 오피스 좌측 메뉴 토글 · 수정 모드 · 아이콘 드래그
+- 진행도: 75% (시안 완료 / 본체 역반영 전)
+- 원본 세션 URL: https://gemini.google.com/app/5debcf9d36898abb
+- 기준 파일: https://drive.google.com/file/d/1i7H5W8BNrLyyFP7MHypJKgcWyp5psEVI/view?usp=drivesdk (office-ui-design-shell.html)
+- 구현 완료: ① 활성 아이콘 재클릭 #sub-sidebar 토글 ② 상단 수정 모드(저장/되돌리기/이름 수정 모달) ③ 좌측 9종 아이콘 드래그 순서 이동
+- 다음 할 일: d_flow_office.html 본체 역반영 + 모달 디자인 수정`;
+
+    const INITIAL_RAIL = [
+      { id: 'chat', label: '채팅' },
+      { id: 'task', label: '업무' },
+      { id: 'docs', label: '자료' },
+      { id: 'cs', label: '고객' },
+      { id: 'carousel', label: '캐러' },
+      { id: 'council', label: '회담' }
+    ];
+
+    const state = {
+      step: 1,
+      rail: INITIAL_RAIL.map((x) => ({ ...x })),
+      activeId: 'chat',
+      subOpen: true,
+      editMode: false,
+      draggedId: null
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function copySpec() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(HANDOFF_SPEC).then(() => showToast('안티그래비티 인계 스펙 복사 완료')).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = HANDOFF_SPEC;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('안티그래비티 인계 스펙 복사 완료'); }
+      catch (e) { showToast('복사에 실패했습니다.'); }
+      document.body.removeChild(ta);
+    }
+
+    function renderRail() {
+      const el = document.getElementById('officeRail');
+      el.innerHTML = '';
+      state.rail.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.draggable = true;
+        const isActive = item.id === state.activeId;
+        const highlightStep1 = state.step === 1 && isActive;
+        const highlightStep3 = state.step === 3 && idx === 1;
+
+        btn.className = `w-11 h-10 rounded-xl text-[11px] font-extrabold transition cursor-grab ${
+          isActive
+            ? 'bg-[#8B62C4] text-white'
+            : item.id === 'council'
+              ? 'bg-slate-800 text-white'
+              : 'bg-white text-slate-700 border border-purple-100 hover:bg-purple-50'
+        } ${highlightStep1 ? 'focus-ring-red' : ''} ${highlightStep3 ? 'focus-ring' : ''}`;
+        btn.textContent = state.step === 3 && idx === 1 ? `↕${item.label}` : item.label;
+
+        btn.addEventListener('click', () => {
+          if (state.editMode) {
+            document.getElementById('renameInput').value = item.label;
+            document.getElementById('renameOverlay').classList.remove('hidden');
+            state.activeId = item.id;
+            return;
+          }
+          if (state.activeId === item.id) {
+            state.subOpen = !state.subOpen;
+            syncScreen();
+          } else {
+            state.activeId = item.id;
+            state.subOpen = true;
+            syncScreen();
+          }
+        });
+
+        btn.addEventListener('dragstart', () => { state.draggedId = item.id; });
+        btn.addEventListener('dragover', (e) => e.preventDefault());
+        btn.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (!state.draggedId || state.draggedId === item.id) return;
+          const from = state.rail.findIndex((x) => x.id === state.draggedId);
+          const to = state.rail.findIndex((x) => x.id === item.id);
+          const [moved] = state.rail.splice(from, 1);
+          state.rail.splice(to, 0, moved);
+          showToast(`'${moved.label}' 위치를 이동했습니다.`);
+          renderRail();
+        });
+
+        el.appendChild(btn);
+      });
+    }
+
+    function syncScreen() {
+      document.getElementById('officeSubMenu').classList.toggle('hidden', !state.subOpen);
+      document.getElementById('editPill').classList.toggle('hidden', !state.editMode);
+      document.getElementById('editActionUndo').classList.toggle('hidden', !state.editMode);
+      document.getElementById('editActionSave').classList.toggle('hidden', !state.editMode);
+
+      const editBtn = document.getElementById('screenEditBtn');
+      editBtn.textContent = state.editMode ? '수정 ON' : '수정 OFF';
+      editBtn.className = state.editMode
+        ? 'px-3 py-1 rounded-full bg-[#8B62C4] text-white text-xs font-extrabold focus-ring transition'
+        : 'px-3 py-1 rounded-full bg-[#F5F0FB] text-[#6B3FA0] border border-purple-200 text-xs font-extrabold transition';
+
+      // Update zoom highlights
+      [1, 2, 3].forEach((n) => {
+        document.getElementById(`zoom${n}`).classList.toggle('active', state.step === n);
+      });
+
+      const b1 = document.getElementById('btnStep1');
+      const b2 = document.getElementById('btnStep2');
+      const b3 = document.getElementById('btnStep3');
+      b1.className = state.step === 1
+        ? 'py-2.5 px-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg transition'
+        : 'py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-400/30 text-xs font-extrabold transition';
+      b2.className = state.step === 2
+        ? 'py-2.5 px-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold shadow-lg transition'
+        : 'py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 text-xs font-extrabold transition';
+      b3.className = state.step === 3
+        ? 'py-2.5 px-2 rounded-xl bg-[#8B62C4] text-white text-xs font-extrabold shadow-lg transition'
+        : 'py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 border border-purple-400/30 text-xs font-extrabold transition';
+
+      renderRail();
+    }
+
+    function activateStep(n) {
+      state.step = n;
+      document.getElementById('renameOverlay').classList.add('hidden');
+      if (n === 1) {
+        state.editMode = false;
+        state.subOpen = !state.subOpen;
+        document.getElementById('stageBadge').textContent = 'STEP 1 · 세로 메뉴 접기';
+        document.getElementById('stageBigText').textContent = state.subOpen ? '세로 메뉴가 열렸습니다' : '세로 메뉴가 접혔습니다';
+        document.getElementById('stageSubText').textContent = '왼쪽 보라색 아이콘을 다시 눌러보세요';
+      } else if (n === 2) {
+        state.editMode = true;
+        state.subOpen = true;
+        document.getElementById('stageBadge').textContent = 'STEP 2 · 수정 모드 ON';
+        document.getElementById('stageBigText').textContent = '메뉴 이름 수정 모달이 열립니다';
+        document.getElementById('stageSubText').textContent = '적용을 누르면 왼쪽 메뉴 이름이 바로 바뀝니다';
+        document.getElementById('renameOverlay').classList.remove('hidden');
+      } else if (n === 3) {
+        state.editMode = false;
+        state.subOpen = true;
+        document.getElementById('stageBadge').textContent = 'STEP 3 · 아이콘 드래그 이동';
+        document.getElementById('stageBigText').textContent = '왼쪽 ↕업무 아이콘을 드래그해 보세요';
+        document.getElementById('stageSubText').textContent = '원하는 위치로 순서를 바꿀 수 있습니다';
+      }
+      syncScreen();
+    }
+
+    document.getElementById('btnStep1').addEventListener('click', () => activateStep(1));
+    document.getElementById('btnStep2').addEventListener('click', () => activateStep(2));
+    document.getElementById('btnStep3').addEventListener('click', () => activateStep(3));
+    document.getElementById('zoom1').addEventListener('click', () => activateStep(1));
+    document.getElementById('zoom2').addEventListener('click', () => activateStep(2));
+    document.getElementById('zoom3').addEventListener('click', () => activateStep(3));
+    document.getElementById('screenEditBtn').addEventListener('click', () => activateStep(state.editMode ? 1 : 2));
+    document.getElementById('copySpecBtn').addEventListener('click', copySpec);
+
+    document.getElementById('renameCancel').addEventListener('click', () => {
+      document.getElementById('renameOverlay').classList.add('hidden');
+    });
+    document.getElementById('renameApply').addEventListener('click', () => {
+      const val = document.getElementById('renameInput').value.trim();
+      if (val) {
+        const target = state.rail.find((x) => x.id === state.activeId) || state.rail[2];
+        target.label = val.slice(0, 3);
+        showToast(`메뉴 이름을 '${val}'(으)로 변경했습니다.`);
+      }
+      document.getElementById('renameOverlay').classList.add('hidden');
+      renderRail();
+    });
+    document.getElementById('editActionSave').addEventListener('click', () => showToast('수정 내용을 저장했습니다.'));
+    document.getElementById('editActionUndo').addEventListener('click', () => {
+      state.rail = INITIAL_RAIL.map((x) => ({ ...x }));
+      showToast('원래 순서와 이름으로 되돌렸습니다.');
+      renderRail();
+    });
+
+    syncScreen();
+  </script>
+</body>
+</html>

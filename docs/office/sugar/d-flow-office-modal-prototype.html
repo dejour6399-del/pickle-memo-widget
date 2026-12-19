@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D FLOW OFFICE — 모달 디자인 시안 프로토타입</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #FFFFFF;
+      color: #251F30;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E4DBF0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #CBB7E8; }
+
+    /* Editable highlight when inline text edit mode is on */
+    body.text-edit-on [data-editable] {
+      cursor: text;
+      border-radius: 5px;
+      outline: 1px dashed rgba(139, 98, 196, 0.55);
+      outline-offset: 2px;
+      transition: outline-color 0.15s ease, background-color 0.15s ease;
+    }
+    body.text-edit-on [data-editable]:hover {
+      background-color: rgba(139, 98, 196, 0.08);
+    }
+    body.text-edit-on [data-editable]:focus {
+      outline: 1.5px solid #8B62C4;
+      background-color: rgba(139, 98, 196, 0.05);
+    }
+
+    /* Smooth modal pop-in */
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate {
+      animation: modalIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      accent-color: #8B62C4;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-white text-[#251F30] select-none">
+
+  <!-- TOP PROTOTYPE CONTROL BAR -->
+  <header class="h-12 shrink-0 bg-[#FAF7FE] border-b border-[#E8E1F2] px-3 flex items-center justify-between gap-2 z-50">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#8B62C4] text-white text-[11px] font-bold shrink-0">D</span>
+      <span class="text-[12.5px] font-semibold text-[#251F30] truncate hidden sm:inline">D FLOW OFFICE · 모달 시안</span>
+      <span class="h-4 w-px bg-[#E4DBF0] hidden sm:inline-block"></span>
+      <!-- Modal Switcher Tabs -->
+      <nav id="modal-switcher" class="flex items-center gap-1 overflow-x-auto py-0.5" aria-label="모달 종류 선택">
+        <button type="button" data-modal-key="task-assign" class="switcher-btn px-2.5 py-1 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors">작업 맡기기</button>
+        <button type="button" data-modal-key="new-item" class="switcher-btn px-2.5 py-1 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors">새 항목 추가</button>
+        <button type="button" data-modal-key="assistant-bot" class="switcher-btn px-2.5 py-1 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors">비서봇 호출</button>
+        <button type="button" data-modal-key="confirm-delete" class="switcher-btn px-2.5 py-1 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors">확인 · 삭제</button>
+        <button type="button" data-modal-key="council-turn" class="switcher-btn px-2.5 py-1 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors">AI 회의실</button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btn-toggle-text-edit" class="h-7 px-2.5 rounded-lg text-[11.5px] font-medium border border-[#E4DBF0] bg-white text-[#5E546E] hover:bg-[#F1EAFA] hover:text-[#8B62C4] transition-colors flex items-center gap-1.5" title="모달 안의 문구를 클릭해 직접 수정">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.1 2.1 0 1 1 2.97 2.97L7.5 18.79l-4 1 1-4L16.862 3.487z"/></svg>
+        <span class="hidden md:inline">문구 편집</span>
+      </button>
+      <button type="button" id="btn-reopen-modal" class="hidden h-7 px-2.5 rounded-lg text-[11.5px] font-medium bg-[#8B62C4] text-white hover:bg-[#7449B0] transition-colors">
+        모달 다시 열기
+      </button>
+      <button type="button" id="btn-toggle-inspector" class="h-7 px-2.5 rounded-lg text-[11.5px] font-medium border border-[#DCCBF2] bg-[#F1EAFA] text-[#7449B0] hover:bg-[#E7DAFA] transition-colors flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m-6 8a2 2 0 1 0 0-4m0 4a2 2 0 1 1 0-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 1 0 0-4m0 4a2 2 0 1 1 0-4m0 4v2m0-6V4"/></svg>
+        <span>디자인 조절</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE + INSPECTOR -->
+  <div class="flex-1 min-h-0 flex relative overflow-hidden">
+
+    <!-- SIMULATED D FLOW OFFICE SHELL BACKDROP + MODAL OVERLAY -->
+    <div id="office-stage" class="flex-1 min-w-0 h-full relative flex overflow-hidden bg-white">
+
+      <!-- Left Icon Rail (from office-ui-design-shell.html) -->
+      <aside class="w-[50px] shrink-0 h-full bg-[#F5F0FB] border-r border-[#E8E1F2] flex flex-col items-center justify-between py-3">
+        <div class="flex flex-col items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-[#8B62C4] text-white flex items-center justify-center text-[12px] font-bold">DF</div>
+          <div class="w-8 h-8 rounded-lg bg-[#E9DDF9] text-[#7449B0] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-9 6 2.2-3.3A8 8 0 1 1 20 12a8 8 0 0 1-11.2 7.3L4 20z"/></svg>
+          </div>
+          <div class="w-8 h-8 rounded-lg text-[#7B708A] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>
+          </div>
+          <div class="w-8 h-8 rounded-lg text-[#7B708A] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          </div>
+          <div class="w-8 h-8 rounded-lg text-[#7B708A] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 0 0-5-3.87M9 20H4v-2a4 4 0 0 1 5-3.87m6-7.13a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>
+          </div>
+        </div>
+        <div class="w-7 h-7 rounded-full bg-[#DCCBF2] text-[#5E3A99] text-[10px] font-bold flex items-center justify-center">DJ</div>
+      </aside>
+
+      <!-- Sub-sidebar (visible on md+) -->
+      <aside class="hidden md:flex w-[216px] shrink-0 h-full bg-[#F9F6FD] border-r border-[#E8E1F2] flex-col p-3 gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-semibold text-[#5E546E]">워크스페이스</span>
+          <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-[#F1EAFA] text-[#8B62C4] font-medium">4비서</span>
+        </div>
+        <div class="space-y-1">
+          <div class="px-2.5 py-1.5 rounded-lg bg-[#F1EAFA] border border-[#DCCBF2] text-[#8B62C4] text-[12.5px] font-semibold"># 일반 오피스</div>
+          <div class="px-2.5 py-1.5 rounded-lg text-[#5E546E] text-[12.5px]"># 콘텐츠 제작실</div>
+          <div class="px-2.5 py-1.5 rounded-lg text-[#5E546E] text-[12.5px]"># 현장 블로그</div>
+          <div class="px-2.5 py-1.5 rounded-lg text-[#5E546E] text-[12.5px]"># 결재 · 검수함</div>
+        </div>
+        <div class="mt-2 pt-3 border-t border-[#E8E1F2] space-y-2">
+          <div class="text-[11px] font-semibold text-[#9288A1]">피클이 패밀리</div>
+          <div class="flex items-center gap-2 text-[12px] text-[#423952]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>미니미 · 비서실장</div>
+          <div class="flex items-center gap-2 text-[12px] text-[#423952]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>설탕이 · 개인 비서</div>
+          <div class="flex items-center gap-2 text-[12px] text-[#423952]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>소금이 · 콘텐츠 제작</div>
+          <div class="flex items-center gap-2 text-[12px] text-[#423952]"><span class="w-2 h-2 rounded-full bg-amber-400"></span>후니훈 · 현장 원고</div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Backdrop -->
+      <div class="flex-1 min-w-0 h-full flex flex-col bg-[#F5F6F5]">
+        <div class="h-12 bg-white border-b border-[#E8E1F2] px-4 flex items-center justify-between">
+          <div>
+            <div class="text-[13.5px] font-semibold text-[#111827]">D FLOW OFFICE</div>
+            <div class="text-[11px] text-[#7B708A]">신규 프로젝트 · 에이전트 4 · 결과물 8</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-open-modal="task-assign" class="px-2.5 py-1 rounded-lg bg-[#8B62C4] text-white text-[11.5px] font-medium hover:bg-[#7449B0] transition-colors">+ 작업 맡기기</button>
+            <button type="button" data-open-modal="new-item" class="px-2.5 py-1 rounded-lg border border-[#E4DBF0] bg-white text-[#5E546E] text-[11.5px] font-medium hover:bg-[#F8F4FD] transition-colors">+ 항목 추가</button>
+          </div>
+        </div>
+        <div class="flex-1 p-5 space-y-3 overflow-hidden">
+          <div class="max-w-xl bg-white border border-[#E8E1F2] rounded-2xl p-4 space-y-2 opacity-80">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#F1EAFA] text-[#8B62C4] text-[11px] font-bold flex items-center justify-center">미</span>
+              <span class="text-[12.5px] font-semibold text-[#251F30]">미니미</span>
+              <span class="text-[10.5px] text-[#9288A1]">오전 11:42</span>
+            </div>
+            <p class="text-[12.5px] text-[#4B5563] leading-relaxed">오늘 예정된 블로그 원고 2건과 캐러셀 초안 검수가 준비되었습니다. 작업 맡기기 모달에서 새 지시를 등록해 주세요.</p>
+          </div>
+          <div class="max-w-lg bg-white border border-[#E8E1F2] rounded-2xl p-4 space-y-2 opacity-70">
+            <div class="h-3 w-28 rounded bg-[#EFEAF7]"></div>
+            <div class="h-2.5 w-full rounded bg-[#F5F0FB]"></div>
+            <div class="h-2.5 w-3/4 rounded bg-[#F5F0FB]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE MODAL OVERLAY CONTAINER -->
+      <div id="modal-backdrop" class="absolute inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto transition-all duration-150">
+        <!-- Rendered dynamically by JS -->
+        <div id="modal-slot" class="w-full flex items-center justify-center"></div>
+      </div>
+
+      <!-- FLOATING QUICK HINT WHEN MODAL IS CLOSED -->
+      <div id="closed-banner" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 z-20 bg-white border border-[#DCCBF2] shadow-md rounded-full px-4 py-2 flex items-center gap-3 text-[12px] text-[#5E546E]">
+        <span>모달이 닫혔습니다.</span>
+        <button type="button" id="btn-banner-reopen" class="px-2.5 py-1 rounded-full bg-[#8B62C4] text-white text-[11.5px] font-medium hover:bg-[#7449B0]">다시 열기</button>
+      </div>
+    </div>
+
+    <!-- RIGHT DESIGN INSPECTOR PANEL -->
+    <aside id="inspector-panel" class="w-[296px] max-w-[86vw] shrink-0 h-full bg-white border-l border-[#E8E1F2] flex flex-col z-40 transition-all duration-200 overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#EFEAF7] flex items-center justify-between bg-[#FAF7FE]">
+        <div>
+          <h2 class="text-[13px] font-semibold text-[#251F30]">모달 디자인 조절</h2>
+          <p class="text-[11px] text-[#7B708A]">실시간으로 시안을 다듬어 보세요</p>
+        </div>
+        <button type="button" id="btn-close-inspector" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#7B708A] hover:bg-[#F1EAFA] hover:text-[#8B62C4]" aria-label="패널 닫기">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-5 text-[12px]">
+
+        <!-- 1. Theme Presets -->
+        <section class="space-y-2">
+          <div class="text-[11.5px] font-semibold text-[#5E546E]">스타일 프리셋</div>
+          <div class="grid grid-cols-2 gap-1.5" id="preset-grid">
+            <button type="button" data-preset="lavender" class="preset-btn px-2.5 py-2 rounded-xl border text-left transition-colors">
+              <div class="font-semibold text-[11.5px]">쉘 기본</div>
+              <div class="text-[10px] opacity-75">라벤더 · 화이트</div>
+            </button>
+            <button type="button" data-preset="minimal" class="preset-btn px-2.5 py-2 rounded-xl border text-left transition-colors">
+              <div class="font-semibold text-[11.5px]">미니멀</div>
+              <div class="text-[10px] opacity-75">모노 · 깔끔한 선</div>
+            </button>
+            <button type="button" data-preset="glass" class="preset-btn px-2.5 py-2 rounded-xl border text-left transition-colors">
+              <div class="font-semibold text-[11.5px]">소프트 글래스</div>
+              <div class="text-[10px] opacity-75">블러 · 반투명</div>
+            </button>
+            <button type="button" data-preset="dark" class="preset-btn px-2.5 py-2 rounded-xl border text-left transition-colors">
+              <div class="font-semibold text-[11.5px]">딥 다크</div>
+              <div class="text-[10px] opacity-75">회의실 다크 톤</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Accent Color -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11.5px] font-semibold text-[#5E546E]">포인트 컬러</span>
+            <span id="val-accent" class="text-[11px] font-mono text-[#7B708A]">#8B62C4</span>
+          </div>
+          <div class="flex items-center gap-2" id="accent-swatches">
+            <button type="button" data-accent="#8B62C4" data-accent-hover="#7449B0" data-accent-soft="#F1EAFA" class="swatch-btn w-7 h-7 rounded-full border-2" style="background:#8B62C4" title="라벤더 (기본)"></button>
+            <button type="button" data-accent="#6D48B6" data-accent-hover="#57359B" data-accent-soft="#EDE8FA" class="swatch-btn w-7 h-7 rounded-full border-2" style="background:#6D48B6" title="딥 퍼플"></button>
+            <button type="button" data-accent="#2563EB" data-accent-hover="#1D4ED8" data-accent-soft="#EFF6FF" class="swatch-btn w-7 h-7 rounded-full border-2" style="background:#2563EB" title="코발트 블루"></button>
+            <button type="button" data-accent="#0F766E" data-accent-hover="#115E59" data-accent-soft="#F0FDFA" class="swatch-btn w-7 h-7 rounded-full border-2" style="background:#0F766E" title="딥 틸"></button>
+            <button type="button" data-accent="#111827" data-accent-hover="#1F2937" data-accent-soft="#F3F4F6" class="swatch-btn w-7 h-7 rounded-full border-2" style="background:#111827" title="모노 블랙"></button>
+            <button type="button" data-accent="#D4A12A" data-accent-hover="#B8881D" data-accent-soft="#FEF9E7" class="swatch-btn w-7 h-7 rounded-full border-2" style="background:#D4A12A" title="골드"></button>
+          </div>
+        </section>
+
+        <!-- 3. Dimensions & Radius -->
+        <section class="space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11.5px] font-semibold text-[#5E546E]">모달 너비</span>
+              <span id="val-width" class="text-[11px] font-mono text-[#7B708A]">520px</span>
+            </div>
+            <input id="ctrl-width" type="range" min="340" max="640" step="10" value="520" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11.5px] font-semibold text-[#5E546E]">모서리 둥글기</span>
+              <span id="val-radius" class="text-[11px] font-mono text-[#7B708A]">16px</span>
+            </div>
+            <input id="ctrl-radius" type="range" min="6" max="28" step="2" value="16" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11.5px] font-semibold text-[#5E546E]">배경 어둡기 (Dim)</span>
+              <span id="val-dim" class="text-[11px] font-mono text-[#7B708A]">25%</span>
+            </div>
+            <input id="ctrl-dim" type="range" min="0" max="75" step="5" value="25" class="w-full" />
+          </div>
+        </section>
+
+        <!-- 4. Density, Shadow, Footer Layout -->
+        <section class="space-y-3">
+          <div>
+            <div class="text-[11.5px] font-semibold text-[#5E546E] mb-1.5">여백 밀도</div>
+            <div class="grid grid-cols-3 gap-1" id="density-group">
+              <button type="button" data-density="compact" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">컴팩트</button>
+              <button type="button" data-density="normal" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">표준</button>
+              <button type="button" data-density="relaxed" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">여유롭게</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11.5px] font-semibold text-[#5E546E] mb-1.5">그림자 깊이</div>
+            <div class="grid grid-cols-3 gap-1" id="shadow-group">
+              <button type="button" data-shadow="none" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">플랫</button>
+              <button type="button" data-shadow="soft" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">부드럽게</button>
+              <button type="button" data-shadow="deep" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">깊게</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11.5px] font-semibold text-[#5E546E] mb-1.5">하단 버튼 배치</div>
+            <div class="grid grid-cols-3 gap-1" id="footer-group">
+              <button type="button" data-footer="right" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">우측 정렬</button>
+              <button type="button" data-footer="between" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">양끝 배치</button>
+              <button type="button" data-footer="full" class="seg-btn py-1.5 rounded-lg border text-[11px] font-medium">전체 너비</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11.5px] font-semibold text-[#5E546E]">배경 블러 효과</span>
+            <button type="button" id="ctrl-blur" role="switch" aria-checked="false" class="w-9 h-5 rounded-full bg-[#E4DBF0] relative transition-colors">
+              <span class="block w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform translate-x-0.5"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-[11.5px] font-semibold text-[#5E546E]">헤더 구분선 표시</span>
+            <button type="button" id="ctrl-header-border" role="switch" aria-checked="false" class="w-9 h-5 rounded-full bg-[#E4DBF0] relative transition-colors">
+              <span class="block w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform translate-x-0.5"></span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Inspector Footer Actions -->
+      <div class="p-3 border-t border-[#EFEAF7] bg-[#FAF7FE] flex items-center gap-2">
+        <button type="button" id="btn-reset-design" class="px-3 py-2 rounded-xl border border-[#E4DBF0] bg-white text-[#5E546E] text-[11.5px] font-medium hover:bg-[#F1EAFA] transition-colors">
+          초기화
+        </button>
+        <button type="button" id="btn-copy-spec" class="flex-1 px-3 py-2 rounded-xl bg-[#8B62C4] text-white text-[11.5px] font-medium hover:bg-[#7449B0] transition-colors">
+          현재 시안 스펙 복사
+        </button>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- TOAST -->
+  <div id="proto-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full bg-[#251F30] text-white text-[12px] font-medium shadow-lg pointer-events-none opacity-0 transition-opacity duration-200"></div>
+
+  <script>
+    (function () {
+      const AGENTS = [
+        { id: 'minimi', name: '미니미', role: '비서실장 · 검수', initial: '미', color: '#8B62C4', bg: '#F1EAFA' },
+        { id: 'sugar',  name: '설탕이', role: '개인 · 일정 비서', initial: '설', color: '#C25B88', bg: '#FCECF3' },
+        { id: 'salt',   name: '소금이', role: '블로그 · 콘텐츠', initial: '소', color: '#2B7A78', bg: '#E6F6F5' },
+        { id: 'huni',   name: '후니훈', role: '현장 원고 · 세무', initial: '후', color: '#C47B2B', bg: '#FDF3E6' }
+      ];
+
+      const PRESETS = {
+        lavender: {
+          theme: 'light', surface: '#FFFFFF', subSurface: '#FAF7FE', border: '#E4DBF0', divider: '#EFEAF7',
+          textMain: '#251F30', textSub: '#5E546E', textMuted: '#9288A1',
+          accent: '#8B62C4', accentHover: '#7449B0', accentSoft: '#F1EAFA',
+          radius: 16, dim: 25, blur: false, shadow: 'soft', headerBorder: false
+        },
+        minimal: {
+          theme: 'light', surface: '#FFFFFF', subSurface: '#F9FAFB', border: '#E5E7EB', divider: '#F3F4F6',
+          textMain: '#111827', textSub: '#4B5563', textMuted: '#9CA3AF',
+          accent: '#111827', accentHover: '#1F2937', accentSoft: '#F3F4F6',
+          radius: 12, dim: 30, blur: false, shadow: 'none', headerBorder: true
+        },
+        glass: {
+          theme: 'light', surface: 'rgba(255,255,255,0.88)', subSurface: 'rgba(248,244,253,0.75)', border: 'rgba(220,203,242,0.85)', divider: 'rgba(232,225,242,0.7)',
+          textMain: '#251F30', textSub: '#5E546E', textMuted: '#8B809B',
+          accent: '#8B62C4', accentHover: '#7449B0', accentSoft: '#F1EAFA',
+          radius: 22, dim: 20, blur: true, shadow: 'deep', headerBorder: false
+        },
+        dark: {
+          theme: 'dark', surface: '#141722', subSurface: '#0D1018', border: '#262C3E', divider: '#1F2433',
+          textMain: '#F8FAFC', textSub: '#CBD5E1', textMuted: '#7E879C',
+          accent: '#8B62C4', accentHover: '#7449B0', accentSoft: 'rgba(139,98,196,0.22)',
+          radius: 16, dim: 60, blur: true, shadow: 'deep', headerBorder: true
+        }
+      };
+
+      const MODAL_DEFAULTS = {
+        'task-assign': { width: 520, preset: 'lavender' },
+        'new-item': { width: 400, preset: 'lavender' },
+        'assistant-bot': { width: 480, preset: 'lavender' },
+        'confirm-delete': { width: 380, preset: 'lavender' },
+        'council-turn': { width: 500, preset: 'dark' }
+      };
+
+      const state = {
+        activeModal: 'task-assign',
+        isOpen: true,
+        textEditMode: false,
+        inspectorOpen: window.innerWidth >= 900,
+        preset: 'lavender',
+        design: {
+          ...PRESETS.lavender,
+          width: 520,
+          density: 'normal', // compact | normal | relaxed
+          footerLayout: 'right' // right | between | full
+        },
+        // Per-modal interactive form state
+        taskAssign: {
+          prompt: '',
+          selectedAgent: 'minimi',
+          files: ['영일크레인_현장사진_04.jpg']
+        },
+        newItem: {
+          category: 'channel',
+          name: '',
+          owner: 'minimi',
+          memo: ''
+        },
+        assistantBot: {
+          query: '',
+          target: 'all',
+          selectedChip: ''
+        },
+        councilTurn: {
+          question: '',
+          target: 'all'
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = $('proto-toast');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2000);
+      }
+
+      function getDensityClasses() {
+        if (state.design.density === 'compact') {
+          return { head: 'px-4 pt-3.5 pb-2.5', body: 'px-4 py-3 space-y-3', foot: 'px-4 py-3' };
+        }
+        if (state.design.density === 'relaxed') {
+          return { head: 'px-7 pt-6 pb-4', body: 'px-7 py-5 space-y-5', foot: 'px-7 py-4' };
+        }
+        return { head: 'px-6 pt-5 pb-3.5', body: 'px-6 py-4 space-y-4', foot: 'px-6 py-3.5' };
+      }
+
+      function getShadowStyle() {
+        if (state.design.shadow === 'none') return 'none';
+        if (state.design.shadow === 'deep') return '0 24px 60px rgba(17, 12, 34, 0.28)';
+        return '0 14px 36px rgba(37, 31, 48, 0.14)';
+      }
+
+      function getFooterLayoutClass() {
+        if (state.design.footerLayout === 'between') return 'flex items-center justify-between gap-2';
+        if (state.design.footerLayout === 'full') return 'grid grid-cols-2 gap-2';
+        return 'flex items-center justify-end gap-2';
+      }
+
+      function editableAttr() {
+        return state.textEditMode ? 'data-editable="true" contenteditable="true" spellcheck="false"' : 'data-editable="true"';
+      }
+
+      function renderModalHTML() {
+        const d = state.design;
+        const pad = getDensityClasses();
+        const isDark = d.theme === 'dark';
+        const inputBg = isDark ? '#0B0E16' : '#FFFFFF';
+        const subtleBtnBg = isDark ? '#1E2333' : '#FFFFFF';
+        const subtleBtnHover = isDark ? 'hover:bg-[#272D40]' : 'hover:bg-[#F8F4FD]';
+        const closeHover = isDark ? 'hover:bg-white/10' : 'hover:bg-[#F1EAFA]';
+        const headerBorderStyle = d.headerBorder ? `border-bottom: 1px solid ${d.divider};` : '';
+
+        const shellStart = `
+          <div class="modal-animate w-full overflow-hidden transition-all duration-150"
+               style="max-width:${d.width}px; background:${d.surface}; border:1px solid ${d.border}; border-radius:${d.radius}px; box-shadow:${getShadowStyle()}; color:${d.textMain}; ${d.blur ? 'backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);' : ''}">
+        `;
+
+        const closeBtn = `
+          <button type="button" data-action="close-modal" class="w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${closeHover}" style="color:${d.textMuted}" aria-label="모달 닫기">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+          </button>
+        `;
+
+        // 1. TASK ASSIGN MODAL (from office-ui-design-shell.html)
+        if (state.activeModal === 'task-assign') {
+          const canSubmit = state.taskAssign.prompt.trim().length > 0;
+          const filesHtml = state.taskAssign.files.map((fname, idx) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-medium" style="background:${d.accentSoft}; color:${d.accent}; border:1px solid ${d.border}">
+              <span class="truncate max-w-[170px]">${fname}</span>
+              <button type="button" data-remove-file="${idx}" class="opacity-70 hover:opacity-100" aria-label="파일 제거">×</button>
+            </span>
+          `).join('');
+
+          const agentsHtml = AGENTS.map((ag) => {
+            const active = state.taskAssign.selectedAgent === ag.id;
+            return `
+              <button type="button" data-select-agent="${ag.id}"
+                class="flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all"
+                style="border:1.5px solid ${active ? d.accent : d.border}; background:${active ? d.accentSoft : d.subSurface};">
+                <span class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[12px] font-bold" style="background:${ag.bg}; color:${ag.color}">${ag.initial}</span>
+                <div class="min-w-0">
+                  <div class="text-[12.5px] font-semibold truncate" style="color:${d.textMain}">${ag.name}</div>
+                  <div class="text-[10.5px] truncate" style="color:${d.textMuted}">${ag.role}</div>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            ${shellStart}
+              <div class="flex items-center justify-between ${pad.head}" style="${headerBorderStyle}">
+                <h3 class="text-[16px] font-semibold" ${editableAttr()}>에이전트에게 작업 맡기기</h3>
+                ${closeBtn}
+              </div>
+              <div class="${pad.body}">
+                <div>
+                  <label class="block text-[13px] font-semibold mb-2" style="color:${d.textMain}" ${editableAttr()}>무엇을 맡길까요?</label>
+                  <div class="rounded-xl overflow-hidden transition-colors" style="border:1px solid ${d.border}; background:${inputBg}">
+                    <textarea id="ta-input" rows="4" class="w-full px-3.5 pt-3 pb-2 text-[13.5px] bg-transparent resize-none focus:outline-none select-text"
+                      style="color:${d.textMain}"
+                      placeholder="할 일을 설명해 주세요 — 구체적일수록 에이전트가 쉽게 시작할 수 있어요">${state.taskAssign.prompt}</textarea>
+                    ${state.taskAssign.files.length ? `<div class="px-3.5 pb-2 flex flex-wrap gap-1.5">${filesHtml}</div>` : ''}
+                    <div class="flex items-center justify-between px-2.5 py-2" style="border-top:1px solid ${d.divider}">
+                      <button type="button" data-action="mock-attach" class="h-7 px-2 rounded-lg inline-flex items-center gap-1.5 text-[11.5px] font-medium transition-colors ${closeHover}" style="color:${d.textSub}">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        <span>파일 첨부</span>
+                      </button>
+                      <span class="text-[11px]" style="color:${d.textMuted}" ${editableAttr()}>Enter 줄바꿈 · Ctrl+Enter 바로 맡기기</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[13px] font-semibold mb-2" style="color:${d.textMain}" ${editableAttr()}>누구에게 맡길까요?</label>
+                  <div class="grid grid-cols-2 gap-2">${agentsHtml}</div>
+                </div>
+              </div>
+              <div class="${pad.foot} ${getFooterLayoutClass()}" style="border-top:1px solid ${d.divider}">
+                <button type="button" data-action="submit-unassigned" class="px-3.5 py-2 rounded-xl text-[12.5px] font-medium transition-colors ${subtleBtnHover}"
+                  style="border:1px solid ${d.border}; background:${subtleBtnBg}; color:${d.textSub}">
+                  <span ${editableAttr()}>할당 없이 만들기</span>
+                </button>
+                <button type="button" data-action="submit-task" class="px-4 py-2 rounded-xl text-[12.5px] font-medium text-white inline-flex items-center justify-center gap-2 transition-opacity ${canSubmit ? 'opacity-100' : 'opacity-65'}"
+                  style="background:${d.accent};">
+                  <span ${editableAttr()}>에이전트에게 맡기기</span>
+                  <kbd class="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-mono">⌘↵</kbd>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 2. NEW ITEM MODAL (modal-overlay from office-ui-design-shell.html)
+        if (state.activeModal === 'new-item') {
+          const cats = [
+            { id: 'channel', label: '채널' },
+            { id: 'doc', label: '문서' },
+            { id: 'schedule', label: '예약 작업' }
+          ];
+          const catChips = cats.map((c) => {
+            const on = state.newItem.category === c.id;
+            return `<button type="button" data-ni-cat="${c.id}" class="flex-1 py-1.5 rounded-lg text-[12px] font-medium transition-colors"
+              style="border:1px solid ${on ? d.accent : d.border}; background:${on ? d.accentSoft : d.subSurface}; color:${on ? d.accent : d.textSub}">${c.label}</button>`;
+          }).join('');
+
+          return `
+            ${shellStart}
+              <div class="flex items-center justify-between ${pad.head}" style="${headerBorderStyle}">
+                <h3 class="text-[15px] font-semibold" ${editableAttr()}>새 항목 추가</h3>
+                ${closeBtn}
+              </div>
+              <div class="${pad.body}">
+                <div>
+                  <label class="block text-[12px] font-semibold mb-1.5" style="color:${d.textSub}" ${editableAttr()}>항목 유형</label>
+                  <div class="flex gap-1.5">${catChips}</div>
+                </div>
+                <div>
+                  <label class="block text-[12px] font-semibold mb-1.5" style="color:${d.textSub}" ${editableAttr()}>이름</label>
+                  <input id="ni-name" type="text" value="${state.newItem.name}" placeholder="예: 2026 크레인 시공 리포트"
+                    class="w-full px-3 py-2 rounded-xl text-[13px] focus:outline-none select-text"
+                    style="background:${inputBg}; border:1px solid ${d.border}; color:${d.textMain}" />
+                </div>
+                <div>
+                  <label class="block text-[12px] font-semibold mb-1.5" style="color:${d.textSub}" ${editableAttr()}>담당 에이전트</label>
+                  <select id="ni-owner" class="w-full px-3 py-2 rounded-xl text-[13px] focus:outline-none"
+                    style="background:${inputBg}; border:1px solid ${d.border}; color:${d.textMain}">
+                    ${AGENTS.map((a) => `<option value="${a.id}" ${state.newItem.owner === a.id ? 'selected' : ''}>${a.name} (${a.role})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[12px] font-semibold mb-1.5" style="color:${d.textSub}" ${editableAttr()}>간단한 설명</label>
+                  <textarea id="ni-memo" rows="2" placeholder="항목의 목적이나 운영 규칙을 적어 두세요"
+                    class="w-full px-3 py-2 rounded-xl text-[12.5px] resize-none focus:outline-none select-text"
+                    style="background:${inputBg}; border:1px solid ${d.border}; color:${d.textMain}">${state.newItem.memo}</textarea>
+                </div>
+              </div>
+              <div class="${pad.foot} ${getFooterLayoutClass()}" style="border-top:1px solid ${d.divider}">
+                <button type="button" data-action="close-modal" class="px-3.5 py-2 rounded-xl text-[12.5px] font-medium transition-colors ${subtleBtnHover}"
+                  style="border:1px solid ${d.border}; background:${subtleBtnBg}; color:${d.textSub}">
+                  <span ${editableAttr()}>취소</span>
+                </button>
+                <button type="button" data-action="submit-new-item" class="px-4 py-2 rounded-xl text-[12.5px] font-medium text-white transition-colors"
+                  style="background:${d.accent};">
+                  <span ${editableAttr()}>추가</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 3. ASSISTANT BOT QUICK MODAL (ceo-bot-modal)
+        if (state.activeModal === 'assistant-bot') {
+          const quickChips = ['오늘 결재함 요약해 줘', '블로그 임시저장 점검', '이번 주 일정 브리핑', '에이전트 작업 현황'];
+          return `
+            ${shellStart}
+              <div class="flex items-center justify-between ${pad.head}" style="${headerBorderStyle}">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl flex items-center justify-center text-white text-[13px] font-bold" style="background:${d.accent}">AI</span>
+                  <div>
+                    <h3 class="text-[15px] font-semibold leading-tight" ${editableAttr()}>비서봇 빠른 호출</h3>
+                    <p class="text-[11px]" style="color:${d.textMuted}" ${editableAttr()}>즉시 브리핑을 받거나 지시를 내립니다</p>
+                  </div>
+                </div>
+                ${closeBtn}
+              </div>
+              <div class="${pad.body}">
+                <div class="flex flex-wrap gap-1.5">
+                  ${quickChips.map((chip) => {
+                    const active = state.assistantBot.selectedChip === chip;
+                    return `<button type="button" data-bot-chip="${chip}" class="px-2.5 py-1.5 rounded-full text-[11.5px] font-medium transition-colors"
+                      style="border:1px solid ${active ? d.accent : d.border}; background:${active ? d.accentSoft : d.subSurface}; color:${active ? d.accent : d.textSub}">${chip}</button>`;
+                  }).join('')}
+                </div>
+                <div class="rounded-xl p-3" style="background:${d.subSurface}; border:1px solid ${d.border}">
+                  <textarea id="bot-query" rows="3" placeholder="원하는 지시나 질문을 입력하세요..."
+                    class="w-full text-[13px] bg-transparent resize-none focus:outline-none select-text"
+                    style="color:${d.textMain}">${state.assistantBot.query}</textarea>
+                  <div class="flex items-center justify-between pt-2 mt-1" style="border-top:1px solid ${d.divider}">
+                    <span class="text-[11px]" style="color:${d.textMuted}">응답 채널: 현재 워크스페이스</span>
+                    <span class="text-[11px] font-medium" style="color:${d.accent}">온라인 · 즉시 응답</span>
+                  </div>
+                </div>
+              </div>
+              <div class="${pad.foot} ${getFooterLayoutClass()}" style="border-top:1px solid ${d.divider}">
+                <button type="button" data-action="close-modal" class="px-3.5 py-2 rounded-xl text-[12.5px] font-medium transition-colors ${subtleBtnHover}"
+                  style="border:1px solid ${d.border}; background:${subtleBtnBg}; color:${d.textSub}">
+                  <span ${editableAttr()}>닫기</span>
+                </button>
+                <button type="button" data-action="submit-bot" class="px-4 py-2 rounded-xl text-[12.5px] font-medium text-white transition-colors"
+                  style="background:${d.accent};">
+                  <span ${editableAttr()}>지금 실행하기</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 4. CONFIRM / DESTRUCTIVE MODAL
+        if (state.activeModal === 'confirm-delete') {
+          return `
+            ${shellStart}
+              <div class="flex items-start justify-between gap-3 ${pad.head}" style="${headerBorderStyle}">
+                <div class="flex items-start gap-3">
+                  <span class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center bg-rose-50 text-rose-600 border border-rose-200">
+                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                  </span>
+                  <div>
+                    <h3 class="text-[15px] font-semibold" ${editableAttr()}>선택한 작업을 삭제할까요?</h3>
+                    <p class="text-[12.5px] mt-1 leading-relaxed" style="color:${d.textSub}" ${editableAttr()}>삭제된 작업 카드와 첨부된 임시 파일은 휴지통으로 이동되며, 30일 뒤 영구 삭제됩니다.</p>
+                  </div>
+                </div>
+                ${closeBtn}
+              </div>
+              <div class="${pad.body} pt-1">
+                <div class="px-3.5 py-2.5 rounded-xl flex items-center justify-between text-[12px]" style="background:${d.subSurface}; border:1px solid ${d.border}">
+                  <span class="font-medium truncate" style="color:${d.textMain}" ${editableAttr()}>영일크레인 12월 현장 블로그 초안</span>
+                  <span class="text-[11px] shrink-0 ml-2" style="color:${d.textMuted}">첨부 2개</span>
+                </div>
+              </div>
+              <div class="${pad.foot} ${getFooterLayoutClass()}" style="border-top:1px solid ${d.divider}">
+                <button type="button" data-action="close-modal" class="px-3.5 py-2 rounded-xl text-[12.5px] font-medium transition-colors ${subtleBtnHover}"
+                  style="border:1px solid ${d.border}; background:${subtleBtnBg}; color:${d.textSub}">
+                  <span ${editableAttr()}>취소</span>
+                </button>
+                <button type="button" data-action="confirm-delete-action" class="px-4 py-2 rounded-xl text-[12.5px] font-medium text-white bg-[#D9485F] hover:bg-[#BE364C] transition-colors">
+                  <span ${editableAttr()}>삭제하기</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 5. TRIPLE AI COUNCIL TURN MODAL (tai-turn-modal-wrap)
+        return `
+          ${shellStart}
+            <div class="flex items-center justify-between ${pad.head}" style="${headerBorderStyle}">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${d.accent}"></span>
+                <h3 class="text-[15.5px] font-bold" ${editableAttr()}>내 차례입니다</h3>
+              </div>
+              ${closeBtn}
+            </div>
+            <div class="${pad.body}">
+              <input id="council-inp" type="text" value="${state.councilTurn.question}"
+                placeholder="추가 질문이나 반론을 적어 주세요"
+                class="w-full px-4 py-3 rounded-xl text-[15px] font-semibold focus:outline-none select-text"
+                style="background:${inputBg}; border:1px solid ${d.border}; color:${d.textMain}" />
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="council-target" class="h-10 px-3.5 rounded-xl text-[12.5px] flex-1 min-w-[160px] focus:outline-none"
+                  style="background:${d.subSurface}; border:1px solid ${d.border}; color:${d.textMain}">
+                  <option value="all" ${state.councilTurn.target === 'all' ? 'selected' : ''}>셋 모두에게 ▾</option>
+                  <option value="0" ${state.councilTurn.target === '0' ? 'selected' : ''}>첫째 자리에게만</option>
+                  <option value="1" ${state.councilTurn.target === '1' ? 'selected' : ''}>둘째 자리에게만</option>
+                  <option value="2" ${state.councilTurn.target === '2' ? 'selected' : ''}>셋째 자리에게만</option>
+                </select>
+                <button type="button" data-action="submit-council" class="h-10 px-5 rounded-xl text-[13px] font-semibold text-white transition-colors"
+                  style="background:${d.accent};">
+                  <span ${editableAttr()}>묻기</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderModal() {
+        const backdrop = $('modal-backdrop');
+        const slot = $('modal-slot');
+        const closedBanner = $('closed-banner');
+        const reopenBtn = $('btn-reopen-modal');
+
+        backdrop.style.backgroundColor = `rgba(15, 12, 24, ${state.design.dim / 100})`;
+        backdrop.style.backdropFilter = state.design.blur ? 'blur(5px)' : 'none';
+        backdrop.style.webkitBackdropFilter = state.design.blur ? 'blur(5px)' : 'none';
+
+        if (!state.isOpen) {
+          backdrop.classList.add('hidden');
+          closedBanner.classList.remove('hidden');
+          reopenBtn.classList.remove('hidden');
+          return;
+        }
+
+        backdrop.classList.remove('hidden');
+        closedBanner.classList.add('hidden');
+        reopenBtn.classList.add('hidden');
+        slot.innerHTML = renderModalHTML();
+        bindModalEvents();
+      }
+
+      function bindModalEvents() {
+        const slot = $('modal-slot');
+
+        slot.querySelectorAll('[data-action="close-modal"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.isOpen = false;
+            renderModal();
+          });
+        });
+
+        // Task Assign events
+        const taInput = slot.querySelector('#ta-input');
+        if (taInput) {
+          taInput.addEventListener('input', (e) => {
+            state.taskAssign.prompt = e.target.value;
+            const submitBtn = slot.querySelector('[data-action="submit-task"]');
+            if (submitBtn) {
+              submitBtn.classList.toggle('opacity-100', state.taskAssign.prompt.trim().length > 0);
+              submitBtn.classList.toggle('opacity-65', state.taskAssign.prompt.trim().length === 0);
+            }
+          });
+          taInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault();
+              triggerTaskSubmit(false);
+            }
+          });
+        }
+
+        slot.querySelectorAll('[data-select-agent]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.taskAssign.selectedAgent = btn.dataset.selectAgent;
+            renderModal();
+          });
+        });
+
+        slot.querySelectorAll('[data-remove-file]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.removeFile);
+            state.taskAssign.files.splice(idx, 1);
+            renderModal();
+          });
+        });
+
+        const attachBtn = slot.querySelector('[data-action="mock-attach"]');
+        if (attachBtn) {
+          attachBtn.addEventListener('click', () => {
+            const samples = ['블로그_초안_v2.md', '견적서_2026_12.pdf', '캐러셀_시안_01.png', '회의록_요약.txt'];
+            const next = samples[state.taskAssign.files.length % samples.length];
+            state.taskAssign.files.push(next);
+            renderModal();
+            showToast(`샘플 파일 첨부됨: ${next}`);
+          });
+        }
+
+        const submitTaskBtn = slot.querySelector('[data-action="submit-task"]');
+        if (submitTaskBtn) submitTaskBtn.addEventListener('click', () => triggerTaskSubmit(false));
+
+        const unassignedBtn = slot.querySelector('[data-action="submit-unassigned"]');
+        if (unassignedBtn) unassignedBtn.addEventListener('click', () => triggerTaskSubmit(true));
+
+        // New Item events
+        slot.querySelectorAll('[data-ni-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.newItem.category = btn.dataset.niCat;
+            renderModal();
+          });
+        });
+        const niName = slot.querySelector('#ni-name');
+        if (niName) niName.addEventListener('input', (e) => { state.newItem.name = e.target.value; });
+        const niOwner = slot.querySelector('#ni-owner');
+        if (niOwner) niOwner.addEventListener('change', (e) => { state.newItem.owner = e.target.value; });
+        const niMemo = slot.querySelector('#ni-memo');
+        if (niMemo) niMemo.addEventListener('input', (e) => { state.newItem.memo = e.target.value; });
+        const submitNewItem = slot.querySelector('[data-action="submit-new-item"]');
+        if (submitNewItem) {
+          submitNewItem.addEventListener('click', () => {
+            const name = state.newItem.name.trim() || '새 항목';
+            showToast(`"${name}" 항목이 추가되었습니다`);
+          });
+        }
+
+        // Assistant Bot events
+        slot.querySelectorAll('[data-bot-chip]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.assistantBot.selectedChip = btn.dataset.botChip;
+            state.assistantBot.query = btn.dataset.botChip;
+            renderModal();
+          });
+        });
+        const botQuery = slot.querySelector('#bot-query');
+        if (botQuery) botQuery.addEventListener('input', (e) => { state.assistantBot.query = e.target.value; });
+        const submitBot = slot.querySelector('[data-action="submit-bot"]');
+        if (submitBot) {
+          submitBot.addEventListener('click', () => {
+            showToast(state.assistantBot.query.trim() ? '비서봇이 요청을 실행 중입니다' : '실행할 지시를 입력하거나 칩을 선택해 주세요');
+          });
+        }
+
+        // Confirm delete
+        const delBtn = slot.querySelector('[data-action="confirm-delete-action"]');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            showToast('작업이 휴지통으로 이동되었습니다');
+            state.isOpen = false;
+            renderModal();
+          });
+        }
+
+        // Council Turn
+        const cInp = slot.querySelector('#council-inp');
+        if (cInp) cInp.addEventListener('input', (e) => { state.councilTurn.question = e.target.value; });
+        const cSel = slot.querySelector('#council-target');
+        if (cSel) cSel.addEventListener('change', (e) => { state.councilTurn.target = e.target.value; });
+        const submitCouncil = slot.querySelector('[data-action="submit-council"]');
+        if (submitCouncil) {
+          submitCouncil.addEventListener('click', () => {
+            showToast(state.councilTurn.question.trim() ? '회의실 발언이 전달되었습니다' : '질문이나 반론을 입력해 주세요');
+          });
+        }
+      }
+
+      function triggerTaskSubmit(unassigned) {
+        const ag = AGENTS.find((a) => a.id === state.taskAssign.selectedAgent);
+        if (!state.taskAssign.prompt.trim()) {
+          showToast('할 일을 먼저 입력해 주세요');
+          return;
+        }
+        showToast(unassigned ? '할당 없이 작업 카드가 생성되었습니다' : `${ag ? ag.name : '에이전트'}에게 작업을 맡겼습니다`);
+      }
+
+      function syncControlsUI() {
+        const d = state.design;
+
+        // Top switcher
+        document.querySelectorAll('.switcher-btn').forEach((btn) => {
+          const on = btn.dataset.modalKey === state.activeModal;
+          btn.style.backgroundColor = on ? '#8B62C4' : 'transparent';
+          btn.style.color = on ? '#FFFFFF' : '#5E546E';
+        });
+
+        // Text edit toggle
+        const editBtn = $('btn-toggle-text-edit');
+        document.body.classList.toggle('text-edit-on', state.textEditMode);
+        editBtn.style.backgroundColor = state.textEditMode ? '#8B62C4' : '#FFFFFF';
+        editBtn.style.color = state.textEditMode ? '#FFFFFF' : '#5E546E';
+        editBtn.style.borderColor = state.textEditMode ? '#8B62C4' : '#E4DBF0';
+
+        // Inspector visibility
+        const panel = $('inspector-panel');
+        panel.classList.toggle('hidden', !state.inspectorOpen);
+
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          const on = btn.dataset.preset === state.preset;
+          btn.style.borderColor = on ? '#8B62C4' : '#E8E1F2';
+          btn.style.backgroundColor = on ? '#F1EAFA' : '#FFFFFF';
+          btn.style.color = on ? '#7449B0' : '#251F30';
+        });
+
+        // Accent swatches
+        $('val-accent').textContent = d.accent;
+        document.querySelectorAll('.swatch-btn').forEach((btn) => {
+          const on = btn.dataset.accent.toUpperCase() === d.accent.toUpperCase();
+          btn.style.borderColor = on ? '#251F30' : 'transparent';
+          btn.style.transform = on ? 'scale(1.12)' : 'scale(1)';
+        });
+
+        // Sliders
+        $('ctrl-width').value = d.width;
+        $('val-width').textContent = d.width + 'px';
+        $('ctrl-radius').value = d.radius;
+        $('val-radius').textContent = d.radius + 'px';
+        $('ctrl-dim').value = d.dim;
+        $('val-dim').textContent = d.dim + '%';
+
+        // Segmented buttons
+        const markSeg = (containerId, attr, currentVal) => {
+          document.querySelectorAll(`#${containerId} .seg-btn`).forEach((btn) => {
+            const on = btn.dataset[attr] === currentVal;
+            btn.style.borderColor = on ? '#8B62C4' : '#E4DBF0';
+            btn.style.backgroundColor = on ? '#F1EAFA' : '#FFFFFF';
+            btn.style.color = on ? '#7449B0' : '#5E546E';
+          });
+        };
+        markSeg('density-group', 'density', d.density);
+        markSeg('shadow-group', 'shadow', d.shadow);
+        markSeg('footer-group', 'footer', d.footerLayout);
+
+        // Switches
+        const syncSwitch = (id, checked) => {
+          const sw = $(id);
+          sw.setAttribute('aria-checked', String(checked));
+          sw.style.backgroundColor = checked ? '#8B62C4' : '#E4DBF0';
+          const knob = sw.querySelector('span');
+          knob.style.transform = checked ? 'translateX(18px)' : 'translateX(2px)';
+        };
+        syncSwitch('ctrl-blur', d.blur);
+        syncSwitch('ctrl-header-border', d.headerBorder);
+      }
+
+      function applyPreset(presetKey) {
+        const p = PRESETS[presetKey];
+        if (!p) return;
+        state.preset = presetKey;
+        state.design = {
+          ...state.design,
+          ...p
+        };
+        syncControlsUI();
+        renderModal();
+      }
+
+      function switchModal(key) {
+        state.activeModal = key;
+        state.isOpen = true;
+        const def = MODAL_DEFAULTS[key];
+        if (def) {
+          state.design.width = def.width;
+          if (key === 'council-turn') {
+            applyPreset('dark');
+            return;
+          } else if (state.preset === 'dark') {
+            applyPreset('lavender');
+            return;
+          }
+        }
+        syncControlsUI();
+        renderModal();
+      }
+
+      // Bind Top Bar & Backdrop Triggers
+      document.querySelectorAll('.switcher-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchModal(btn.dataset.modalKey));
+      });
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => switchModal(btn.dataset.openModal));
+      });
+      $('btn-toggle-text-edit').addEventListener('click', () => {
+        state.textEditMode = !state.textEditMode;
+        syncControlsUI();
+        renderModal();
+        showToast(state.textEditMode ? '문구 편집 ON — 모달 안 텍스트를 클릭해 수정하세요' : '문구 편집 OFF');
+      });
+      $('btn-toggle-inspector').addEventListener('click', () => {
+        state.inspectorOpen = !state.inspectorOpen;
+        syncControlsUI();
+      });
+      $('btn-close-inspector').addEventListener('click', () => {
+        state.inspectorOpen = false;
+        syncControlsUI();
+      });
+      $('btn-reopen-modal').addEventListener('click', () => {
+        state.isOpen = true;
+        renderModal();
+      });
+      $('btn-banner-reopen').addEventListener('click', () => {
+        state.isOpen = true;
+        renderModal();
+      });
+
+      // Click outside modal to close
+      $('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target === $('modal-backdrop')) {
+          state.isOpen = false;
+          renderModal();
+        }
+      });
+
+      // Escape key to close
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.isOpen) {
+          state.isOpen = false;
+          renderModal();
+        }
+      });
+
+      // Inspector Controls
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.design.accent = btn.dataset.accent;
+          state.design.accentHover = btn.dataset.accentHover;
+          state.design.accentSoft = state.design.theme === 'dark' ? 'rgba(139,98,196,0.22)' : btn.dataset.accentSoft;
+          syncControlsUI();
+          renderModal();
+        });
+      });
+      $('ctrl-width').addEventListener('input', (e) => {
+        state.design.width = Number(e.target.value);
+        syncControlsUI();
+        renderModal();
+      });
+      $('ctrl-radius').addEventListener('input', (e) => {
+        state.design.radius = Number(e.target.value);
+        syncControlsUI();
+        renderModal();
+      });
+      $('ctrl-dim').addEventListener('input', (e) => {
+        state.design.dim = Number(e.target.value);
+        syncControlsUI();
+        renderModal();
+      });
+      document.querySelectorAll('#density-group .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.design.density = btn.dataset.density;
+          syncControlsUI();
+          renderModal();
+        });
+      });
+      document.querySelectorAll('#shadow-group .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.design.shadow = btn.dataset.shadow;
+          syncControlsUI();
+          renderModal();
+        });
+      });
+      document.querySelectorAll('#footer-group .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.design.footerLayout = btn.dataset.footer;
+          syncControlsUI();
+          renderModal();
+        });
+      });
+      $('ctrl-blur').addEventListener('click', () => {
+        state.design.blur = !state.design.blur;
+        syncControlsUI();
+        renderModal();
+      });
+      $('ctrl-header-border').addEventListener('click', () => {
+        state.design.headerBorder = !state.design.headerBorder;
+        syncControlsUI();
+        renderModal();
+      });
+      $('btn-reset-design').addEventListener('click', () => {
+        state.design.density = 'normal';
+        state.design.footerLayout = 'right';
+        state.design.width = MODAL_DEFAULTS[state.activeModal]?.width || 520;
+        applyPreset(state.activeModal === 'council-turn' ? 'dark' : 'lavender');
+        showToast('기본 디자인으로 초기화되었습니다');
+      });
+
+      $('btn-copy-spec').addEventListener('click', () => {
+        const d = state.design;
+        const specText = [
+          `[D FLOW OFFICE 모달 시안 스펙]`,
+          `- 대상 모달: ${state.activeModal}`,
+          `- 프리셋: ${state.preset} (${d.theme})`,
+          `- 포인트 컬러: ${d.accent}`,
+          `- 너비: ${d.width}px / 모서리: ${d.radius}px`,
+          `- 배경 Dim: ${d.dim}% / 블러: ${d.blur ? 'ON' : 'OFF'}`,
+          `- 여백 밀도: ${d.density} / 그림자: ${d.shadow}`,
+          `- 헤더 구분선: ${d.headerBorder ? 'ON' : 'OFF'} / 버튼 배치: ${d.footerLayout}`
+        ].join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(specText).then(() => {
+            showToast('현재 시안 스펙이 클립보드에 복사되었습니다');
+          }).catch(() => fallbackCopy(specText));
+        } else {
+          fallbackCopy(specText);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('현재 시안 스펙이 클립보드에 복사되었습니다');
+        } catch (err) {
+          showToast('복사에 실패했습니다');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Initial render
+      syncControlsUI();
+      renderModal();
+    })();
+  </script>
+</body>
+</html>
