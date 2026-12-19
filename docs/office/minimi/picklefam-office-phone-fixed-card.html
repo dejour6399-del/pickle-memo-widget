@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>피클팸 오피스 — 핸드폰 상단 고정 업무 지시 카드</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F2EE;
+      color: #1D1B19;
+    }
+    .cat-btn {
+      transition: all 0.15s ease;
+    }
+    .cat-btn.active {
+      background-color: #1D1B19;
+      color: #FFFFFF;
+      border-color: #1D1B19;
+    }
+    .cat-btn.active .agent-sub {
+      color: #D8D2C9;
+    }
+    .filter-chip.active {
+      background-color: #1D1B19;
+      color: #FFFFFF;
+      border-color: #1D1B19;
+    }
+    .toast-anim {
+      animation: toastUp 0.2s ease forwards;
+    }
+    @keyframes toastUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased py-0 sm:py-6 px-0 sm:px-4">
+  <div class="max-w-md mx-auto bg-[#FAF9F6] min-h-screen sm:min-h-0 sm:rounded-[28px] sm:border sm:border-[#E4DFD7] sm:shadow-xl overflow-hidden flex flex-col">
+    <!-- 상단 앱 헤더 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#EAE5DD] px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-[#1D1B19] text-white flex items-center justify-center font-bold text-xs shrink-0">PF</div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold tracking-tight truncate">피클팸 오피스</div>
+          <div class="flex items-center gap-1 text-[11px] text-[#2B7A54] font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#2B7A54]"></span>
+            <span class="truncate">태블릿 스튜디오 실시간 연동</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 bg-[#F2EEE8] p-0.5 rounded-full shrink-0" role="group" aria-label="브랜드 전환">
+        <button type="button" id="brand-dejour" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-[#1D1B19] shadow-sm transition">드쥬르</button>
+        <button type="button" id="brand-yeongil" class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#6F6860] hover:text-[#1D1B19] transition">영일크레인</button>
+      </div>
+    </header>
+
+    <main class="p-4 space-y-4 flex-1">
+      <!-- 상단 고정: 원터치 업무 지시 카드 -->
+      <section class="bg-white rounded-2xl border-2 border-[#1D1B19] shadow-sm p-4 space-y-3.5" aria-label="고정 업무 지시 카드">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-md bg-[#1D1B19] text-white flex items-center justify-center">
+              <i data-lucide="pin" class="w-3 h-3"></i>
+            </span>
+            <h1 class="text-sm font-bold text-[#1D1B19]">고정 업무 지시 카드</h1>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F3ECE6] text-[#8A4732]">자동 배정</span>
+        </div>
+
+        <!-- 4개 자동 배정 버튼 -->
+        <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="업무 종류 선택">
+          <button type="button" class="cat-btn active rounded-xl border border-[#E5DFD7] bg-[#FAF8F5] py-2 px-1 text-center" data-cat="booking">
+            <div class="text-xs font-bold">예약</div>
+            <div class="agent-sub text-[10px] text-[#7A7269] mt-0.5">설탕이</div>
+          </button>
+          <button type="button" class="cat-btn rounded-xl border border-[#E5DFD7] bg-[#FAF8F5] py-2 px-1 text-center" data-cat="image">
+            <div class="text-xs font-bold">이미지</div>
+            <div class="agent-sub text-[10px] text-[#7A7269] mt-0.5">소금이</div>
+          </button>
+          <button type="button" class="cat-btn rounded-xl border border-[#E5DFD7] bg-[#FAF8F5] py-2 px-1 text-center" data-cat="etc">
+            <div class="text-xs font-bold">기타 업무</div>
+            <div class="agent-sub text-[10px] text-[#7A7269] mt-0.5">미니미</div>
+          </button>
+          <button type="button" class="cat-btn rounded-xl border border-[#E5DFD7] bg-[#FAF8F5] py-2 px-1 text-center" data-cat="video">
+            <div class="text-xs font-bold">영상·현장</div>
+            <div class="agent-sub text-[10px] text-[#7A7269] mt-0.5">후니훈</div>
+          </button>
+        </div>
+
+        <!-- 이미지 첨부 칸 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-[#6F6860]">사진 · 캡처 첨부</span>
+            <button type="button" id="btn-sample-attach" class="text-[11px] font-semibold text-[#9E553E] hover:underline">샘플 이미지 첨부</button>
+          </div>
+          <label for="dispatch-file" class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-[#D5CCC2] hover:border-[#1D1B19] bg-[#FCFBF9] px-3 py-2.5 cursor-pointer transition">
+            <input id="dispatch-file" type="file" accept="image/*" class="hidden">
+            <div id="attach-empty" class="flex items-center gap-2 text-xs text-[#6F6860]">
+              <i data-lucide="image-plus" class="w-4 h-4 text-[#9E553E] shrink-0"></i>
+              <span>카톡 예약 캡처, 현장 사진, 영수증 첨부</span>
+            </div>
+            <div id="attach-preview" class="hidden flex items-center justify-between w-full gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <img id="attach-thumb" alt="첨부 이미지 미리보기" class="w-10 h-10 rounded-lg object-cover border border-[#E4DDD5] shrink-0">
+                <span id="attach-name" class="text-xs font-medium text-[#1D1B19] truncate"></span>
+              </div>
+              <button type="button" id="btn-clear-attach" class="text-[11px] font-semibold text-[#B84A39] shrink-0 px-1.5 py-1">삭제</button>
+            </div>
+          </label>
+        </div>
+
+        <!-- 빠른 지시 칩 + 한 줄 입력 -->
+        <div class="space-y-2">
+          <div id="quick-chips" class="flex flex-wrap gap-1.5"></div>
+          <input id="dispatch-note" type="text" placeholder="필요한 지시만 짧게 입력 (예: 금요일 2시 예약 등록해 줘)" class="w-full rounded-xl border border-[#E2DCD4] bg-[#FCFBF9] px-3 py-2.5 text-xs text-[#1D1B19] placeholder-[#A59C92] focus:outline-none focus:border-[#1D1B19]">
+        </div>
+
+        <!-- 전송 CTA -->
+        <button type="button" id="btn-send-dispatch" class="w-full py-3 px-4 rounded-xl bg-[#9E553E] hover:bg-[#864531] text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span id="send-btn-label">설탕이에게 바로 업무 지시</span>
+        </button>
+      </section>
+
+      <!-- 경영 대시보드 요약 (핸드폰 전용) -->
+      <section class="space-y-2" aria-label="경영 대시보드">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-xs font-bold text-[#5C554E]">오늘 경영 대시보드</h2>
+          <span class="text-[11px] text-[#8E857B]">눌러서 상세 보기</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2" id="dashboard-grid">
+          <button type="button" class="dash-tile bg-white rounded-xl border border-[#EAE5DD] p-2.5 text-left hover:border-[#1D1B19] transition" data-dash="booking">
+            <div class="text-[10px] text-[#7A7269]">오늘 예약</div>
+            <div id="kpi-booking" class="text-sm font-bold text-[#1D1B19] mt-0.5 tabular-nums">6건</div>
+          </button>
+          <button type="button" class="dash-tile bg-white rounded-xl border border-[#EAE5DD] p-2.5 text-left hover:border-[#1D1B19] transition" data-dash="sales">
+            <div class="text-[10px] text-[#7A7269]">이번달 매출</div>
+            <div id="kpi-sales" class="text-sm font-bold text-[#2B7A54] mt-0.5 tabular-nums">840만</div>
+          </button>
+          <button type="button" class="dash-tile bg-white rounded-xl border border-[#EAE5DD] p-2.5 text-left hover:border-[#1D1B19] transition" data-dash="expense">
+            <div class="text-[10px] text-[#7A7269]">고정 지출</div>
+            <div id="kpi-expense" class="text-sm font-bold text-[#9E553E] mt-0.5 tabular-nums">215만</div>
+          </button>
+          <button type="button" class="dash-tile bg-white rounded-xl border border-[#EAE5DD] p-2.5 text-left hover:border-[#1D1B19] transition" data-dash="docs">
+            <div class="text-[10px] text-[#7A7269]">문서함</div>
+            <div id="kpi-docs" class="text-sm font-bold text-[#1D1B19] mt-0.5 tabular-nums">12건</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 자동 배정 업무 현황 & 승인 피드 -->
+      <section class="space-y-2.5" aria-label="실시간 업무 현황">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <h2 class="text-xs font-bold text-[#5C554E]">배정 현황 · 승인 대기</h2>
+          <div class="flex items-center gap-1" role="group" aria-label="상태 필터">
+            <button type="button" class="filter-chip active px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[#E2DCD4] bg-white text-[#5C554E]" data-filter="all">전체</button>
+            <button type="button" class="filter-chip px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[#E2DCD4] bg-white text-[#5C554E]" data-filter="pending">확인 <span id="pending-count">2</span></button>
+            <button type="button" class="filter-chip px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[#E2DCD4] bg-white text-[#5C554E]" data-filter="done">완료</button>
+          </div>
+        </div>
+
+        <div id="task-feed" class="space-y-2.5"></div>
+      </section>
+
+      <!-- 급한 건 직접 1:1 호출 -->
+      <section class="bg-white rounded-2xl border border-[#EAE5DD] p-3.5 space-y-2.5" aria-label="급한 업무 직접 지시">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#5C554E]">급한 건 직접 호출 (1:1 채팅)</span>
+          <span class="text-[10px] text-[#8E857B]">복잡한 지시용</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" class="direct-agent flex flex-col items-center gap-1 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#F1ECE6] transition" data-agent="설탕이">
+            <span class="w-8 h-8 rounded-full bg-[#FCEEE8] text-[#9E553E] font-bold text-xs flex items-center justify-center">설</span>
+            <span class="text-[11px] font-semibold">설탕이</span>
+          </button>
+          <button type="button" class="direct-agent flex flex-col items-center gap-1 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#F1ECE6] transition" data-agent="소금이">
+            <span class="w-8 h-8 rounded-full bg-[#E8F1FC] text-[#285EA8] font-bold text-xs flex items-center justify-center">소</span>
+            <span class="text-[11px] font-semibold">소금이</span>
+          </button>
+          <button type="button" class="direct-agent flex flex-col items-center gap-1 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#F1ECE6] transition" data-agent="미니미">
+            <span class="w-8 h-8 rounded-full bg-[#E8F5EE] text-[#246A49] font-bold text-xs flex items-center justify-center">미</span>
+            <span class="text-[11px] font-semibold">미니미</span>
+          </button>
+          <button type="button" class="direct-agent flex flex-col items-center gap-1 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#F1ECE6] transition" data-agent="후니훈">
+            <span class="w-8 h-8 rounded-full bg-[#F1ECFA] text-[#6343A8] font-bold text-xs flex items-center justify-center">훈</span>
+            <span class="text-[11px] font-semibold">후니훈</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 상세 / 1:1 채팅 모달 -->
+  <div id="modal-backdrop" class="fixed inset-0 z-40 bg-black/40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-sm font-bold text-[#1D1B19]"></h3>
+        <button type="button" id="btn-close-modal" class="p-1 rounded-lg hover:bg-[#F2EEE8] text-[#6F6860]" aria-label="닫기">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-xs text-[#4A443E] space-y-2"></div>
+      <div id="modal-chat-area" class="hidden space-y-2 pt-1">
+        <input id="direct-chat-input" type="text" placeholder="급한 지시 내용을 입력하세요..." class="w-full rounded-xl border border-[#DFD8CF] px-3 py-2 text-xs focus:outline-none focus:border-[#1D1B19]">
+        <button type="button" id="btn-send-direct" class="w-full py-2.5 rounded-xl bg-[#1D1B19] text-white text-xs font-bold">1:1 긴급 지시 전송</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-[#1D1B19] text-white text-xs font-medium shadow-lg whitespace-nowrap"></div>
+
+  <script>
+    const CAT_CONFIG = {
+      booking: {
+        label: '예약',
+        agent: '설탕이',
+        badgeBg: 'bg-[#FCEEE8] text-[#9E553E]',
+        chips: ['신규 예약 등록', '시간 변경 안내', '재방문 리마인드'],
+        sampleName: 'kakao_booking_capture.png',
+        sampleText: '카톡 예약 캡처: 12/18(금) 14:00 임산부 브라질리언',
+        autoResult: '예약 캘린더 등록 초안 작성 + 고객 안내 톡 문구 준비 완료'
+      },
+      image: {
+        label: '이미지',
+        agent: '소금이',
+        badgeBg: 'bg-[#E8F1FC] text-[#285EA8]',
+        chips: ['모자이크 처리', '블로그 썸네일 제작', '캐러셀 5장 변환'],
+        sampleName: 'site_photo_mosaic.png',
+        sampleText: '현장 사진: 번호판·얼굴 모자이크 + 밝기 보정 요청',
+        autoResult: '모자이크·보정 완료 → 태블릿 스튜디오 [이미지 탭]에 자동 반영됨'
+      },
+      etc: {
+        label: '기타 업무',
+        agent: '미니미',
+        badgeBg: 'bg-[#E8F5EE] text-[#246A49]',
+        chips: ['영수증 지출 정리', '문서함 요약 보관', '거래처 일정 메모'],
+        sampleName: 'receipt_expense.png',
+        sampleText: '영수증 캡처: 12월 소모품 매입 148,000원 지출 기록',
+        autoResult: '고정 지출 시트 임시 기록 및 문서함 자동 분류 완료'
+      },
+      video: {
+        label: '영상·현장',
+        agent: '후니훈',
+        badgeBg: 'bg-[#F1ECFA] text-[#6343A8]',
+        chips: ['릴스 대본 초안', '현장 클립 컷편집', '자막 안전영역 점검'],
+        sampleName: 'crane_clip_frame.png',
+        sampleText: '현장 릴스 소스: 25톤 크레인 작업 핵심 컷 15초 구성',
+        autoResult: '릴스 대본·타임라인 초안 생성 → 태블릿 스튜디오 [릴스 탭] 동기화 완료'
+      }
+    };
+
+    const BRAND_KPI = {
+      dejour: { booking: '6건', sales: '840만', expense: '215만', docs: '12건' },
+      yeongil: { booking: '4건', sales: '1,620만', expense: '390만', docs: '9건' }
+    };
+
+    const state = {
+      brand: 'dejour',
+      cat: 'booking',
+      filter: 'all',
+      attachName: '',
+      attachSrc: '',
+      activeDirectAgent: '',
+      tasks: [
+        {
+          id: 't-1',
+          cat: 'image',
+          agent: '소금이',
+          brand: 'dejour',
+          note: '시술 전후 사진 모자이크 처리 후 스튜디오 올려줘',
+          attachName: 'before_after_01.png',
+          status: 'pending',
+          time: '3분 전',
+          result: '모자이크·톤 보정 완료 → 태블릿 스튜디오 [이미지 탭] 반영 대기'
+        },
+        {
+          id: 't-2',
+          cat: 'booking',
+          agent: '설탕이',
+          brand: 'dejour',
+          note: '금요일 2시 임산부 브라질리언 예약 등록',
+          attachName: 'kakao_res_1218.png',
+          status: 'pending',
+          time: '12분 전',
+          result: '12/18(금) 14:00 예약 초안 등록 + 안내 메시지 작성 완료'
+        },
+        {
+          id: 't-3',
+          cat: 'etc',
+          agent: '미니미',
+          brand: 'dejour',
+          note: '이번 주 리카 왁스 매입 영수증 지출 정리',
+          attachName: '',
+          status: 'done',
+          time: '어제',
+          result: '고정 지출 항목 반영 및 문서함 저장 완료'
+        }
+      ]
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-anim');
+      void el.offsetWidth;
+      el.classList.add('toast-anim');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function renderQuickChips() {
+      const cfg = CAT_CONFIG[state.cat];
+      document.getElementById('send-btn-label').textContent = `${cfg.agent}에게 바로 업무 지시`;
+      const wrap = document.getElementById('quick-chips');
+      wrap.innerHTML = cfg.chips.map(c =>
+        `<button type="button" class="q-chip px-2.5 py-1 rounded-lg bg-[#F5F1EB] hover:bg-[#EAE3D9] text-[11px] font-medium text-[#544D46] transition" data-txt="${c}">+ ${c}</button>`
+      ).join('');
+      wrap.querySelectorAll('.q-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('dispatch-note');
+          inp.value = inp.value.trim() ? `${inp.value.trim()}, ${btn.dataset.txt}` : btn.dataset.txt;
+        });
+      });
+    }
+
+    function renderFeed() {
+      const pendingCount = state.tasks.filter(t => t.status === 'pending').length;
+      document.getElementById('pending-count').textContent = pendingCount;
+      const list = state.tasks.filter(t => state.filter === 'all' || t.status === state.filter);
+      const wrap = document.getElementById('task-feed');
+      if (list.length === 0) {
+        wrap.innerHTML = `<div class="bg-white rounded-2xl border border-[#EAE5DD] p-6 text-center text-xs text-[#8E857B]">해당 상태의 업무가 없습니다.</div>`;
+        return;
+      }
+      wrap.innerHTML = list.map(t => {
+        const cfg = CAT_CONFIG[t.cat];
+        const statusBadge = t.status === 'working'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF4E0] text-[#9A6300]">자동 배정 · 처리 중</span>`
+          : t.status === 'pending'
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCEEE8] text-[#9E553E]">승인 대기</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5EE] text-[#246A49]">반영 완료</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-[#EAE5DD] p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${cfg.badgeBg}">${t.agent} · ${cfg.label}</span>
+                <span class="text-[10px] text-[#948A80]">${t.time}</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="text-xs font-semibold text-[#1D1B19] leading-snug">${t.note}</div>
+            ${t.attachName ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F4EF] text-[11px] text-[#5C554E]"><i data-lucide="paperclip" class="w-3 h-3"></i><span>${t.attachName}</span></div>` : ''}
+            <div class="text-[11px] text-[#544D46] bg-[#FAF8F5] rounded-xl px-3 py-2 border border-[#EFEAE3]">${t.result}</div>
+            ${t.status === 'pending' ? `
+              <div class="flex items-center gap-2 pt-0.5">
+                <button type="button" data-action="approve" data-id="${t.id}" class="flex-1 py-2 rounded-xl bg-[#1D1B19] hover:bg-[#000000] text-white text-xs font-bold transition">승인 · 태블릿 반영</button>
+                <button type="button" data-action="revise" data-id="${t.id}" class="px-3 py-2 rounded-xl bg-[#F2EEE8] hover:bg-[#E7E0D7] text-[#4A443E] text-xs font-semibold transition">수정 요청</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function clearAttachment() {
+      state.attachName = '';
+      state.attachSrc = '';
+      document.getElementById('dispatch-file').value = '';
+      document.getElementById('attach-empty').classList.remove('hidden');
+      document.getElementById('attach-preview').classList.add('hidden');
+    }
+
+    // Category buttons
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.cat = btn.dataset.cat;
+        renderQuickChips();
+      });
+    });
+
+    // Brand switch
+    function setBrand(b) {
+      state.brand = b;
+      const isD = b === 'dejour';
+      document.getElementById('brand-dejour').className = isD
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-[#1D1B19] shadow-sm transition'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#6F6860] hover:text-[#1D1B19] transition';
+      document.getElementById('brand-yeongil').className = !isD
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-[#1D1B19] shadow-sm transition'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#6F6860] hover:text-[#1D1B19] transition';
+      const k = BRAND_KPI[b];
+      document.getElementById('kpi-booking').textContent = k.booking;
+      document.getElementById('kpi-sales').textContent = k.sales;
+      document.getElementById('kpi-expense').textContent = k.expense;
+      document.getElementById('kpi-docs').textContent = k.docs;
+      showToast(isD ? '드쥬르왁싱 오피스로 전환했습니다.' : '완도영일크레인 오피스로 전환했습니다.');
+    }
+    document.getElementById('brand-dejour').addEventListener('click', () => setBrand('dejour'));
+    document.getElementById('brand-yeongil').addEventListener('click', () => setBrand('yeongil'));
+
+    // File upload
+    document.getElementById('dispatch-file').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      state.attachName = f.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.attachSrc = ev.target.result;
+        document.getElementById('attach-thumb').src = state.attachSrc;
+        document.getElementById('attach-name').textContent = f.name;
+        document.getElementById('attach-empty').classList.add('hidden');
+        document.getElementById('attach-preview').classList.remove('hidden');
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById('btn-sample-attach').addEventListener('click', () => {
+      const cfg = CAT_CONFIG[state.cat];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="12" fill="#F2ECE6"/><text x="40" y="44" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#8A4732">${cfg.label}</text></svg>`;
+      state.attachName = cfg.sampleName;
+      state.attachSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      document.getElementById('attach-thumb').src = state.attachSrc;
+      document.getElementById('attach-name').textContent = cfg.sampleName;
+      document.getElementById('attach-empty').classList.add('hidden');
+      document.getElementById('attach-preview').classList.remove('hidden');
+      const inp = document.getElementById('dispatch-note');
+      if (!inp.value.trim()) inp.value = cfg.sampleText;
+      showToast(`${cfg.label} 샘플 이미지를 첨부했습니다.`);
+    });
+
+    document.getElementById('btn-clear-attach').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearAttachment();
+    });
+
+    // Send dispatch
+    document.getElementById('btn-send-dispatch').addEventListener('click', () => {
+      const cfg = CAT_CONFIG[state.cat];
+      const note = document.getElementById('dispatch-note').value.trim() || `${cfg.label} 자동 배정 업무 처리 요청`;
+      const newId = 't-' + Date.now();
+      state.tasks.unshift({
+        id: newId,
+        cat: state.cat,
+        agent: cfg.agent,
+        brand: state.brand,
+        note,
+        attachName: state.attachName,
+        status: 'working',
+        time: '방금',
+        result: `${cfg.agent}가 첨부 자료를 확인하고 작업을 시작했습니다...`
+      });
+      document.getElementById('dispatch-note').value = '';
+      clearAttachment();
+      renderFeed();
+      showToast(`${cfg.agent}에게 자동 배정되었습니다!`);
+
+      setTimeout(() => {
+        const target = state.tasks.find(x => x.id === newId);
+        if (target && target.status === 'working') {
+          target.status = 'pending';
+          target.result = cfg.autoResult;
+          renderFeed();
+          showToast(`${cfg.agent} 작업 완료! 승인해 주세요.`);
+        }
+      }, 1100);
+    });
+
+    // Filter chips
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.filter = btn.dataset.filter;
+        renderFeed();
+      });
+    });
+
+    // Task actions
+    document.getElementById('task-feed').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const t = state.tasks.find(x => x.id === btn.dataset.id);
+      if (!t) return;
+      if (btn.dataset.action === 'approve') {
+        t.status = 'done';
+        t.result = `대표원장님 승인 완료 · ${t.cat === 'image' || t.cat === 'video' ? '태블릿 스튜디오 반영 완료' : '오피스 기록 확정'}`;
+        renderFeed();
+        showToast('승인 완료! 태블릿 스튜디오·문서함에 반영되었습니다.');
+      } else if (btn.dataset.action === 'revise') {
+        openModal(`${t.agent}에게 수정 지시`, `<p class="text-[#6F6860]">원본 지시: <strong>${t.note}</strong></p>`, true, t.agent);
+      }
+    });
+
+    // Modal helpers
+    function openModal(title, html, withChat, agentName) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-chat-area').classList.toggle('hidden', !withChat);
+      state.activeDirectAgent = agentName || '';
+      document.getElementById('direct-chat-input').value = '';
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+    }
+
+    function closeModal() {
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
+    }
+
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    // Dashboard tiles
+    const DASH_DETAIL = {
+      booking: {
+        title: '오늘 예약 현황 (설탕이 관리)',
+        html: '<div class="space-y-1.5"><div class="p-2.5 rounded-xl bg-[#FAF8F5]">10:30 · 김*연 · 브라질리언 재방문 (확정)</div><div class="p-2.5 rounded-xl bg-[#FAF8F5]">14:00 · 박*지 · 임산부 왁싱 (설탕이 초안 대기)</div><div class="p-2.5 rounded-xl bg-[#FAF8F5]">16:30 · 이*훈 · 페이스 왁싱 (확정)</div></div>'
+      },
+      sales: {
+        title: '이번 달 매출 요약',
+        html: '<div class="space-y-1.5"><div class="p-2.5 rounded-xl bg-[#FAF8F5] flex justify-between"><span>시술 매출</span><strong>710만 원</strong></div><div class="p-2.5 rounded-xl bg-[#FAF8F5] flex justify-between"><span>제품·케어 판매</span><strong>130만 원</strong></div></div>'
+      },
+      expense: {
+        title: '이번 달 고정 지출',
+        html: '<div class="space-y-1.5"><div class="p-2.5 rounded-xl bg-[#FAF8F5] flex justify-between"><span>임대료·관리비</span><strong>135만 원</strong></div><div class="p-2.5 rounded-xl bg-[#FAF8F5] flex justify-between"><span>리카 왁스·소모품</span><strong>80만 원</strong></div></div>'
+      },
+      docs: {
+        title: '문서함 최근 항목',
+        html: '<div class="space-y-1.5"><div class="p-2.5 rounded-xl bg-[#FAF8F5]">2026-12 업무일지 및 배포 스킬 요약</div><div class="p-2.5 rounded-xl bg-[#FAF8F5]">완도영일크레인 12월 블로그 원고 모음</div></div>'
+      }
+    };
+
+    document.querySelectorAll('.dash-tile').forEach(tile => {
+      tile.addEventListener('click', () => {
+        const d = DASH_DETAIL[tile.dataset.dash];
+        if (d) openModal(d.title, d.html, false, '');
+      });
+    });
+
+    // Direct 1:1 agents
+    document.querySelectorAll('.direct-agent').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ag = btn.dataset.agent;
+        openModal(`${ag} · 1:1 긴급 직접 지시`, `<p class="text-[#6F6860]">단순 반복 업무는 상단 고정 카드로 자동 배정하고, 급하거나 예외적인 건만 여기서 ${ag}에게 직접 지시합니다.</p>`, true, ag);
+      });
+    });
+
+    document.getElementById('btn-send-direct').addEventListener('click', () => {
+      const txt = document.getElementById('direct-chat-input').value.trim();
+      if (!txt) return showToast('지시 내용을 입력해 주세요.');
+      const ag = state.activeDirectAgent || '미니미';
+      const catKey = ag === '설탕이' ? 'booking' : ag === '소금이' ? 'image' : ag === '후니훈' ? 'video' : 'etc';
+      state.tasks.unshift({
+        id: 't-' + Date.now(),
+        cat: catKey,
+        agent: ag,
+        brand: state.brand,
+        note: `[긴급 1:1] ${txt}`,
+        attachName: '',
+        status: 'pending',
+        time: '방금',
+        result: `${ag}가 긴급 지시를 최우선으로 접수했습니다.`
+      });
+      closeModal();
+      renderFeed();
+      showToast(`${ag}에게 1:1 긴급 지시를 보냈습니다.`);
+    });
+
+    // Init
+    if (window.lucide) lucide.createIcons();
+    renderQuickChips();
+    renderFeed();
+  </script>
+</body>
+</html>
