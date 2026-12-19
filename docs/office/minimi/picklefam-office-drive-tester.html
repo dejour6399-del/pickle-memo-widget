@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>피클이팸 오피스 · 드라이브 양방향 연동 검증기</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #FFF4F8;
+      color: #1F2937;
+      word-break: keep-all;
+    }
+    .card {
+      background: #FFFCFE;
+      border: 1px solid #F0D4E2;
+      border-radius: 16px;
+    }
+    .btn-primary {
+      background-color: #FFE4F0;
+      color: #C92A76;
+      border: 1px solid #FFB8D9;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:hover { background-color: #FFD1E5; }
+    .btn-sage {
+      background-color: #FF5FA8;
+      color: #FFFFFF;
+      transition: background-color 0.15s ease;
+    }
+    .btn-sage:hover { background-color: #E84A93; }
+    .btn-outline {
+      background-color: #FFFCFE;
+      color: #1F2937;
+      border: 1px solid #F0D4E2;
+      transition: background-color 0.15s ease;
+    }
+    .btn-outline:hover { background-color: #FFF0F6; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 12px;
+      border-radius: 9999px;
+      border: 1px solid #F0D4E2;
+      background: #FFF7FB;
+      color: #6B7280;
+    }
+    .pill-link {
+      border-color: #FFB8D9;
+      background: #FFF0F6;
+      color: #C92A76;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      max-width: 360px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #DB2777;
+      color: #FFFFFF;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .graph-node {
+      cursor: pointer;
+      transition: r 0.15s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Header -->
+    <header class="card p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-gray-300" id="statusDot"></span>
+          <h1 class="text-lg font-bold tracking-tight">피클이팸 오피스 · 드라이브 양방향 연동 검증기</h1>
+        </div>
+        <p class="text-sm text-gray-500 mt-1">구글 드라이브 저장 · 조회 · 수정 · 휴지통 삭제 · 미니 뇌지도 · 비밀번호 변경을 바로 검증합니다.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnPing" class="btn-sage px-4 py-2 rounded-xl text-sm font-medium">1. 연결 테스트</button>
+        <button id="btnLoadNotes" class="btn-primary px-4 py-2 rounded-xl text-sm font-medium">2. 노트 불러오기</button>
+      </div>
+    </header>
+
+    <!-- Connection Settings -->
+    <section class="card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold">연동 주소 및 비밀번호</h2>
+          <span id="tempBadge" class="text-xs px-2 py-0.5 rounded-full bg-[#FFF0F6] text-[#C92A76] border border-[#FFD1E5]">연결 대기</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="statusText" class="text-xs text-gray-500">비밀번호를 입력하고 연결 테스트를 눌러 주세요</span>
+          <button id="btnOpenPwModal" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap">비밀번호 변경</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="md:col-span-2">
+          <label for="inputUrl" class="block text-xs text-gray-500 mb-1">Google Apps Script 웹 앱 URL</label>
+          <input id="inputUrl" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-[#F0D4E2] bg-[#FFF7FB] focus:bg-white focus:outline-none focus:border-[#FF5FA8]" value="https://script.google.com/macros/s/AKfycbxT5HnZEleJsrx839t4a0wOHAsl7x308Xq-cS7Uvn3Wr2w1s2RJSd-ETgNZRfJ7JLkL9g/exec" />
+        </div>
+        <div>
+          <label for="inputToken" class="block text-xs text-gray-500 mb-1">현재 비밀번호</label>
+          <input id="inputToken" type="password" value="" autocomplete="off" placeholder="비밀번호를 입력하세요" class="w-full px-3 py-2 text-xs rounded-lg border border-[#F0D4E2] bg-[#FFF7FB] focus:bg-white focus:outline-none focus:border-[#FF5FA8]" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Left (Notes + Filters + Save), Right (Brain Map + Detail Editor) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left Column: Filter + Note List + Quick Create -->
+      <div class="lg:col-span-5 space-y-4">
+        <!-- Filter & Search -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">드라이브 노트 목록 <span id="noteCount" class="text-xs font-normal text-gray-400">(0건)</span></h2>
+            <div class="flex flex-wrap gap-1" id="filterGroup">
+              <button data-mode="days" data-val="7" class="filter-btn btn-outline px-2.5 py-1 rounded-lg text-xs">7일</button>
+              <button data-mode="days" data-val="30" class="filter-btn btn-primary px-2.5 py-1 rounded-lg text-xs">30일</button>
+              <button data-mode="days" data-val="0" class="filter-btn btn-outline px-2.5 py-1 rounded-lg text-xs">전체</button>
+              <button data-mode="folder" data-val="Agents" class="filter-btn btn-outline px-2.5 py-1 rounded-lg text-xs">Agents 명부</button>
+            </div>
+          </div>
+          <input id="searchInput" type="text" placeholder="제목, 본문, #태그, [[링크]] 실시간 검색..." class="w-full px-3 py-2 text-xs rounded-lg border border-[#F0D4E2] focus:outline-none focus:border-[#FF5FA8]" />
+          <div id="noteList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <div class="text-xs text-gray-400 text-center py-8 border border-dashed border-[#F0D4E2] rounded-xl">
+              상단의 <strong>2. 노트 불러오기</strong>를 누르면 구글 드라이브 파일이 여기에 표시됩니다.
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick New Note Save -->
+        <div class="card p-4 space-y-3">
+          <h2 class="text-sm font-semibold">새 테스트 노트 저장 (YYYY-MM 자동 저장)</h2>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="newTitle" type="text" placeholder="파일명 (예: 2026-12-12_테스트)" class="col-span-2 px-3 py-2 text-xs rounded-lg border border-[#F0D4E2] focus:outline-none focus:border-[#FF5FA8]" />
+            <input id="newFolder" type="text" value="2026-12" placeholder="폴더명" class="px-3 py-2 text-xs rounded-lg border border-[#F0D4E2] focus:outline-none focus:border-[#FF5FA8]" />
+          </div>
+          <textarea id="newContent" rows="4" placeholder="내용 입력 (예: [[피클이팸 오피스]] 연동 테스트 성공 #테스트 #드쥬르)" class="w-full px-3 py-2 text-xs rounded-lg border border-[#F0D4E2] focus:outline-none focus:border-[#FF5FA8]"></textarea>
+          <button id="btnSaveNew" class="btn-sage w-full py-2 rounded-xl text-xs font-medium">구글 드라이브에 새 .md 저장</button>
+        </div>
+      </div>
+
+      <!-- Right Column: Mini Brain Map + Selected Note Editor -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Mini Brain Map -->
+        <div class="card p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">미니 뇌지도 미리보기 (노트 · [[링크]] · #태그 연결)</h2>
+            <span class="text-[11px] text-gray-400">점을 클릭하면 아래 편집기에 열립니다</span>
+          </div>
+          <div class="w-full h-64 rounded-xl bg-[#FFF7FB] border border-[#FBEAF1] overflow-hidden relative">
+            <svg id="brainSvg" class="w-full h-full" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet">
+              <text x="320" y="135" text-anchor="middle" fill="#9CA3AF" font-size="12">노트를 불러오면 연결 그래프가 자동으로 그려집니다.</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Note Detail Editor (Update / Trash) -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">선택한 노트 보기 · 수정 · 휴지통 삭제</h2>
+            <a id="openDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs text-[#D9468F] underline">구글 드라이브에서 열기</a>
+          </div>
+          <div id="editorEmpty" class="text-xs text-gray-400 text-center py-8 border border-dashed border-[#F0D4E2] rounded-xl">
+            왼쪽 목록이나 뇌지도에서 노트를 클릭하면 여기서 바로 내용을 수정하거나 휴지통으로 삭제할 수 있습니다.
+          </div>
+          <div id="editorForm" class="hidden space-y-3">
+            <div class="flex flex-wrap gap-2 items-center">
+              <input id="editTitle" type="text" class="flex-1 px-3 py-2 text-xs font-medium rounded-lg border border-[#F0D4E2] focus:outline-none focus:border-[#FF5FA8]" />
+              <span id="editFolderBadge" class="pill">2026-12</span>
+            </div>
+            <div id="editMetaPills" class="flex flex-wrap gap-1.5"></div>
+            <textarea id="editContent" rows="8" class="w-full px-3 py-2 text-xs leading-relaxed rounded-lg border border-[#F0D4E2] font-mono focus:outline-none focus:border-emerald-600"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <button id="btnTrashNote" class="px-3 py-2 rounded-xl text-xs font-medium border border-red-200 text-red-600 bg-red-50 hover:bg-red-100">휴지통으로 이동</button>
+              <button id="btnUpdateNote" class="btn-primary px-5 py-2 rounded-xl text-xs font-medium">수정 내용 드라이브에 저장</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Password Change Modal -->
+  <div id="pwModal" class="fixed inset-0 bg-black/30 hidden items-center justify-center z-50 p-4">
+    <div class="card max-w-sm w-full p-5 space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-sm font-bold">비밀번호 변경</h3>
+        <p class="text-xs text-gray-500 leading-relaxed">현재 비밀번호가 입력된 상태에서 새 비밀번호를 저장하면 구글 스크립트 속성에 즉시 반영됩니다.</p>
+      </div>
+      <input id="inputNewToken" type="password" autocomplete="off" placeholder="새 비밀번호 (4자 이상)" class="w-full px-3 py-2 text-xs rounded-lg border border-[#F0D4E2] bg-[#FFF7FB] focus:bg-white focus:outline-none focus:border-[#FF5FA8]" />
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelPw" class="btn-outline px-4 py-2 rounded-lg text-xs">취소</button>
+        <button id="btnChangeToken" class="btn-sage px-4 py-2 rounded-lg text-xs font-medium">변경 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal for Trash -->
+  <div id="trashModal" class="fixed inset-0 bg-black/30 hidden items-center justify-center z-50 p-4">
+    <div class="card max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-sm font-bold">노트를 휴지통으로 옮길까요?</h3>
+      <p id="trashModalText" class="text-xs text-gray-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelTrash" class="btn-outline px-4 py-2 rounded-lg text-xs">취소</button>
+        <button id="btnConfirmTrash" class="px-4 py-2 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700">휴지통 이동</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      items: [],
+      filtered: [],
+      selectedId: null,
+      filterMode: 'days',
+      filterVal: '30'
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg, isError = false) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.style.backgroundColor = isError ? '#E11D48' : '#DB2777';
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function setStatus(ok, text) {
+      el('statusDot').className = 'inline-block w-2.5 h-2.5 rounded-full ' + (ok ? 'bg-[#FF5FA8]' : 'bg-red-500');
+      el('statusText').textContent = text;
+    }
+
+    function getEndpoint() {
+      return el('inputUrl').value.trim();
+    }
+
+    function getToken() {
+      return el('inputToken').value.trim();
+    }
+
+    async function apiGet(params) {
+      const url = new URL(getEndpoint());
+      Object.entries({ ...params, token: getToken() }).forEach(([k, v]) => {
+        if (v !== '' && v !== undefined && v !== null) url.searchParams.set(k, String(v));
+      });
+      const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '요청에 실패했습니다.');
+      return data;
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(getEndpoint(), {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, token: getToken() })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '저장에 실패했습니다.');
+      return data;
+    }
+
+    async function runPing() {
+      try {
+        setStatus(false, '연결 확인 중...');
+        const data = await apiGet({ action: 'ping' });
+        setStatus(true, `${data.message} (폴더: ${data.rootName})`);
+        const badge = el('tempBadge');
+        if (data.isTempSecret === false) {
+          badge.textContent = '개인 비밀번호 적용됨';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full bg-[#FFE4F0] text-[#C92A76] border border-[#FFB8D9]';
+        } else {
+          badge.textContent = '임시 키 사용 중';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full bg-[#FFF0F6] text-[#C92A76] border border-[#FFD1E5]';
+        }
+        showToast('구글 드라이브 연결이 정상 확인되었습니다.');
+      } catch (err) {
+        setStatus(false, '연결 실패: ' + err.message);
+        showToast('연결 실패: ' + err.message, true);
+      }
+    }
+
+    async function loadNotes() {
+      try {
+        const params = { action: 'list' };
+        if (state.filterMode === 'folder') {
+          params.folder = state.filterVal;
+          params.days = 0;
+        } else {
+          params.days = state.filterVal;
+        }
+        const data = await apiGet(params);
+        state.items = data.items || [];
+        applySearch();
+        setStatus(true, `드라이브에서 ${state.items.length}건 불러옴`);
+        showToast(`${state.items.length}개의 파일을 불러왔습니다.`);
+      } catch (err) {
+        showToast('불러오기 실패: ' + err.message, true);
+      }
+    }
+
+    function applySearch() {
+      const q = el('searchInput').value.trim().toLowerCase();
+      state.filtered = state.items.filter((item) => {
+        if (!q) return true;
+        const hay = [item.title, item.content, item.folder, ...(item.tags || []), ...(item.links || [])].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+      el('noteCount').textContent = `(${state.filtered.length}건)`;
+      renderNoteList();
+      renderBrainMap();
+    }
+
+    function renderNoteList() {
+      const box = el('noteList');
+      if (!state.filtered.length) {
+        box.innerHTML = '<div class="text-xs text-gray-400 text-center py-8 border border-dashed border-[#F0D4E2] rounded-xl">조건에 맞는 파일이 없습니다.</div>';
+        return;
+      }
+      box.innerHTML = state.filtered.map((item) => {
+        const active = item.fileId === state.selectedId ? 'border-[#FF5FA8] bg-[#FFF0F6]' : 'border-[#F0D4E2] hover:bg-[#FFF7FB]';
+        const dateStr = (item.updatedAt || '').slice(0, 10);
+        const pills = [
+          ...(item.links || []).slice(0, 2).map((l) => `<span class="pill pill-link">[[${escapeHtml(l)}]]</span>`),
+          ...(item.tags || []).slice(0, 3).map((t) => `<span class="pill">#${escapeHtml(t)}</span>`)
+        ].join(' ');
+        return `
+          <div data-id="${escapeHtml(item.fileId)}" class="note-item cursor-pointer p-3 rounded-xl border ${active} transition">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold truncate">${escapeHtml(item.title)}</div>
+              <span class="text-[11px] text-gray-400 shrink-0">${escapeHtml(item.folder)} · ${dateStr}</span>
+            </div>
+            ${pills ? `<div class="flex flex-wrap gap-1 mt-1.5">${pills}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.note-item').forEach((node) => {
+        node.addEventListener('click', () => selectNote(node.getAttribute('data-id')));
+      });
+    }
+
+    function selectNote(fileId) {
+      const item = state.items.find((x) => x.fileId === fileId);
+      if (!item) return;
+      state.selectedId = fileId;
+      el('editorEmpty').classList.add('hidden');
+      el('editorForm').classList.remove('hidden');
+      el('editTitle').value = item.title;
+      el('editFolderBadge').textContent = item.folder;
+      el('editContent').value = item.content || '';
+      const link = el('openDriveLink');
+      link.href = item.url || '#';
+      link.classList.toggle('hidden', !item.url);
+
+      const meta = [
+        ...(item.links || []).map((l) => `<span class="pill pill-link">[[${escapeHtml(l)}]]</span>`),
+        ...(item.tags || []).map((t) => `<span class="pill">#${escapeHtml(t)}</span>`)
+      ].join('');
+      el('editMetaPills').innerHTML = meta || '<span class="text-[11px] text-gray-400">추출된 태그·링크 없음</span>';
+      renderNoteList();
+      renderBrainMap();
+    }
+
+    function renderBrainMap() {
+      const svg = el('brainSvg');
+      if (!state.filtered.length) {
+        svg.innerHTML = '<text x="320" y="135" text-anchor="middle" fill="#9CA3AF" font-size="12">표시할 노트가 없습니다.</text>';
+        return;
+      }
+
+      const nodes = [];
+      const edges = [];
+      const conceptMap = {};
+      const cx = 320, cy = 130;
+
+      state.filtered.slice(0, 12).forEach((item, idx, arr) => {
+        const angle = (idx / Math.max(arr.length, 1)) * Math.PI * 2 - Math.PI / 2;
+        const r = arr.length === 1 ? 0 : 62;
+        const nx = cx + Math.cos(angle) * r;
+        const ny = cy + Math.sin(angle) * r;
+        nodes.push({ id: item.fileId, label: item.title.replace(/\.md$/, '').slice(0, 14), x: nx, y: ny, kind: 'note' });
+
+        const refs = [
+          ...(item.links || []).slice(0, 4).map((l) => ({ key: 'L:' + l, label: l.slice(0, 10), kind: 'link' })),
+          ...(item.tags || []).slice(0, 3).map((t) => ({ key: 'T:' + t, label: '#' + t.slice(0, 10), kind: 'tag' }))
+        ];
+        refs.forEach((ref) => {
+          if (!conceptMap[ref.key]) conceptMap[ref.key] = { ...ref, noteIds: [] };
+          conceptMap[ref.key].noteIds.push(item.fileId);
+        });
+      });
+
+      const concepts = Object.values(conceptMap).slice(0, 16);
+      concepts.forEach((c, idx) => {
+        const angle = (idx / Math.max(concepts.length, 1)) * Math.PI * 2;
+        const rx = 225, ry = 100;
+        const x = cx + Math.cos(angle) * rx;
+        const y = cy + Math.sin(angle) * ry;
+        nodes.push({ id: c.key, label: c.label, x, y, kind: c.kind });
+        c.noteIds.forEach((nid) => edges.push({ from: nid, to: c.key }));
+      });
+
+      const nodeById = Object.fromEntries(nodes.map((n) => [n.id, n]));
+      const linesHtml = edges.map((e) => {
+        const a = nodeById[e.from], b = nodeById[e.to];
+        if (!a || !b) return '';
+        const hi = e.from === state.selectedId;
+        return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${hi ? '#FF5FA8' : '#F0D4E2'}" stroke-width="${hi ? 1.8 : 1}" />`;
+      }).join('');
+
+      const nodesHtml = nodes.map((n) => {
+        const isSel = n.id === state.selectedId;
+        const fill = n.kind === 'note' ? (isSel ? '#DB2777' : '#FF85BD') : (n.kind === 'link' ? '#FFF0F6' : '#FFF7FB');
+        const stroke = n.kind === 'note' ? '#FFFFFF' : (n.kind === 'link' ? '#FF5FA8' : '#D8A7BE');
+        const r = n.kind === 'note' ? (isSel ? 11 : 8) : 5.5;
+        return `
+          <g class="graph-node" data-kind="${n.kind}" data-id="${escapeHtml(n.id)}">
+            <circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+            <text x="${n.x}" y="${n.y + r + 12}" text-anchor="middle" fill="#374151" font-size="10">${escapeHtml(n.label)}</text>
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = linesHtml + nodesHtml;
+      svg.querySelectorAll('.graph-node').forEach((g) => {
+        g.addEventListener('click', () => {
+          const kind = g.getAttribute('data-kind');
+          const id = g.getAttribute('data-id');
+          if (kind === 'note') {
+            selectNote(id);
+          } else {
+            const term = id.replace(/^[LT]:/, '');
+            el('searchInput').value = term;
+            applySearch();
+          }
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Event bindings
+    el('btnPing').addEventListener('click', runPing);
+    el('btnLoadNotes').addEventListener('click', loadNotes);
+    el('searchInput').addEventListener('input', applySearch);
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filterMode = btn.getAttribute('data-mode');
+        state.filterVal = btn.getAttribute('data-val');
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.className = 'filter-btn ' + (b === btn ? 'btn-primary' : 'btn-outline') + ' px-2.5 py-1 rounded-lg text-xs';
+        });
+        loadNotes();
+      });
+    });
+
+    el('btnSaveNew').addEventListener('click', async () => {
+      const title = el('newTitle').value.trim();
+      const folder = el('newFolder').value.trim() || '2026-12';
+      const content = el('newContent').value;
+      if (!title) {
+        showToast('파일명을 입력해 주세요.', true);
+        return;
+      }
+      try {
+        const res = await apiPost({ action: 'save', title, folder, content });
+        el('newTitle').value = '';
+        el('newContent').value = '';
+        showToast(`저장 완료: ${res.title}`);
+        await loadNotes();
+        if (res.fileId) selectNote(res.fileId);
+      } catch (err) {
+        showToast('저장 실패: ' + err.message, true);
+      }
+    });
+
+    el('btnUpdateNote').addEventListener('click', async () => {
+      if (!state.selectedId) return;
+      try {
+        await apiPost({
+          action: 'update',
+          fileId: state.selectedId,
+          title: el('editTitle').value.trim(),
+          content: el('editContent').value
+        });
+        showToast('수정 내용이 구글 드라이브에 반영되었습니다.');
+        await loadNotes();
+        selectNote(state.selectedId);
+      } catch (err) {
+        showToast('수정 실패: ' + err.message, true);
+      }
+    });
+
+    el('btnTrashNote').addEventListener('click', () => {
+      if (!state.selectedId) return;
+      el('trashModalText').textContent = `"${el('editTitle').value}" 파일을 구글 드라이브 휴지통으로 이동합니다. 필요하면 드라이브 휴지통에서 복구할 수 있습니다.`;
+      el('trashModal').classList.remove('hidden');
+      el('trashModal').classList.add('flex');
+    });
+
+    el('btnCancelTrash').addEventListener('click', () => {
+      el('trashModal').classList.add('hidden');
+      el('trashModal').classList.remove('flex');
+    });
+
+    el('btnConfirmTrash').addEventListener('click', async () => {
+      if (!state.selectedId) return;
+      try {
+        await apiPost({ action: 'trash', fileId: state.selectedId });
+        el('trashModal').classList.add('hidden');
+        el('trashModal').classList.remove('flex');
+        state.selectedId = null;
+        el('editorForm').classList.add('hidden');
+        el('editorEmpty').classList.remove('hidden');
+        showToast('파일을 구글 드라이브 휴지통으로 옮겼습니다.');
+        await loadNotes();
+      } catch (err) {
+        showToast('삭제 실패: ' + err.message, true);
+      }
+    });
+
+    el('btnOpenPwModal').addEventListener('click', () => {
+      el('inputNewToken').value = '';
+      el('pwModal').classList.remove('hidden');
+      el('pwModal').classList.add('flex');
+      el('inputNewToken').focus();
+    });
+
+    el('btnCancelPw').addEventListener('click', () => {
+      el('pwModal').classList.add('hidden');
+      el('pwModal').classList.remove('flex');
+    });
+
+    el('btnChangeToken').addEventListener('click', async () => {
+      const next = el('inputNewToken').value.trim();
+      if (next.length < 4) {
+        showToast('새 비밀번호는 4자 이상 입력해 주세요.', true);
+        return;
+      }
+      try {
+        await apiPost({ action: 'change_token', newToken: next });
+        el('inputToken').value = next;
+        el('inputNewToken').value = '';
+        el('pwModal').classList.add('hidden');
+        el('pwModal').classList.remove('flex');
+        const badge = el('tempBadge');
+        badge.textContent = '개인 비밀번호 적용됨';
+        badge.className = 'text-xs px-2 py-0.5 rounded-full bg-[#FFE4F0] text-[#C92A76] border border-[#FFB8D9]';
+        showToast('비밀번호가 변경되었습니다. 이제 새 비밀번호로만 접속됩니다.');
+      } catch (err) {
+        showToast('비밀번호 변경 실패: ' + err.message, true);
+      }
+    });
+
+    // Save URL in localStorage for convenience
+    try {
+      const savedUrl = localStorage.getItem('pko_gas_url');
+      if (savedUrl) el('inputUrl').value = savedUrl;
+      el('inputUrl').addEventListener('change', () => {
+        try { localStorage.setItem('pko_gas_url', el('inputUrl').value.trim()); } catch (_) {}
+      });
+    } catch (_) {}
+  </script>
+</body>
+</html>

@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ko" data-eye-theme="soft">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>슈퍼팀 — 모듈형 AI 워크스페이스</title>
+  <style>
+    :root {
+      --bg-canvas: #EEEDF3;
+      --bg-rail: #F4F2F8;
+      --bg-side: #F6F5F9;
+      --bg-head: #F6F5F9;
+      --bg-card: #F8F7FB;
+      --bg-surface: #FFFFFF;
+      --bg-hover: #F1EAFA;
+      --border: #E4DBF0;
+      --border-soft: #EFEAF7;
+      --text-main: #251F30;
+      --text-sub: #5E546E;
+      --text-muted: #7B708A;
+      --accent: #8B62C4;
+      --accent-hover: #7449B0;
+      --accent-soft: #F1EAFA;
+      --accent-border: #DCCBF2;
+      --danger: #DC2626;
+      --shadow: 0 8px 24px rgba(37, 31, 48, 0.08);
+    }
+    html[data-eye-theme="origin"] {
+      --bg-canvas: #F5F6F5;
+      --bg-rail: #FAF7FE;
+      --bg-side: #FFFFFF;
+      --bg-head: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-surface: #FFFFFF;
+      --border: #E8E1F2;
+    }
+    html[data-eye-theme="dark"] {
+      --bg-canvas: #14131A;
+      --bg-rail: #191822;
+      --bg-side: #1B1A24;
+      --bg-head: #1E1C28;
+      --bg-card: #22202D;
+      --bg-surface: #272534;
+      --bg-hover: #2E2642;
+      --border: #332E45;
+      --border-soft: #2B283A;
+      --text-main: #ECEAF2;
+      --text-sub: #B7B0C6;
+      --text-muted: #8E86A1;
+      --accent: #A580DE;
+      --accent-hover: #B898EA;
+      --accent-soft: #2E2642;
+      --accent-border: #483B68;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg-canvas); color: var(--text-main); font-size: 13px;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+
+    .app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+    /* 1) Icon Rail (Exact D FLOW OFFICE proportions) */
+    .rail {
+      width: 56px; flex-shrink: 0; background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 12px 0; gap: 6px;
+    }
+    .rail-btn {
+      width: 36px; height: 36px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); position: relative; transition: all .14s;
+    }
+    .rail-btn:hover { background: var(--bg-hover); color: var(--accent); }
+    .rail-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .rail-btn svg { width: 18px; height: 18px; }
+    .rail-badge {
+      position: absolute; top: 2px; right: 2px; min-width: 15px; height: 15px;
+      padding: 0 4px; border-radius: 99px; background: var(--accent); color: #fff;
+      font-size: 9.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .rail-spacer { flex: 1; }
+    .rail-avatar {
+      width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+      border: 1.5px solid var(--accent-border); background: var(--bg-surface);
+    }
+    .rail-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* 2) Sub Sidebar */
+    .sidebar {
+      width: 224px; flex-shrink: 0; background: var(--bg-side);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .side-head {
+      height: 52px; padding: 0 14px; border-bottom: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .side-title { font-size: 14.5px; font-weight: 700; color: var(--text-main); letter-spacing: -0.02em; }
+    .side-body { flex: 1; overflow-y: auto; padding: 10px 9px; }
+    .side-sec {
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      padding: 8px 8px 4px;
+    }
+    .side-item {
+      width: 100%; text-align: left; padding: 7px 10px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      color: var(--text-sub); font-size: 13px; margin-bottom: 2px; transition: background .12s;
+    }
+    .side-item:hover { background: var(--bg-hover); color: var(--text-main); }
+    .side-item.active { background: var(--accent-soft); color: var(--text-main); font-weight: 600; }
+    .side-cnt { font-size: 11px; color: var(--text-muted); }
+    .side-item.active .side-cnt { color: var(--accent); font-weight: 700; }
+    .room-row {
+      width: 100%; text-align: left; padding: 7px 8px; border-radius: 9px;
+      display: flex; align-items: center; gap: 9px; margin-bottom: 2px;
+      color: var(--text-sub); transition: background .12s;
+    }
+    .room-row:hover { background: var(--bg-hover); }
+    .room-row.active { background: var(--accent-soft); color: var(--text-main); font-weight: 600; }
+    .av-sm {
+      width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--bg-surface);
+    }
+    .av-xs {
+      width: 18px; height: 18px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      border: 1px solid var(--border); display: inline-flex; background: var(--bg-surface);
+    }
+    .av-sm img, .av-xs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ws-item {
+      width: 100%; text-align: left; padding: 6.5px 9px; border-radius: 8px;
+      display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-sub);
+    }
+    .ws-item:hover { background: var(--bg-hover); color: var(--accent); }
+    .ws-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+    /* 3) Main Area */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      height: 52px; padding: 0 20px; background: var(--bg-head);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .top-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .head-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .tabs { display: flex; align-items: center; gap: 2px; }
+    .tab-btn {
+      padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      color: var(--text-muted); transition: all .12s;
+    }
+    .tab-btn:hover { color: var(--text-main); background: var(--bg-hover); }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-main);
+      display: inline-flex; align-items: center; gap: 5px; transition: all .12s;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--accent-border); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    .btn-sm { padding: 4px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn-danger { color: var(--danger); border-color: rgba(220, 38, 38, 0.28); }
+    .btn-danger:hover { background: rgba(220, 38, 38, 0.08); color: var(--danger); }
+
+    .canvas-scroll {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 68px;
+      background: var(--bg-canvas);
+    }
+    .board-wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Toolbar */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dd-wrap { position: relative; }
+    .dd-menu {
+      position: absolute; top: calc(100% + 6px); left: 0; width: 216px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow); padding: 6px; z-index: 35;
+    }
+    .dd-opt {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; color: var(--text-main);
+    }
+    .dd-opt:hover { background: var(--bg-hover); }
+    .dd-opt.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .dd-sep { height: 1px; background: var(--border-soft); margin: 6px 4px; }
+    .seg-group {
+      display: inline-flex; padding: 2px; border-radius: 11px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+    }
+    .seg-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px;
+    }
+    .seg-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    /* Real D FLOW OFFICE Task Section Cards */
+    .sec-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 20px;
+    }
+    .sec-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .sec-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+    .sec-count {
+      padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .t-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 9px 10px; margin: 0 -10px; border-radius: 11px;
+      border-top: 1px solid var(--border-soft); transition: background .12s;
+    }
+    .t-row:first-child { border-top: none; }
+    .t-row:hover { background: var(--bg-hover); }
+    .t-title { font-size: 13.5px; font-weight: 600; color: var(--text-main); }
+    .t-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .pill-status {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: 99px; font-size: 11px; font-weight: 600;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+    }
+    .dot-grid-working {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px;
+    }
+    .agent-work-card {
+      border: 1.5px dashed var(--accent-border); border-radius: 13px;
+      padding: 12px 14px; background: var(--bg-surface);
+    }
+    .agent-work-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .agent-work-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+
+    /* CS 3-Column Studio */
+    .cs-shell { max-width: 1220px; margin: 0 auto; }
+    .cs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
+    .cs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1120px) { .cs-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .cs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .cs-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; text-align: left; display: flex; flex-direction: column; gap: 7px;
+      transition: all .12s;
+    }
+    .cs-card:hover { border-color: var(--accent); }
+    .cs-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); background: var(--bg-surface); }
+    .cs-inspector {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 15px; position: sticky; top: 0;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+    .chip {
+      padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-sub);
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .lbl { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin: 9px 0 4px; }
+    .inp, .txt, .sel {
+      width: 100%; padding: 7px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-surface); font-size: 12.5px; outline: none;
+    }
+    .inp:focus, .txt:focus, .sel:focus { border-color: var(--accent); }
+    .txt { min-height: 92px; resize: vertical; line-height: 1.5; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(20, 16, 30, 0.45);
+      backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center;
+      z-index: 90; padding: 16px;
+    }
+    .modal-bg.hidden { display: none; }
+    .modal-box {
+      width: 100%; max-width: 520px; background: var(--bg-surface);
+      border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px;
+    }
+    .modal-body { padding: 14px 16px; max-height: 70vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 16px; border-top: 1px solid var(--border-soft);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .opt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .opt-btn {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card); text-align: left; font-size: 12px; display: flex; align-items: center; gap: 7px;
+    }
+    .opt-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+    #eye-pill {
+      position: fixed; right: 16px; bottom: 14px; z-index: 60;
+      padding: 7px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      background: var(--bg-surface); border: 1px solid var(--accent-border);
+      color: var(--accent); box-shadow: var(--shadow);
+    }
+    #toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      background: #251F30; color: #fff; padding: 8px 14px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; z-index: 120; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="rail" id="rail"></nav>
+    <aside class="sidebar">
+      <div class="side-head">
+        <span class="side-title" id="side-title">업무</span>
+      </div>
+      <div class="side-body" id="side-body"></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left">
+          <span class="head-title" id="head-title">작업</span>
+          <div class="tabs" id="top-tabs"></div>
+        </div>
+        <div class="top-right" id="top-actions"></div>
+      </header>
+      <section class="canvas-scroll" id="workspace"></section>
+    </main>
+  </div>
+
+  <!-- 워크스페이스 업무지시 모달 -->
+  <div id="dispatch-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>워크스페이스 업무 지시</span>
+        <button id="dm-close" class="btn btn-sm">닫기</button>
+      </div>
+      <div class="modal-body">
+        <label class="lbl">워크스페이스</label>
+        <div class="opt-grid" id="dm-ws-grid"></div>
+        <label class="lbl">담당 에이전트</label>
+        <div class="opt-grid" id="dm-ag-grid"></div>
+        <label class="lbl">지시 제목</label>
+        <input id="dm-title" class="inp" placeholder="예: 턱수염 2주 전 안내 캐러셀 초안 제작" />
+        <label class="lbl">상세 요청 내용</label>
+        <textarea id="dm-body" class="txt" placeholder="에이전트에게 전달할 지시 사항을 입력하세요."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="dm-cancel" class="btn">취소</button>
+        <button id="dm-submit" class="btn btn-primary">업무 지시 보내기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삼성노트 가져오기 모달 -->
+  <div id="note-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>삼성 노트 원문 가져오기</span>
+        <button id="nm-close" class="btn btn-sm">닫기</button>
+      </div>
+      <div class="modal-body">
+        <label class="lbl">단계 분류</label>
+        <select id="nm-cat" class="sel">
+          <option value="deposit">① 예약금</option>
+          <option value="confirm">② 예약확정</option>
+          <option value="prep">③ 왁싱 전 주의</option>
+          <option value="after">④ 시술 후 관리</option>
+          <option value="review">⑤ 소개·리뷰</option>
+          <option value="store">⑥ 도매·스토어</option>
+        </select>
+        <label class="lbl">안내 제목</label>
+        <input id="nm-title" class="inp" placeholder="예: 브라질리언 시술 후 48시간 주의 안내" />
+        <label class="lbl">삼성 노트 원문 붙여넣기</label>
+        <textarea id="nm-body" class="txt" placeholder="삼성 노트에 적어둔 기존 CS 문구를 그대로 붙여넣으세요."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="nm-cancel" class="btn">취소</button>
+        <button id="nm-save" class="btn btn-primary">CS 카드로 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="eye-pill" type="button">화면 톤: 눈편한 소프트</button>
+  <div id="toast"></div>
+
+  <script>
+    const AVATARS = {"minimiImg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCABGAEgDASIAAhEBAxEB/8QAHAAAAgEFAQAAAAAAAAAAAAAAAAQFAQIDBgcI/8QALRAAAgEDAgQFBAIDAAAAAAAAAQIDAAQRBSESMUFRBhNhcZEUIiMyB1JCgfD/xAAZAQADAQEBAAAAAAAAAAAAAAAAAQIEAwX/xAAeEQACAwACAwEAAAAAAAAAAAAAAQIDEQQxEiFBFP/aAAwDAQACEQMRAD8A9FAVXFVFV99qBlhQGkbi6hiYqBxsO3SrtTv1t4OFG+5tsjoKg1mz2BqWzNbd4vESP1ZG5hGPessMsE7cI+1/6moszcP2sQWPrypaabgfiU4ZeopacVyJLs2YQAdKyqmKX0++iubOORnUMRuCcb06AOm9UjcmmtRQCiq0UxlHdY42djhVGTWvz6lJdSZBKp0FO+IZjDo7sO4B9q1i3vQACPuHp29KlsxcmxpqKJK4fiXcf7qKOpRCbyVkAcchmrNY1NrfS5p4fuEaFznngDNedIfHEyTRSiFDqJvRcG74m8wqdvK7cGOlIzQrdutPo9JtIUj42VgO+ME0jDqEdxfeSsgJH7gHlVmv6kdO8H3d8uC8Vuzr1wcVwXQvGc9tqujLHbRLdLdH6i5BbzbgOQCr74IGdqWChU5ptPo9NqfLjVVGBjkaastSa1lCO3FETvk8qjXlZYFIJBbck1GXN80bcJUjJA9T/wBimELHF+jouQRkbg0UtYuWsoeL9uAZ+KKs9cU1aNbixkhf9WXHtWh2VvcR3roQfKU8x0PcV0C8TijNaq8qLM0anBUnbvUMxctLE/oXtst3YPAQpEilWx2NcB0z+HNeHjZI7mDGmRTCQ3HEMOgOQAOeeQ+a9DxTwoOIc+oJq2TUogoIxilpkjY4bj7FNX0pL/QbixcAJNC0RPoRiuEeEv4m8QQeOoPr7cJY2cokMwbKuAcjh99vau9rfJJIN89hTAu14QEK5O+/ajQjY4ppfTHczx28YU4yNt6i8LNfI7gkA596kZJkbPGgIzy71b+GaRUVQGzmgqrHNabVYScUS0Vj09eGJaKs9camGYzXPdZD22oOQCQTn2rorjiQ1pvifTJn/Nb7OPg0pHG2pWRwgmvSUBaU5HPAzml5LiN9wXDN1IOT6VHSXtzC5SW1IYdVOxrG93dTAiG3CMf8m3rlph/JPR0XkwlI4yE5bDBpiLUJFHM455JGKho9O1UN5wmcn+rbj4rJ9RPDtNaDi6lSRmlpUuHL4S/17uQyEEHqe3epTS2LXikk78q1pLyeTCw2qqSebb4ravD2nyq/nTEs56mqXs608ZxflI3OzH4xRV9suEFFdTaMcxSl1AsikEc6KKBEBdaLbyOSVHxWGPRoEIwo+KKKnChtdNiC4wKVn0eBzuo+KKKBFsGjQRuMAfFTlpapGBiiihDJKMYFFFFWSf/Z", "sugarImg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCABIAEgDASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAAQFBgIDBwgB/8QAMhAAAgEDAgQDBgUFAAAAAAAAAQIDAAQREiEFEzFBBiJRFDJhcZGxBxVCgcFicqGi8P/EABoBAAIDAQEAAAAAAAAAAAAAAAECAAMFBAb/xAAfEQACAwACAwEBAAAAAAAAAAAAAQIDEQQSITFBEyL/2gAMAwEAAhEDEQA/APROKwdc1txRigNgjLbK2dqRntYYxmQhfnUpeTra27SN17D1NVie6MshZmLGlbOqih2+fhvK2hbb7UxFZQyDVHpYfCosTKc6iRjtjFYrePbzK8bYPp60unTPhrP5ZPxWgXoKcjjxXyzmW7tUmTow+lMhadGbJY8YKKKzAooin2oi+4xpkaKAjbYtTnErg23C55R1VKpMd6pyfe1bnBpJPPBocWhWbKRJ3l286gSOx9M1FPdxo+M7j40Xt6sNu0gywxt3FcWvfxC13V9dNdTpNDcAW1uqqYpIwcPrPUHHTFJ79Gi5wpS7HZecTltWMdsjalpb0HChtRPlyPvWm3uo5eBpeMuiJohIdtztmuTwfiBEtyt69xOJ/agnsojUwiD+7rq7+lBJsay6EM7fTu9jdS2VsqJM+M58p6VOcP43rdYrlhltlbpmqtBcqbSORQMMBpFKTX4Eo0k6jjYdh60e2CW0QsT1HTxRS/D5ufYQSE7sgJ+lFXGA1jw036iaxlib3XUg1zDVPZ8Qa1YE7/8AEV0+5BMRFU29SNL6Q4HM6b1VNGpwZtScRG4tkktSSuHYbD1NeaeJ+GOLr4tl4YtnMZHlwmFOCpOzfLH2r1DFDEW5rMMY3Hp+9ZO9qhD8sZ6Zxvignh131K3E/hEpw1ovDUdlJliIOV/rjOK83x+H+Kt4qXg3ssvOWYKcr2B6/LG+a9Py3KuNAbCfesES1jbniFGceUNgZx6ZqKWAt46tzfhlDCkNiiO/uqFwB0pFrf2u9RVIVMj6U7MY5zhyRjfHpRa28SuuhvMcEfKl9sstbjBtF74e4FuiL7qqAKKX4bnkgUVejz79jrjKGue+JdVtxRpM4U75rouPLVQ8VcPeWPmRjJXtSzXg6eNb+c9Kq/EJOWGUoD2yetKy3nNBKTqc9g3l+OfWkprlYmKvG8ZHYjI/xWhrqPHkjd26gYwM1Qa6vhnseXijpJpIB/qJ2rbHxUq+GbzdQN9/XFQi+3NKZBCuk/px/NMCUAHWssZPbqKhFyIEx+ZljqIOc7gHv/NSHB5Hnvw5BAHX7Cq3C8SgaRI2/QDFWvw5ayu6uyaEHRR2ox9lF/Ij1aRe7AYjFFbLRdKCiuhGKxsDalLu2EyEEZooqMiKzf8AhqCdyeWPpSKeF4UbIjFFFJiLFJjacBiVcaAP2pafw3E/6BRRU6onZmMPhqJHB0CrFYcPWBQAAKKKKSQsmyYhXSBRRRTCM//Z", "saltImg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCABEAEgDASIAAhEBAxEB/8QAHAAAAQQDAQAAAAAAAAAAAAAAAAQFBgcBAggD/8QANRAAAgEDAgQCBwcFAQAAAAAAAQIDAAQRBQYSITFBB2ETFDJCUXHRIiOBkaGxwTRDU2Jy8P/EABoBAAIDAQEAAAAAAAAAAAAAAAIDAAQFAQb/xAAiEQACAgICAgIDAAAAAAAAAAABAgADBBESITFBE1EFFCL/2gAMAwEAAhEDEQA/AOiFHKskcqyKzw+dSFuJ5Yg4xTTd6WkucqDTzcSxW8DzTSLHGgLMzHAAqrtz+KvoZGh0aNSoPD6eQZ4j/qv1ptWO950gjqq3sOlkoOhRZyE/SvaHSI16L+lU5NvDX7sl31K6J68KPwj9KU2G/wDX7CdcXck0fThnAYH8etXT+JsA6Ilw4lmvMuiCxVPdpfFCFFRbae/LDcRW2lT1S+/xk5V/+T/FTFRWe9TVNxYalF1ZDpoKuBRW4FFBF7moOa2zkV4wvxKKj2/NyDbu3JHjbF1cZih+IPc/hTEQuwVfJnVUsdCQTxP3i95eNo9lJiCFsSEf3H+g/eqzlmghw/EGYDAz2PnRJLLcTvIce1zLDrUbOo6fBuTi1W2luLSJSphikMRYkHhOfng16QlMOodTY5LjpJKlwZFGCM/HOccu9eLX6RFkLcvZ8vOmLb1z63bSM7EiJivMZz/4Ulh1TTk12dtVtZb63jjZEhjlMZDkfZbPfB7UdmUqVC37hNkBUD/cltlePb3UU8MjRsp4gQeYNdB7E3Um5tDV5GHrkOFlXoT8Gx51y9oNx61pxdjkqxUt35VN9mbhm25rqXqnML/ZkQj2l5A/l1pWTSuTUHXz6gXILq+QnSoORRXjaXMd1bxzxOGjkUMpHcGivNeJjTytj92KpLxl1h33XHZF+GOCAAeTHn+2Kuu2P3YNUV41ac9vu6K/IzFcxL8sryP8fnWhgaF3cs42ufchMkz+iCHLNjoOec9xUM3FZXcd8JoYZGSVey5walsV8vCQyHIPIgdCa39Z9KoGeNscwa27qVvTixmjZWLF0TGnbVnJZ6W0c0bCWVuJ8np3qP67YXcOovNFAzRzcwFXOD/FTB7lAeBSmD16g/Q1qLuOJiSQ4Ixjh9kUNmPXZUKt+JxqVZAn1Eu3rCW00ZY5xh5DxHPLHlS+e8CrhTlUzlu+a8DeqXLq2T0GegpJJcM/IDiPYU0arUKvqNGkUKJ0h4Saw+obRWGVizWshjGfhjP75opq8GYXt9tPI4/qJSw8wOX1orzOTr5W1Me7XM6lkWwxCKh3iLt1NwaOYmAEsZ4o2xnB+HyqawphKTX1uJoyCKSrFTyEUp0dicjapYXmm3bJJGVdeRHut8qapJpWXnkZ7DNdD7l2fHeOziNTnsRUJn2CiyZFvz+IrRXP6/qXRf1KtSRk91znljkc1k3L4wyY79DirXt9k8AwIQPwrE+xVbmYASe+Kn7434nPnlVrPKyhR9puxOeVPOiaFcaneRqxYRZHG3Pn5CpzbbFUSA+rjPnzqY6DtRbd1Zk6eVLfO2NLIbj6kl2hZiz06GFECIigADsKKfNPtRCgAGMUVQ3vuVCdmOqAYrEigiiipBjdcwowOVzTbLaQk+xRRQzs1FrCD7ArJtYj7oooqSTKWkOfYFLYYUXoMUUVJI5RIAOVFFFFOT//2Q==", "hoonImg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCABIAEgDASIAAhEBAxEB/8QAHAAAAgICAwAAAAAAAAAAAAAAAAYEBQMHAQII/8QALxAAAgEDAgUCBAYDAAAAAAAAAQIDAAQRBRIGITFBURNhIjJxkQcUI4GhwUKx4f/EABkBAAMBAQEAAAAAAAAAAAAAAAEDBAIFAP/EAB8RAAICAgMAAwAAAAAAAAAAAAABAgMREgQhMSJBUf/aAAwDAQACEQMRAD8A9DkZFQ7m2Dg5FT66lc0MGk8C/JpMbOTsH2rsmnRxjJAA96uJVSNGduSqMk0kaprJvJW/U2Q52quf5NNqpdj6BKzVDB6liPhNxFkdt1cSWEUy7gFYHuOdKpKCMsACMdcdayWWqyadcJ6bko3zR9iPb3qiXE6+LFq7vsvxo8QbO0VYW1msWOVSbZo7q3SaM5RxkVIWPFQ64HbZOI1wKKyhaKIDuKodc4gWwc28GGm7nstXhbCE+BWpbi/a41O4ZnPqFz3qrjVqcu/oTZJxXRdT6rcXEbPNcvtPUbv6qqcxMxYOc46g5+9R5Zm27miOeikHp7mlGbicQ3d28UE0lpZMq3VwvNISxwM9/tXS+MF+E/bHZ5XVQcDHbx9aiySxNcIAT5J8e/8ANY1dTZeq5O35izNn7UrxcSh5pJ4rdzYpOLZrrI9P1T0U9z/qi5JegWX4bBtL67trdFW6kULzCh6Y9C4ka5nW2uiNzclfpz8GkCO8lEW9znPjlz965tb+RJ0kyM7ux/el2VRkvDcZNG5hRWG1l9W3jc9WUH+KK45WDPiM1qDiqyfS9beRVZreU5G04x7Vt1hmKkDi9kF6sTAYC7jkVTxm98IVYlgoGdvyBUtuAX5iOdedtVv7pL2+t3d0Mkzb1B5McnGfNek0VDGAehGAB596UdQ/DTR73XTqMrSKSRJJGpGJD5NXXVuxJITCWr7Jlgkp4GtXl3GUWy5PcnbWizezoUt1crmTcQDgZz4816U9GGOz2Lu2BcBR/VJL/hjpsmtjUsuoZ/UMJ+Td9KF1TnjH0ehLXJfW4Z9IiLSbSyAE461n0ezNxrClz+lGcY8mpLW8cUQUyghOigdKmaIEe5wMdcj6961c2oNo9Bd9my7CXdCv0orDpw2xiiuMVk/qla+48haO5hugPhHwtWwlGVpd4ksPzdo67c0yueklIzKOywa1iulGAH3csc15gf3WZNQMeS3Ln1xnNVN/YvDO6IxQg/LnbUJvViOWiYnyD0rrRsUllEzi0X018M7idvfn0FC3+6H4W8/Fjt3qge4cL8W8nsFbrXAuJXG3YST3Jx/ytbAwWFzeM7rFHkk9QBj9zV9wsplvRITkAYyKWobbcoWRtoY5IHU088K2bZV9m1ByUVJyLko6r0bXBt5HyyGEFFZbVcKKK5o9kpRyqPcwiRCDRRRPCfrnC8V5lgvPzSlccI3MZOx2FFFZ88NIiHhm8X/Jq7RcN3hOCSBRRR3l+hSRdabwoVkDSDJ96ddN09bdFAXFFFBHmXUa4FFFFaMH/9k=", "userSvg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCABIAEgDASIAAhEBAxEB/8QAGwAAAQUBAQAAAAAAAAAAAAAAAAEDBAUGAgf/xAAzEAABAwMBBQcDAgcAAAAAAAABAAIDBAURIQYSEzFhBxQiQVFxgTJCkRVSFiOhscHR4f/EABkBAAMBAQEAAAAAAAAAAAAAAAACAwEEBf/EABwRAAMAAgMBAAAAAAAAAAAAAAABAhEhAxIxBP/aAAwDAQACEQMRAD8As+Al4HRTeGEojCDCDwOiXu/RTxEExV1MNEzL8uedQxupP/EPQYyR+79Ed36KlO3VvbNwzE/GdTnRaKjqqeuibJC4EOGRrnI6FYqT8Gctekbu6O79FYGLCThrRSBwOiFYcIIWgJlKmw5LvLAOaqoFPTukccBoyqS3tfdpJ2x4fNKdx73cmj9vsB+Sl2iq+HQStBwS0hQNhBcKqkqn24NkqI3DwOeG8/PJB9FDmb66Oj55TovKjszoaGlbVh8soY3+YCBy9QPLHoq28mGx2iOSicGvZIHsLTz0/wArfd5vTrGaccM1wO65jg3B0yQTjHyAvI9tLfcbO7FexrG1OoDH77Wka4BwOShxvGjp5I1k31HWR11DDUxnwysDx8p7Kzew8kn8M04kzzcW5/bnRaHK70eczvOqFxlCAGN5LnITeUmcLAKPaGndLTOx6Kt7Nbn+l7Uy0kj+GalmGB3JzmnOB1wStPUxtljIOuVja6xzTXKMUcb31O+HRhnPI1z0x6+SW57LA/HbisnqFNcpnXJ+aWvJEpOMsABP3Z540WX7RntvFVR25zw57XcWQ+YHIfK11C24CnZE6sa+NwBDgzxkHryVhc+zmKptrq+LeFyADg3Ojmj7T1OefwuPgntR6H0ciUaMXa4G01IyNgAa0AAdFP3k26B9MeFJG6N40LXDBCTK7zzB3KFwHIQAyTlcly4yU7Q0Ml1ulPb4yW8Z3jcPtYNXH8f3QlkDU7O7KsrKMV1a1xjPiZEDjeHqfdXz9mIZbNURUkcFJNUt3A9rPszqM89VauYzeFJEA1gIGB6Y0CntaHvwPpZoqtLrgVNp5KSx2B9FK2ep3C5jWxxMByBgfUeqv5CQDvbpJ5ABYLavtCvVk2kltdq2QrLsIWNd3loeGEkZIGGnOMjXK0ex1xvF6szbjera22TyuPDpwXFzWDQF2eROunoowpnUlLqqeaJ1wtlPVUrmzQskyOTmgn8815FWsbT3GeBp8Mby0ey9gulW2CBwc/BxyAyV4zWyCW81kjfoMzsa56KlebJo6DsoXAQpjDBeQOa2HZxbuLPW3WRuQG8GI+xBd/XA+EITx6YzaW7EjIqgHLnHxe581aNIJDWjAHkhCd7FFly94jjk3HaE6ZwP9lOEcKPAQhTNMFtltA2gpJ5WgEQDQZ+p50A9gSCV55Sv3oQc5J1J9UIT37gESAQhCFIY/9k="};
+    const getAv = (name) => {
+      if (name === '미니미') return AVATARS.minimiImg;
+      if (name === '설탕이') return AVATARS.sugarImg;
+      if (name === '소금이') return AVATARS.saltImg;
+      if (name === '후니훈') return AVATARS.hoonImg;
+      return AVATARS.userSvg;
+    };
+
+    const PAGES = [
+      { id: 'chat', label: '채팅', header: 'D FLOW OFFICE', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/>' },
+      { id: 'notifications', label: '알림', header: '알림 및 일정 리마인더', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>' },
+      { id: 'tasks', label: '업무', header: '작업', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
+      { id: 'files', label: '자료 문서', header: '보관함', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>' },
+      { id: 'team', label: '고객/팀', header: '피클이 패밀리 — 4비서 팀', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>' },
+      { id: 'agents', label: 'AI 봇', header: 'AI 에이전트 설정 및 관리', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>' }
+    ];
+
+    const WORKSPACES = [
+      { id: 'new', name: '신규 프로젝트' },
+      { id: 'dejour-edit', name: '드쥬르 콘텐츠 에디터' },
+      { id: 'dejour-creative', name: '드쥬르 크리에이티브' },
+      { id: 'yeongil-edit', name: '영일 콘텐츠 에디터' },
+      { id: 'yeongil-creative', name: '영일 크리에이티브' },
+      { id: 'booking', name: '예약관리' },
+      { id: 'todo', name: 'TODO' }
+    ];
+
+    const AGENTS = [
+      { id: 'minimi', name: '미니미', role: '전담 비서실장 · 검수 총괄' },
+      { id: 'seoltang', name: '설탕이', role: '개인 · 가족 비서' },
+      { id: 'sogeumi', name: '소금이', role: '블로그 · 콘텐츠 제작' },
+      { id: 'hunihun', name: '후니훈', role: '완도영일크레인 현장 · 블로그' }
+    ];
+
+    const TASK_MENUS = [
+      { id: 'ti-project', label: '프로젝트', filterKey: 'progress' },
+      { id: 'ti-approval', label: '승인', filterKey: 'review' },
+      { id: 'ti-waiting', label: '대기', filterKey: 'todo' },
+      { id: 'ti-hold', label: '보류', filterKey: 'hold' },
+      { id: 'ti-all', label: '전체업무', filterKey: 'all' }
+    ];
+
+    const CS_CATS = [
+      { id: 'all', label: '전체 매뉴얼' },
+      { id: 'deposit', label: '① 예약금' },
+      { id: 'confirm', label: '② 예약확정' },
+      { id: 'prep', label: '③ 왁싱 전 주의' },
+      { id: 'after', label: '④ 시술 후 관리' },
+      { id: 'review', label: '⑤ 소개·리뷰' },
+      { id: 'store', label: '⑥ 도매·스토어' }
+    ];
+
+    const st = {
+      activePage: 'tasks',
+      taskMenu: 'ti-all',
+      taskFilter: 'all',
+      taskSort: 'status',
+      ddOpen: false,
+      taskTab: 'board',
+      filesTab: 'file-docs',
+      filesMenu: 'vault',
+      teamTab: 'team-cs',
+      chatRoom: '미니미',
+      csCat: 'all',
+      csSel: 'cs-1',
+      csTab: 'script',
+      dmWs: 'dejour-creative',
+      dmAg: 'sogeumi',
+      tasks: [
+        { id: 't1', num: 1, status: 'review', title: '첫 방문 예약금·주차장 안내 문구 최종 검수', desc: 'dejour-customer-outreach 연계 문구 및 링크 확인', assignee: '미니미', due: '오늘 16:00' },
+        { id: 't2', num: 2, status: 'todo', title: '삼성 노트 브라질리언 주의사항 원문 정리', desc: '기존 삼성 노트 텍스트 복붙 후 카드화', assignee: '설탕이', due: '내일' },
+        { id: 't3', num: 3, status: 'progress', title: '턱수염 2주 전 안내 캐러셀 3장 시안 제작', desc: '라벤더 톤 카드뉴스 3페이지 구성', assignee: '소금이', due: '오늘 14:00' },
+        { id: 't4', num: 4, status: 'hold', title: '도매·스토어 CS 쇼츠 영상 촬영 일정 조율', desc: '촬영 일정 확정 대기', assignee: '후니훈', due: '보류' },
+        { id: 't5', num: 5, status: 'done', title: 'D FLOW OFFICE 눈편한 소프트 톤 및 메뉴 정리', desc: '좌측 메뉴 및 전체업무 5단 통합 보기 반영', assignee: '미니미', due: '완료' }
+      ],
+      messages: [
+        { sender: '미니미', time: '오전 10:12', text: '좌측 Workspaces에서 프로젝트를 클릭하면 바로 업무 지시 모달이 열립니다.' },
+        { sender: '소금이', time: '오전 10:18', text: '예약금·주차장·턱수염 안내 3종은 캐러셀 전환 완료 상태로 정리해 두었어요.' }
+      ],
+      csItems: [
+        { id: 'cs-1', cat: 'deposit', badge: '예약금 안내', title: '첫 방문 예약금 · 계좌 · 취소 규정 안내', url: 'https://dejour.studio/guide/deposit-policy', message: '안녕하세요, {고객명}님. 드쥬르 스튜디오입니다.\n첫 방문 예약 확정 시 예약금 2만원 입금 후 최종 확정됩니다.', carouselStatus: '완료', slides: ['예약금 2만원 안내', '입금 계좌 및 확인', '24시간 전 100% 변경·환불'], videoStatus: '제작전', videoUrl: '', resources: [{ name: '삼성노트 원본' }] },
+        { id: 'cs-2', cat: 'confirm', badge: '예약확정 안내', title: '오시는 길 · 건물 주차장 · 출입 안내', url: 'https://dejour.studio/guide/location-parking', message: '안녕하세요, {고객명}님! 예약이 최종 확정되었습니다.\n건물 전용 주차장 무료 이용 가능합니다.', carouselStatus: '완료', slides: ['예약 확정 안내', '주차장 진입 동선', '출입구 안내'], videoStatus: '제작중', videoUrl: '', resources: [{ name: '주차장 사진' }] },
+        { id: 'cs-3', cat: 'prep', badge: '왁싱 전 주의', title: '턱수염 왁싱 2주 전 면도 중단 안내', url: 'https://dejour.studio/guide/beard-waxing-prep', message: '{고객명}님, 깔끔한 시술을 위해 턱수염 왁싱 최소 2주 전부터는 면도를 중단해 주세요.', carouselStatus: '완료', slides: ['2주 전 면도 중단', '권장 모 길이 5mm', '당일 보습 주의'], videoStatus: '제작전', videoUrl: '', resources: [] },
+        { id: 'cs-4', cat: 'prep', badge: '왁싱 전 주의', title: '브라질리언 시술 전 준비사항 안내', url: 'https://dejour.studio/guide/brazilian-prep', message: '{고객명}님, 시술 전 면도·스크럽은 피해 주시고 편한 복장으로 방문해 주세요.', carouselStatus: '제작전', slides: [], videoStatus: '제작전', videoUrl: '', resources: [] },
+        { id: 'cs-5', cat: 'after', badge: '시술 후 관리', title: '시술 후 48시간 사우나·운동 주의 및 진정 관리', url: 'https://dejour.studio/guide/aftercare', message: '{고객명}님, 시술 후 48시간은 사우나·수영·격한 운동을 피해 주시고 진정젤을 발라 주세요.', carouselStatus: '제작중', slides: ['48시간 주의사항', '진정 보습 루틴'], videoStatus: '제작전', videoUrl: '', resources: [] },
+        { id: 'cs-6', cat: 'review', badge: '소개·리뷰', title: '지인 소개 할인 및 네이버 리뷰 감사 쿠폰', url: 'https://dejour.studio/guide/review-event', message: '{고객명}님, 정성스러운 리뷰 감사합니다! 다음 방문 시 사용 가능한 감사 혜택을 안내드립니다.', carouselStatus: '제작전', slides: [], videoStatus: '제작전', videoUrl: '', resources: [] }
+      ]
+    };
+
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1900);
+    }
+
+    function renderRail() {
+      const rail = document.getElementById('rail');
+      const openCnt = st.tasks.filter(t => t.status !== 'done').length;
+      rail.innerHTML = PAGES.map(p => `
+        <button class="rail-btn ${st.activePage === p.id ? 'active' : ''}" data-page="${p.id}" title="${p.label}">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65">${p.icon}</svg>
+          ${p.id === 'tasks' && openCnt ? `<span class="rail-badge">${openCnt}</span>` : ''}
+        </button>
+      `).join('') + `<div class="rail-spacer"></div><div class="rail-avatar" title="dejour"><img src="${AVATARS.userSvg}" alt="dejour"/></div>`;
+      rail.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => {
+        st.activePage = b.dataset.page;
+        st.ddOpen = false;
+        renderAll();
+      }));
+    }
+
+    function renderSidebar() {
+      const p = PAGES.find(x => x.id === st.activePage);
+      document.getElementById('side-title').textContent = p.label;
+      const body = document.getElementById('side-body');
+
+      if (st.activePage === 'tasks') {
+        const cnt = (fk) => fk === 'all' ? st.tasks.length : st.tasks.filter(t => t.status === fk).length;
+        body.innerHTML = TASK_MENUS.map(m => `
+          <button class="side-item ${st.taskMenu === m.id ? 'active' : ''}" data-tmenu="${m.id}">
+            <span>${m.label}</span>
+            <span class="side-cnt">${cnt(m.filterKey)}</span>
+          </button>
+        `).join('');
+        body.querySelectorAll('[data-tmenu]').forEach(b => b.addEventListener('click', () => {
+          const m = TASK_MENUS.find(x => x.id === b.dataset.tmenu);
+          st.taskMenu = m.id;
+          st.taskFilter = m.filterKey;
+          st.ddOpen = false;
+          renderAll();
+        }));
+      } else if (st.activePage === 'files') {
+        const items = [
+          { id: 'vault', label: '보관함', tab: 'file-docs' },
+          { id: 'skills', label: '스킬 라이브러리', tab: 'file-skills' },
+          { id: 'proj', label: '프로젝트 문서', tab: 'file-docs' }
+        ];
+        body.innerHTML = items.map(it => `
+          <button class="side-item ${st.filesMenu === it.id ? 'active' : ''}" data-fmenu="${it.id}">
+            <span>${it.label}</span>
+          </button>
+        `).join('');
+        body.querySelectorAll('[data-fmenu]').forEach(b => b.addEventListener('click', () => {
+          const it = items.find(x => x.id === b.dataset.fmenu);
+          st.filesMenu = it.id;
+          st.filesTab = it.tab;
+          renderAll();
+        }));
+      } else if (st.activePage === 'chat') {
+        body.innerHTML = `
+          <div class="side-sec">대화방</div>
+          ${AGENTS.map(a => `
+            <button class="room-row ${st.chatRoom === a.name ? 'active' : ''}" data-room="${a.name}">
+              <span class="av-sm"><img src="${getAv(a.name)}" alt="${a.name}"/></span>
+              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</span>
+            </button>
+          `).join('')}
+          <div class="side-sec" style="margin-top:10px;">Workspaces</div>
+          ${WORKSPACES.map(w => `
+            <button class="ws-item" data-ws="${w.id}"><span class="ws-dot"></span><span>${w.name}</span></button>
+          `).join('')}
+        `;
+        body.querySelectorAll('[data-room]').forEach(b => b.addEventListener('click', () => { st.chatRoom = b.dataset.room; renderAll(); }));
+        body.querySelectorAll('[data-ws]').forEach(b => b.addEventListener('click', () => openDispatch(b.dataset.ws)));
+      } else if (st.activePage === 'team') {
+        body.innerHTML = `
+          <div class="side-sec">드쥬르왁싱 · 4비서</div>
+          ${AGENTS.map(a => `
+            <div class="room-row" style="cursor:default;">
+              <span class="av-sm"><img src="${getAv(a.name)}" alt="${a.name}"/></span>
+              <div style="min-width:0;">
+                <div style="font-weight:600;color:var(--text-main);font-size:12.5px;">${a.name}</div>
+                <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.role}</div>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        body.innerHTML = `<div class="side-sec">${p.label}</div><div style="padding:8px;font-size:12px;color:var(--text-muted);line-height:1.5;">실제 D FLOW OFFICE와 동일한 구조의 빠른 미리보기입니다.</div>`;
+      }
+    }
+
+    function renderHeader() {
+      const p = PAGES.find(x => x.id === st.activePage);
+      document.getElementById('head-title').textContent = p.header;
+      const tabsEl = document.getElementById('top-tabs');
+      const actEl = document.getElementById('top-actions');
+
+      if (st.activePage === 'tasks') {
+        tabsEl.innerHTML = [{ id: 'board', l: '보드' }, { id: 'sched', l: '예약됨' }].map(t =>
+          `<button class="tab-btn ${st.taskTab === t.id ? 'active' : ''}" data-ttab="${t.id}">${t.l}</button>`
+        ).join('');
+        tabsEl.querySelectorAll('[data-ttab]').forEach(b => b.addEventListener('click', () => { st.taskTab = b.dataset.ttab; renderAll(); }));
+        actEl.innerHTML = `<button class="btn btn-primary" id="btn-new-task">+ 새 작업</button>`;
+        document.getElementById('btn-new-task').addEventListener('click', () => openDispatch('todo'));
+      } else if (st.activePage === 'files') {
+        tabsEl.innerHTML = [
+          { id: 'file-drive', l: '파일' }, { id: 'file-skills', l: '스킬' },
+          { id: 'file-docs', l: '문서' }, { id: 'file-autos', l: '자동화' }
+        ].map(t => `<button class="tab-btn ${st.filesTab === t.id ? 'active' : ''}" data-ftab="${t.id}">${t.l}</button>`).join('');
+        tabsEl.querySelectorAll('[data-ftab]').forEach(b => b.addEventListener('click', () => { st.filesTab = b.dataset.ftab; renderAll(); }));
+        actEl.innerHTML = '';
+      } else if (st.activePage === 'team') {
+        tabsEl.innerHTML = [
+          { id: 'team-members', l: '팀원' }, { id: 'team-roles', l: '업무 분담' }, { id: 'team-cs', l: '고객 응대(CS)' }
+        ].map(t => `<button class="tab-btn ${st.teamTab === t.id ? 'active' : ''}" data-mtab="${t.id}">${t.l}</button>`).join('');
+        tabsEl.querySelectorAll('[data-mtab]').forEach(b => b.addEventListener('click', () => { st.teamTab = b.dataset.mtab; renderAll(); }));
+        actEl.innerHTML = st.teamTab === 'team-cs'
+          ? `<button class="btn" id="btn-imp-note">삼성 노트 가져오기</button><button class="btn btn-primary" id="btn-cs-dm">업무 지시</button>` : '';
+        const imp = document.getElementById('btn-imp-note');
+        if (imp) imp.addEventListener('click', () => document.getElementById('note-modal').classList.remove('hidden'));
+        const cdm = document.getElementById('btn-cs-dm');
+        if (cdm) cdm.addEventListener('click', () => openDispatch('dejour-creative'));
+      } else {
+        tabsEl.innerHTML = '';
+        actEl.innerHTML = st.activePage === 'chat' ? `<button class="btn btn-primary" id="btn-dm-top">업무 지시</button>` : '';
+        const bt = document.getElementById('btn-dm-top');
+        if (bt) bt.addEventListener('click', () => openDispatch('dejour-creative'));
+      }
+    }
+
+    function renderTasks(ws) {
+      if (st.taskTab === 'sched') {
+        ws.innerHTML = `<div class="board-wrap"><div class="sec-card"><div class="sec-title">예약된 작업</div><p style="color:var(--text-muted);margin-top:8px;">정기 리포트·예약 발송 작업이 여기에 표시됩니다.</p></div></div>`;
+        return;
+      }
+      const LABELS = { all: '전체업무', open: '모든 미완료 작업', progress: '작업중', review: '승인', todo: '대기', hold: '보류', done: '완료' };
+      const fk = st.taskFilter;
+      const rev = st.tasks.filter(t => t.status === 'review');
+      const todo = st.tasks.filter(t => t.status === 'todo');
+      const prog = st.tasks.filter(t => t.status === 'progress');
+      const hold = st.tasks.filter(t => t.status === 'hold');
+      const done = st.tasks.filter(t => t.status === 'done');
+
+      const show = (k) => fk === 'all' || (fk === 'open' && k !== 'done') || fk === k;
+
+      ws.innerHTML = `
+        <div class="board-wrap">
+          <div class="toolbar">
+            <div class="dd-wrap">
+              <button class="btn" id="btn-dd">
+                <svg style="width:15px;height:15px;color:var(--text-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M6.75 12h10.5m-7.5 5.25h4.5"/></svg>
+                <span>${LABELS[fk] || '전체업무'}</span>
+                <svg style="width:13px;height:13px;color:var(--text-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+              </button>
+              ${st.ddOpen ? `
+                <div class="dd-menu">
+                  ${[
+                    { k: 'all', l: '전체업무', c: st.tasks.length },
+                    { k: 'open', l: '모든 미완료 작업', c: st.tasks.filter(t => t.status !== 'done').length },
+                    { k: 'progress', l: '작업중', c: prog.length },
+                    { k: 'review', l: '승인', c: rev.length },
+                    { k: 'todo', l: '대기', c: todo.length },
+                    { k: 'hold', l: '보류', c: hold.length }
+                  ].map(o => `<button class="dd-opt ${fk === o.k ? 'active' : ''}" data-fk="${o.k}"><span>${o.l}</span><span style="font-size:11.5px;color:var(--text-muted);">${o.c}</span></button>`).join('')}
+                  <div class="dd-sep"></div>
+                  <button class="dd-opt ${fk === 'done' ? 'active' : ''}" data-fk="done"><span>완료</span><span style="font-size:11.5px;color:var(--text-muted);">${done.length}</span></button>
+                </div>
+              ` : ''}
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn ${st.taskSort === 'status' ? 'active' : ''}" data-sort="status">상태별</button>
+              <button class="seg-btn ${st.taskSort === 'recent' ? 'active' : ''}" data-sort="recent">최근 활동</button>
+            </div>
+          </div>
+
+          ${show('review') ? `
+            <div class="sec-card">
+              <div class="sec-head">
+                <svg style="width:16px;height:16px;color:var(--accent);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                <span class="sec-title">승인</span>
+                <span class="sec-count">${rev.length}</span>
+              </div>
+              ${rev.length === 0 ? `<div style="color:var(--text-muted);font-size:12.5px;">확인 대기 중인 작업이 없습니다.</div>` : rev.map(tk => `
+                <div class="t-row">
+                  <div style="min-width:0;">
+                    <div class="t-title">#${tk.num} ${esc(tk.title)}</div>
+                    <div class="t-sub">
+                      <span class="pill-status">승인</span>
+                      <span class="av-xs"><img src="${getAv(tk.assignee)}" alt=""/></span>
+                      <span>${esc(tk.assignee)} · ${esc(tk.due)}</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-sm" data-done="${tk.id}">확인 완료</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${show('todo') ? `
+            <div class="sec-card">
+              <div class="sec-head">
+                <span style="width:14px;height:14px;border-radius:50%;border:1.5px dashed #8572A0;display:inline-block;"></span>
+                <span class="sec-title">대기</span>
+                <span class="sec-count">${todo.length}</span>
+              </div>
+              ${todo.length === 0 ? `<div style="color:var(--text-muted);font-size:12.5px;">대기 중인 할 일이 없습니다.</div>` : todo.map(tk => `
+                <div class="t-row">
+                  <div class="t-title">#${tk.num} ${esc(tk.title)}</div>
+                  <div class="t-sub"><span class="av-xs"><img src="${getAv(tk.assignee)}" alt=""/></span><span>${esc(tk.assignee)} · ${esc(tk.due)}</span></div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${show('progress') ? `
+            <div class="sec-card">
+              <div class="sec-head">
+                <svg style="width:16px;height:16px;color:var(--accent);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182"/></svg>
+                <span class="sec-title">작업중</span>
+                <span class="sec-count">${prog.length}</span>
+              </div>
+              ${prog.length === 0 ? `<div style="color:var(--text-muted);font-size:12.5px;">작업 중인 항목이 없습니다.</div>` : `
+                <div class="dot-grid-working">
+                  ${prog.map(tk => `
+                    <div class="agent-work-card">
+                      <div class="agent-work-head">
+                        <div class="agent-work-name">
+                          <span class="av-sm"><img src="${getAv(tk.assignee)}" alt=""/></span>
+                          <span>${esc(tk.assignee)}</span>
+                        </div>
+                        <span class="pill-status">작업중</span>
+                      </div>
+                      <div class="t-title" style="font-size:13px;">#${tk.num} ${esc(tk.title)}</div>
+                      <div class="t-sub">${esc(tk.desc || tk.due)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          ` : ''}
+
+          ${show('hold') ? `
+            <div class="sec-card">
+              <div class="sec-head">
+                <span style="width:14px;height:14px;border-radius:50%;border:1.5px solid #94A3B8;display:inline-block;"></span>
+                <span class="sec-title">보류</span>
+                <span class="sec-count">${hold.length}</span>
+              </div>
+              ${hold.length === 0 ? `<div style="color:var(--text-muted);font-size:12.5px;">보류 중인 작업이 없습니다.</div>` : hold.map(tk => `
+                <div class="t-row">
+                  <div class="t-title">#${tk.num} ${esc(tk.title)}</div>
+                  <div class="t-sub"><span class="av-xs"><img src="${getAv(tk.assignee)}" alt=""/></span><span>${esc(tk.assignee)} · 보류</span></div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${show('done') ? `
+            <div class="sec-card">
+              <div class="sec-head">
+                <span class="sec-title">완료</span>
+                <span class="sec-count">${done.length}</span>
+              </div>
+              ${done.length === 0 ? `<div style="color:var(--text-muted);font-size:12.5px;">완료한 작업이 없습니다.</div>` : done.map(tk => `
+                <div class="t-row">
+                  <div class="t-title" style="text-decoration:line-through;color:var(--text-muted);">#${tk.num} ${esc(tk.title)}</div>
+                  <div class="t-sub"><span class="av-xs"><img src="${getAv(tk.assignee)}" alt=""/></span><span>${esc(tk.assignee)} · 완료</span></div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('btn-dd').addEventListener('click', (e) => { e.stopPropagation(); st.ddOpen = !st.ddOpen; renderTasks(ws); });
+      ws.querySelectorAll('[data-fk]').forEach(b => b.addEventListener('click', () => {
+        st.taskFilter = b.dataset.fk;
+        const m = TASK_MENUS.find(x => x.filterKey === b.dataset.fk);
+        if (m) st.taskMenu = m.id;
+        st.ddOpen = false;
+        renderAll();
+      }));
+      ws.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { st.taskSort = b.dataset.sort; renderTasks(ws); }));
+      ws.querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', () => {
+        const tk = st.tasks.find(x => x.id === b.dataset.done);
+        if (tk) { tk.status = 'done'; toast('확인 완료 처리했습니다.'); renderAll(); }
+      }));
+    }
+
+    function renderCs(ws) {
+      const items = st.csCat === 'all' ? st.csItems : st.csItems.filter(x => x.cat === st.csCat);
+      let cur = st.csItems.find(x => x.id === st.csSel) || items[0] || st.csItems[0];
+      if (cur) st.csSel = cur.id;
+      const doneCnt = st.csItems.filter(x => x.carouselStatus === '완료' || x.videoStatus === '완료').length;
+
+      ws.innerHTML = `
+        <div class="cs-shell">
+          <div class="pill-row">
+            ${CS_CATS.map(c => `<button class="chip ${st.csCat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`).join('')}
+            <span class="pill-status" style="margin-left:auto;">캐러셀·영상 전환 ${doneCnt}/${st.csItems.length}</span>
+          </div>
+          <div class="cs-layout">
+            <div class="cs-grid">
+              ${items.map(it => `
+                <button class="cs-card ${cur && cur.id === it.id ? 'selected' : ''}" data-cs="${it.id}">
+                  <div style="display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;">
+                    <span class="pill-status">${esc(it.badge)}</span>
+                    <span style="font-size:11px;font-weight:600;color:var(--text-muted);">캐러셀 ${it.carouselStatus}</span>
+                  </div>
+                  <div style="font-size:13px;font-weight:700;line-height:1.35;">${esc(it.title)}</div>
+                  <div style="font-size:11.5px;color:var(--text-sub);line-height:1.45;">${esc(it.message)}</div>
+                </button>
+              `).join('')}
+            </div>
+            ${cur ? `
+              <div class="cs-inspector">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <span style="font-weight:700;font-size:13.5px;">CS 상세 수정</span>
+                  <button class="btn btn-sm btn-danger" id="cs-del">삭제</button>
+                </div>
+                <div class="pill-row" style="margin-bottom:8px;">
+                  ${[{ id: 'script', l: '원문' }, { id: 'carousel', l: '캐러셀' }, { id: 'video', l: '동영상' }, { id: 'resources', l: '자료' }].map(t =>
+                    `<button class="chip ${st.csTab === t.id ? 'active' : ''}" data-etab="${t.id}">${t.l}</button>`
+                  ).join('')}
+                </div>
+                <label class="lbl">제목</label>
+                <input id="cs-title" class="inp" value="${esc(cur.title)}" />
+                ${st.csTab === 'script' ? `
+                  <label class="lbl">안내 링크</label>
+                  <input id="cs-url" class="inp" value="${esc(cur.url)}" />
+                  <label class="lbl">응대 문구 (삼성 노트 원문)</label>
+                  <textarea id="cs-msg" class="txt">${esc(cur.message)}</textarea>
+                ` : st.csTab === 'carousel' ? `
+                  <label class="lbl">캐러셀 전환 상태</label>
+                  <select id="cs-cst" class="sel">${['제작전','제작중','완료'].map(v => `<option ${cur.carouselStatus===v?'selected':''}>${v}</option>`).join('')}</select>
+                  <label class="lbl">슬라이드 구성</label>
+                  <textarea id="cs-sl" class="txt">${esc((cur.slides||[]).join('\n'))}</textarea>
+                ` : st.csTab === 'video' ? `
+                  <label class="lbl">동영상 전환 상태</label>
+                  <select id="cs-vst" class="sel">${['제작전','제작중','완료'].map(v => `<option ${cur.videoStatus===v?'selected':''}>${v}</option>`).join('')}</select>
+                  <label class="lbl">영상 링크</label>
+                  <input id="cs-vurl" class="inp" value="${esc(cur.videoUrl)}" placeholder="https://..." />
+                ` : `
+                  <label class="lbl">참고 자료 (${(cur.resources||[]).length}건)</label>
+                  ${(cur.resources||[]).map((r, i) => `<div style="display:flex;gap:6px;margin-bottom:6px;"><input class="inp" data-rn="${i}" value="${esc(r.name)}"/><button class="btn btn-sm btn-danger" data-rd="${i}">×</button></div>`).join('')}
+                  <button class="btn btn-sm" id="cs-radd" style="width:100%;justify-content:center;">+ 자료 추가</button>
+                `}
+                <button class="btn btn-primary" id="cs-save" style="width:100%;justify-content:center;margin-top:12px;">수정 저장</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      ws.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { st.csCat = b.dataset.cat; renderCs(ws); }));
+      ws.querySelectorAll('[data-cs]').forEach(b => b.addEventListener('click', () => { st.csSel = b.dataset.cs; renderCs(ws); }));
+      ws.querySelectorAll('[data-etab]').forEach(b => b.addEventListener('click', () => { st.csTab = b.dataset.etab; renderCs(ws); }));
+      const sv = document.getElementById('cs-save');
+      if (sv && cur) sv.addEventListener('click', () => {
+        cur.title = document.getElementById('cs-title').value;
+        if (st.csTab === 'script') { cur.url = document.getElementById('cs-url').value; cur.message = document.getElementById('cs-msg').value; }
+        else if (st.csTab === 'carousel') { cur.carouselStatus = document.getElementById('cs-cst').value; cur.slides = document.getElementById('cs-sl').value.split('\n').map(s=>s.trim()).filter(Boolean); }
+        else if (st.csTab === 'video') { cur.videoStatus = document.getElementById('cs-vst').value; cur.videoUrl = document.getElementById('cs-vurl').value; }
+        else { ws.querySelectorAll('[data-rn]').forEach(inp => { cur.resources[Number(inp.dataset.rn)].name = inp.value; }); }
+        toast('CS 내용을 저장했습니다.'); renderCs(ws);
+      });
+      const dl = document.getElementById('cs-del');
+      if (dl && cur) dl.addEventListener('click', () => { st.csItems = st.csItems.filter(x => x.id !== cur.id); st.csSel = st.csItems[0]?.id || null; toast('삭제했습니다.'); renderCs(ws); });
+      const ra = document.getElementById('cs-radd');
+      if (ra && cur) ra.addEventListener('click', () => { cur.resources.push({ name: '새 참고 자료' }); renderCs(ws); });
+      ws.querySelectorAll('[data-rd]').forEach(b => b.addEventListener('click', () => { cur.resources.splice(Number(b.dataset.rd), 1); renderCs(ws); }));
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById('workspace');
+      if (st.activePage === 'tasks') return renderTasks(ws);
+      if (st.activePage === 'team' && st.teamTab === 'team-cs') return renderCs(ws);
+      if (st.activePage === 'files') {
+        const titles = { 'file-drive': '파일', 'file-skills': '스킬 라이브러리', 'file-docs': '보관함', 'file-autos': '자동화' };
+        ws.innerHTML = `<div class="board-wrap"><div class="sec-card"><div class="sec-head"><span class="sec-title">${titles[st.filesTab]}</span><span class="sec-count">2</span></div>
+          <div class="t-row"><div class="t-title">드쥬르 고객 응대 CS 가이드 v2</div><span class="pill-status">문서</span></div>
+          <div class="t-row"><div class="t-title">캐러셀 라벤더 디자인 토큰</div><span class="pill-status">스킬</span></div>
+        </div></div>`;
+        return;
+      }
+      if (st.activePage === 'chat') {
+        ws.innerHTML = `<div class="board-wrap"><div class="sec-card">
+          <div class="sec-head"><span class="av-sm"><img src="${getAv(st.chatRoom)}" alt=""/></span><span class="sec-title">${esc(st.chatRoom)} 대화방</span></div>
+          ${st.messages.map(m => `<div class="t-row" style="align-items:flex-start;"><div style="min-width:0;"><div style="font-size:11.5px;font-weight:700;color:var(--accent);">${esc(m.sender)} · ${esc(m.time)}</div><div style="font-size:13px;margin-top:3px;white-space:pre-wrap;">${esc(m.text)}</div></div></div>`).join('')}
+        </div></div>`;
+        return;
+      }
+      ws.innerHTML = `<div class="board-wrap"><div class="sec-card"><div class="sec-title" style="margin-bottom:12px;">피클이 패밀리 — 4비서 팀</div>
+        <div class="dot-grid-working">${AGENTS.map(a => `<div class="agent-work-card"><div class="agent-work-head"><div class="agent-work-name"><span class="av-sm"><img src="${getAv(a.name)}" alt=""/></span><span>${a.name}</span></div></div><div class="t-sub">${a.role}</div></div>`).join('')}</div>
+      </div></div>`;
+    }
+
+    function openDispatch(wsId) {
+      st.dmWs = wsId || st.dmWs;
+      const modal = document.getElementById('dispatch-modal');
+      const paint = () => {
+        const wg = document.getElementById('dm-ws-grid');
+        wg.innerHTML = WORKSPACES.map(w => `<button class="opt-btn ${st.dmWs === w.id ? 'active' : ''}" data-dmws="${w.id}"><span class="ws-dot"></span><span>${w.name}</span></button>`).join('');
+        wg.querySelectorAll('[data-dmws]').forEach(b => b.addEventListener('click', () => { st.dmWs = b.dataset.dmws; paint(); }));
+        const ag = document.getElementById('dm-ag-grid');
+        ag.innerHTML = AGENTS.map(a => `<button class="opt-btn ${st.dmAg === a.id ? 'active' : ''}" data-dmag="${a.id}"><span class="av-xs"><img src="${getAv(a.name)}" alt=""/></span><span>${a.name}</span></button>`).join('');
+        ag.querySelectorAll('[data-dmag]').forEach(b => b.addEventListener('click', () => { st.dmAg = b.dataset.dmag; paint(); }));
+      };
+      paint();
+      modal.classList.remove('hidden');
+    }
+
+    document.getElementById('dm-close').addEventListener('click', () => document.getElementById('dispatch-modal').classList.add('hidden'));
+    document.getElementById('dm-cancel').addEventListener('click', () => document.getElementById('dispatch-modal').classList.add('hidden'));
+    document.getElementById('dm-submit').addEventListener('click', () => {
+      const title = document.getElementById('dm-title').value.trim() || '새 업무 지시';
+      const body = document.getElementById('dm-body').value.trim();
+      const wsName = (WORKSPACES.find(w => w.id === st.dmWs) || WORKSPACES[0]).name;
+      const agName = (AGENTS.find(a => a.id === st.dmAg) || AGENTS[0]).name;
+      st.tasks.unshift({ id: 't' + Date.now(), num: st.tasks.length + 1, status: 'progress', title: `[${wsName}] ${title}`, desc: body || '방금 지시됨', assignee: agName, due: '방금' });
+      st.messages.push({ sender: '나 → ' + agName, time: '방금', text: `[${wsName}] ${title}${body ? '\n' + body : ''}` });
+      document.getElementById('dm-title').value = '';
+      document.getElementById('dm-body').value = '';
+      document.getElementById('dispatch-modal').classList.add('hidden');
+      toast(`${agName}에게 업무 지시를 전달했습니다.`);
+      renderAll();
+    });
+
+    document.getElementById('nm-close').addEventListener('click', () => document.getElementById('note-modal').classList.add('hidden'));
+    document.getElementById('nm-cancel').addEventListener('click', () => document.getElementById('note-modal').classList.add('hidden'));
+    document.getElementById('nm-save').addEventListener('click', () => {
+      const cat = document.getElementById('nm-cat').value;
+      const title = document.getElementById('nm-title').value.trim() || '새 삼성 노트 CS 안내';
+      const message = document.getElementById('nm-body').value.trim() || '원문을 입력해 주세요.';
+      const id = 'cs-' + Date.now();
+      st.csItems.unshift({ id, cat, badge: '삼성노트', title, url: '', message, carouselStatus: '제작전', slides: [], videoStatus: '제작전', videoUrl: '', resources: [] });
+      st.csSel = id;
+      document.getElementById('nm-title').value = '';
+      document.getElementById('nm-body').value = '';
+      document.getElementById('note-modal').classList.add('hidden');
+      toast('삼성 노트 CS 카드를 추가했습니다.');
+      renderAll();
+    });
+
+    const EYE = [{ id: 'soft', l: '눈편한 소프트' }, { id: 'dark', l: '다크 모드' }, { id: 'origin', l: '원본 밝기' }];
+    document.getElementById('eye-pill').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-eye-theme') || 'soft';
+      const nxt = EYE[(EYE.findIndex(x => x.id === cur) + 1) % EYE.length];
+      document.documentElement.setAttribute('data-eye-theme', nxt.id);
+      document.getElementById('eye-pill').textContent = `화면 톤: ${nxt.l}`;
+      toast(`화면 톤: ${nxt.l}`);
+    });
+
+    document.addEventListener('click', () => { if (st.ddOpen) { st.ddOpen = false; renderWorkspace(); } });
+
+    function renderAll() { renderRail(); renderSidebar(); renderHeader(); renderWorkspace(); }
+    renderAll();
+  </script>
+</body>
+</html>

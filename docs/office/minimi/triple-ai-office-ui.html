@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIPLE AI 회의실 — 단독 수정용 Export (1:1 실서비스 코드)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000000;
+      color: #F5F5F7;
+      font-family: 'Pretendard', 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #tai-standalone-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 64px;
+      transform: translateX(-50%);
+      z-index: 9999;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(18, 20, 26, 0.95);
+      border: 1px solid #323642;
+      color: #F5F5F7;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    #tai-standalone-toast.show { opacity: 1; }
+
+    /* ▼ 실서비스 pickle-office/index.html 1:1 동일 스타일 (수정 후 그대로 덮어쓰기 가능) ▼ */
+    /* ═════════ 트리플 AI 회의실 (3컬럼 100vh 콕핏) — #council-root 내부 전용 ═════════ */
+    body[data-page="council"] > main { background: #000000 !important; }
+    body[data-page="council"] > main > header { display: none !important; }
+    body[data-page="council"] #icon-rail { background: #080808 !important; border-color: #1E2024 !important; }
+    body[data-page="council"] #icon-rail .rail-page-btn { color: #8A8F99; }
+    body[data-page="council"] #icon-rail .rail-page-btn:hover { background: #14161B !important; color: #FFFFFF !important; }
+    body[data-page="council"] #icon-rail .rail-page-btn[data-page-id="council"] {
+      background: #191B20 !important;
+      color: #FFFFFF !important;
+      box-shadow: inset 0 0 0 1px #323642;
+    }
+
+    #council-root {
+      --tai-bg-page: #000000;
+      --tai-bg-stage: #020305;
+      --tai-bg-panel: #080808;
+      --tai-bg-input: #0A0A0A;
+      --tai-bg-selected: #141517;
+      --tai-bg-modal: #0E111B;
+      --tai-border: #1E2024;
+      --tai-text: #F5F5F7;
+      --tai-sub: #A0A4AB;
+      --tai-muted: #6B7078;
+      --tai-gold: #E2B659;
+      --tai-badge: #D49B39;
+      --tai-seat1: #66F0C8;
+      --tai-seat2: #8AA2F0;
+      --tai-seat3: #DF7E72;
+      background: #000000;
+      color: #F5F5F7;
+      font-family: 'Pretendard', 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+    }
+    #council-root .tai-tabular { font-variant-numeric: tabular-nums; }
+    #council-root .tai-hidden { display: none !important; }
+    #council-root .tai-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    #council-root .tai-scroll::-webkit-scrollbar-track { background: #080808; }
+    #council-root .tai-scroll::-webkit-scrollbar-thumb { background: #1E2024; border-radius: 2px; }
+    #council-root .tai-scroll::-webkit-scrollbar-thumb:hover { background: #2E323A; }
+
+    #council-root .tai-cockpit {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      position: relative;
+    }
+    #council-root .tai-side-panel {
+      width: 352px;
+      min-width: 352px;
+      max-width: 352px;
+      height: 100%;
+      background: #080808;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.2s ease, min-width 0.2s ease, opacity 0.15s ease;
+      z-index: 25;
+    }
+    #council-root .tai-side-panel.is-left { border-right: 1px solid #1E2024; }
+    #council-root .tai-side-panel.is-right { border-left: 1px solid #1E2024; }
+    #council-root .tai-side-panel.is-collapsed {
+      width: 0 !important;
+      min-width: 0 !important;
+      border: 0 !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #council-root .tai-center-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background: #020305;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #council-root .tai-type-card {
+      background: #0A0A0A;
+      border: 1px solid #1E2024;
+      border-left-width: 3px;
+      border-radius: 2px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    #council-root .tai-type-card:hover { background: #111215; }
+    #council-root .tai-type-card.is-selected {
+      background: #141517;
+      border-color: #FFFFFF;
+      border-left-color: #FFFFFF !important;
+    }
+    #council-root .tai-step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 2px;
+      background: #D49B39;
+      color: #000000;
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    #council-root .tai-textarea,
+    #council-root .tai-input {
+      width: 100%;
+      background: #0A0A0A;
+      border: 1px solid #1E2024;
+      border-radius: 2px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #F5F5F7;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #council-root .tai-textarea { resize: none; }
+    #council-root .tai-textarea::placeholder,
+    #council-root .tai-input::placeholder { color: #6B7078; opacity: 1; }
+    #council-root .tai-textarea:focus,
+    #council-root .tai-input:focus { border-color: #4A4E58; }
+    #council-root .tai-select {
+      width: 100%;
+      height: 34px;
+      background: #0A0A0A;
+      border: 1px solid #262930;
+      border-radius: 2px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      color: #F5F5F7;
+      outline: none;
+    }
+    #council-root .tai-btn-primary {
+      flex: 1;
+      height: 38px;
+      background: #141517;
+      border: 1px solid #555962;
+      border-radius: 2px;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #council-root .tai-btn-primary:hover { background: #1F2126; border-color: #FFFFFF; }
+    #council-root .tai-btn-secondary {
+      flex: 1;
+      height: 38px;
+      background: #080808;
+      border: 1px solid #2E3138;
+      border-radius: 2px;
+      color: #D0D4DC;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    #council-root .tai-btn-secondary:hover { border-color: #777C86; color: #FFFFFF; }
+    #council-root .tai-glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(10, 12, 16, 0.86);
+      border: 1px solid #1E2024;
+      backdrop-filter: blur(8px);
+      font-size: 11.5px;
+      color: #D0D4DC;
+      white-space: nowrap;
+    }
+    #council-root .tai-ctrl-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(11, 13, 18, 0.9);
+      border: 1px solid #252830;
+      color: #D8DCE3;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #council-root .tai-ctrl-pill:hover { border-color: #555A66; color: #FFFFFF; }
+    #council-root .tai-ctrl-pill.is-on { border-color: #66F0C8; color: #66F0C8; background: rgba(9, 24, 19, 0.92); }
+    #council-root .tai-mode-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(8, 9, 13, 0.9);
+      border: 1px solid #1E2024;
+      backdrop-filter: blur(8px);
+    }
+    #council-root .tai-mode-btn {
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #8A8F99;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #council-root .tai-mode-btn.is-active {
+      background: #1C1F26;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px #323642;
+    }
+    #council-root .tai-right-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: #0A0A0A;
+      border: 1px solid #1E2024;
+      border-radius: 2px;
+    }
+    #council-root .tai-right-tab {
+      height: 30px;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #8A8F99;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    #council-root .tai-right-tab.is-active {
+      background: #191B20;
+      color: #FFFFFF;
+      box-shadow: inset 0 0 0 1px #2E323C;
+    }
+    #council-root .tai-sync-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 2px;
+      background: #0A0A0A;
+      border: 1px solid #24272E;
+      color: #C8CCD4;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #council-root .tai-sync-btn:hover { border-color: #555962; color: #FFFFFF; }
+    #council-root .tai-sync-btn.is-active { border-color: #2E6E5A; color: #66F0C8; background: #091713; }
+    #council-root .tai-meeting-card {
+      background: #0A0A0A;
+      border: 1px solid #181A1F;
+      border-radius: 2px;
+      padding: 11px 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    #council-root .tai-meeting-card:hover { border-color: #2C303A; background: #0E1014; }
+    #council-root .tai-meeting-card.is-live { border-left: 2px solid #E2B659; background: #0D0E12; }
+    #council-root .tai-meeting-card.is-drive { border-left: 2px solid #66F0C8; }
+    #council-root .tai-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 25px;
+      padding: 0 9px;
+      background: #080808;
+      border: 1px solid #282B33;
+      border-radius: 2px;
+      font-size: 11px;
+      color: #D0D4DC;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    #council-root .tai-mini-btn:hover { border-color: #FFFFFF; color: #FFFFFF; }
+    #council-root .tai-subtitle-card {
+      width: min(420px, 42%);
+      min-width: 260px;
+      padding: 16px 20px;
+      background: rgba(12, 13, 18, 0.92);
+      border: 1px solid rgba(223, 126, 114, 0.38);
+      border-radius: 6px;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.78), inset 0 0 24px rgba(223,126,114,0.06);
+      backdrop-filter: blur(10px);
+    }
+    #council-root .tai-turn-modal {
+      width: 640px;
+      max-width: 92%;
+      background: #0E111B;
+      border: 1.5px solid #D4A12A;
+      border-radius: 12px;
+      padding: 22px 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 36px rgba(212, 161, 42, 0.14);
+    }
+    #council-root .tai-doc-tab {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid #2A2D34;
+      border-radius: 2px;
+      background: #080808;
+      color: #A0A4AB;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #council-root .tai-doc-tab.is-active {
+      background: #FFFFFF;
+      color: #000000;
+      border-color: #FFFFFF;
+      font-weight: 700;
+    }
+    #council-root .tai-stage-surface {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    #council-root .tai-stage-surface.is-dragging {
+      cursor: grabbing;
+    }
+    #council-root .tai-stage-overlay {
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+    #council-root .tai-zoom-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 36px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(8, 10, 14, 0.88);
+      border: 1px solid #1E2024;
+      backdrop-filter: blur(10px);
+      flex-shrink: 0;
+    }
+    #council-root .tai-zoom-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      min-width: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: transparent;
+      border: 0;
+      color: #D0D4DC;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    #council-root .tai-zoom-btn:hover {
+      background: #1B1E26;
+      color: #FFFFFF;
+    }
+    #council-root .tai-zoom-reset {
+      min-width: 48px;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: #F5F5F7;
+    }
+    @media (max-width: 1180px) {
+      #council-root .tai-side-panel {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: min(352px, 86vw);
+        min-width: 0;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+      }
+      #council-root .tai-side-panel.is-left { left: 0; }
+      #council-root .tai-side-panel.is-right { right: 0; }
+      #council-root .tai-subtitle-card {
+        left: 50% !important;
+        top: auto !important;
+        bottom: 72px !important;
+        transform: translateX(-50%);
+        width: calc(100% - 32px);
+      }
+    }
+  </style>
+</head>
+<body data-page="council" class="h-screen w-screen overflow-hidden flex bg-[#000000] text-[#F5F5F7] select-none">
+  <section id="council-root" class="flex-1 min-h-0 flex flex-col"></section>
+  <div id="tai-standalone-toast"></div>
+
+  <script>
+    // ── 단독 미리보기(로컬 file:// · 제미나이 캔버스)용 경량 유틸 & Brain Drive 더미 폴백 ──
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    let _toastTid = null;
+    function showToast(msg) {
+      const el = document.getElementById('tai-standalone-toast');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.classList.add('show');
+      if (_toastTid) clearTimeout(_toastTid);
+      _toastTid = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    (function installStandaloneBrainMock() {
+      const realFetch = window.fetch ? window.fetch.bind(window) : null;
+      const isStandalone = location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'blob:' || location.hostname === '';
+      const mockItems = [
+        {
+          id: 'mock-drv-1',
+          title: '2026-12-18_드쥬르_겨울릴스_전략회의록.md',
+          version: '4',
+          size: 25395,
+          modifiedTime: '2026-12-18T14:15:00Z'
+        },
+        {
+          id: 'mock-drv-2',
+          title: '2026-12-18_council3_session_log.json',
+          version: '2',
+          size: 120832,
+          modifiedTime: '2026-12-18T14:16:00Z'
+        }
+      ];
+      function jsonMock(payload) {
+        const bodyText = JSON.stringify(payload);
+        return {
+          ok: true,
+          status: 200,
+          text: async () => bodyText,
+          json: async () => payload
+        };
+      }
+      function mockResponse(u) {
+        if (u.includes('/api/brain/drive/status')) return jsonMock({ state: 'ok' });
+        if (u.includes('/api/brain/drive/list')) return jsonMock({ items: mockItems });
+        if (u.includes('/api/brain/drive/item')) return jsonMock({ id: 'mock-folder', version: 'v10' });
+        if (u.includes('/api/brain/drive/upload')) {
+          return jsonMock({ id: 'mock-uploaded-' + Date.now(), version: 'v11', handle: 'mock-h', nextOffset: 0 });
+        }
+        return null;
+      }
+      window.fetch = async (input, init) => {
+        const u = typeof input === 'string' ? input : (input && input.url) || '';
+        if (u.includes('/api/brain/drive/')) {
+          if (isStandalone || !realFetch) return mockResponse(u);
+          try {
+            const res = await realFetch(input, init);
+            if (res.status === 404) return mockResponse(u);
+            return res;
+          } catch {
+            return mockResponse(u);
+          }
+        }
+        return realFetch ? realFetch(input, init) : new Response('{}', { status: 200 });
+      };
+      try {
+        if (isStandalone && typeof localStorage !== 'undefined' && !localStorage.getItem('tai_meetings_folder_id')) {
+          localStorage.setItem('tai_meetings_folder_id', 'preview-folder-mock');
+        }
+      } catch {}
+    })();
+
+    // ▼ 실서비스 pickle-office/index.html 1:1 동일 CouncilModule 코드 ▼
+    // ═════════ 트리플 AI 회의실 (3컬럼 100vh 콕핏 + Brain Drive 자동 동기화) ═════════
+    const CouncilModule = (() => {
+      // [설정 위치] BRAIN_DRIVE_POLICY에 승인된 기본 폴더 ID를 여기에 지정하거나 우측 '동기화 설정' 탭에서 입력·저장
+      const DEFAULT_MEETINGS_FOLDER_ID = (location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'blob:') ? 'preview-folder-mock' : '';
+      const DEFAULT_BRAIN_API_BASE = '';
+      const LOCAL_TRIPLE_AI_URL = 'http://127.0.0.1:8721';
+      const MAX_SINGLE_UPLOAD_BYTES = 8 * 1024 * 1024; // 8MB 이하 단건 업로드
+      const CHUNK_UPLOAD_BYTES = 4 * 1024 * 1024;      // 8MB 초과 4MB 분할 업로드
+      const LS_FOLDER_KEY = 'tai_meetings_folder_id';
+      const LS_API_BASE_KEY = 'tai_brain_api_base';
+      const LS_SYNCED_KEY = 'tai_synced_files_v1';
+      const LS_SESSIONS_KEY = 'tai_sessions_v1';
+
+      const DISCUSSION_TYPES = [
+        {
+          id: 'moderator',
+          title: '내가 사회자',
+          roles: '나 · AI 셋',
+          desc: '셋의 의견을 듣고 직접 캐묻고 싶을 때. 더 물을지 끝낼지 내가 정합니다',
+          border: '#FFFFFF',
+          titleColor: '#FFFFFF'
+        },
+        {
+          id: 'decision',
+          title: '큰 결정 따져 보기',
+          roles: '진행자 · 하자는 쪽 · 말자는 쪽',
+          desc: '이직 · 창업 · 투자가 아닌 큰 선택을 앞두고 양쪽 말을 다 들어 보고 싶을 때',
+          border: '#D39C39',
+          titleColor: '#E0AE4C'
+        },
+        {
+          id: 'rehearsal',
+          title: '협상·면접 리허설',
+          roles: '코치 · 내 편 · 상대',
+          desc: '협상이나 면접, 어려운 대화를 앞두고 상대가 어떻게 나올지 미리 겪어 보고 싶을 때',
+          border: '#6584DA',
+          titleColor: '#7A9AEF'
+        },
+        {
+          id: 'court',
+          title: '모의 법정 (가상 사건)',
+          roles: '판사 · 검사 · 변호인',
+          desc: '지어낸 사건이나 널리 알려진 판례로 토론 연습을 할 때. 실제로 겪고 있는 사건에는 쓰지 않는다',
+          border: '#CE6864',
+          titleColor: '#DF7A76'
+        },
+        {
+          id: 'custom',
+          title: '커스텀 회담',
+          roles: '자리 이름 · 입장 · 승부 여부를 직접 정합니다',
+          desc: '정해진 틀 없이 원하는 주제로 맞붙이고 싶을 때',
+          border: '#A4A4A4',
+          titleColor: '#E0E0E0'
+        }
+      ];
+
+      const DEFAULT_SESSIONS = [
+        {
+          id: 'sess-opensource',
+          status: 'live',
+          typeId: 'moderator',
+          typeLabel: '소스 공개 vs 회담권 판매',
+          dateLabel: '12월 15일 오전 10:57',
+          title: '우리가 만든 3자 회담 프로그램을 소스 공개로 풀 것인가, 회담권을 파는 유료 서비스로 만들 것인가. 둘 중 지금 무엇을 먼저 해야 하는가.',
+          opinion: '초기 신뢰와 사용자 유입을 먼저 만들고 싶습니다.',
+          reference: '현재 월 유지비 12만원, 기존 유튜브 구독자 4.2만명, 1인 개발자 체제. 무료 공개 시 커뮤니티 확산 속도는 빠르지만 유지비 회수 구조가 필요합니다.',
+          seats: ['코덱스', '안티그래비티', '클로드'],
+          seatRoles: ['소스 공개 쪽', '회담권 판매 쪽', '진행자'],
+          turnsLabel: '발언 20개',
+          readTokens: 179397,
+          writtenTokens: 9735,
+          durationSec: 592,
+          moderatorQuestion: '초기 3개월 안에 수익과 사용자 신뢰를 동시에 잡으려면, 소스 공개와 유료 회담권 중 무엇부터 시작해야 합니까?',
+          turns: [
+            { seat: 2, phase: '개회', round: 1, order: 1, tokens: '2.6k', durationSec: 13, chars: 526, text: '저는 10년 뒤 인류가 멸망하거나 유토피아가 올지보다, 지금 1인 팀이 3개월 안에 살아남는 구조가 먼저라고 봅니다. 양쪽의 핵심 쟁점을 정리해 보겠습니다.' },
+            { seat: 0, phase: '첫 의견', round: 1, order: 2, tokens: '1.9k', durationSec: 11, chars: 482, text: '소스 공개를 먼저 택해야 합니다. 로컬 실행형 AI 회의실은 보안·신뢰가 핵심인데, 코드를 열어 두면 개발자·크리에이터 커뮤니티에서 하루 만에 검증과 확산이 일어납니다.' },
+            { seat: 1, phase: '첫 의견', round: 1, order: 3, tokens: '2.1k', durationSec: 12, chars: 495, text: '유료 회담권이 먼저입니다. 비개발자 대다수는 GitHub 설치 단계에서 이탈합니다. 바로 눌러서 토론을 열어 보는 웹 회담권이 실제 지불 의사를 가장 빠르게 증명합니다.' },
+            { seat: 2, phase: '쟁점 정리', round: 2, order: 1, tokens: '2.4k', durationSec: 14, chars: 510, text: '핵심은 "설치 장벽" 대 "신뢰 확보"입니다. 그렇다면 무료 코어 공개 + 클라우드 회담권 동시 출시 하이브리드 전략에 대해 양측 반론을 듣겠습니다.' },
+            { seat: 0, phase: '반론', round: 2, order: 2, tokens: '2.0k', durationSec: 10, chars: 468, text: '코어는 MIT로 공개하되, 자동 녹화·회의록 드라이브 동기화·프리미엄 무대 프리셋만 유료로 묶으면 신뢰와 현금흐름을 동시에 잡을 수 있습니다.' },
+            { seat: 1, phase: '반론', round: 2, order: 3, tokens: '2.2k', durationSec: 12, chars: 490, text: '1인 팀이 오픈소스 이슈 대응과 결제 CS를 동시에 감당하면 번아웃이 옵니다. 첫 30일은 유료 베타 100명에게 집중해 현금을 만든 뒤 코어를 여는 편이 안전합니다.' },
+            { seat: 2, phase: '맺음', round: 3, order: 1, tokens: '2.5k', durationSec: 13, chars: 530, text: '정리하면, 1단계로 로컬 원코어 데모+드라이브 자동 동기화를 공개해 신뢰를 얻고, 2단계로 설치 없는 웹 회담권으로 확장하는 단계적 로드맵이 가장 현실적입니다.' }
+          ]
+        },
+        {
+          id: 'sess-coding',
+          status: 'done',
+          typeId: 'decision',
+          typeLabel: 'AI 코딩 왕 결정전',
+          dateLabel: '12월 15일 09:15',
+          title: '코딩을 시킬 AI를 하나만 고른다면 코덱스와 제미나이 가운데 누구인가. 보는 사람은 코딩을 막 시작한 1~2인 팀이고, 한 달에 하나씩 제품을 낸다.',
+          opinion: '',
+          reference: '월 예산 10만원 이내, 웹앱·자동화 스크립트 중심, 오류 수정과 UI 구현 속도 중시.',
+          seats: ['코덱스', '안티그래비티', '클로드'],
+          seatRoles: ['하자는 쪽', '말자는 쪽', '진행자'],
+          turnsLabel: '7 / 7차례',
+          readTokens: 67012,
+          writtenTokens: 3775,
+          durationSec: 218,
+          moderatorQuestion: '코딩 입문 1~2인 팀이 매달 1개 제품을 출시할 때 가장 실패가 적은 AI 조합은 무엇입니까?',
+          turns: [
+            { seat: 2, phase: '개회', round: 1, order: 1, tokens: '1.8k', durationSec: 9, chars: 380, text: '1~2인 초보 팀 기준에서 "한 번에 끝까지 돌아가는 코드"와 "시각적 UI 수정 편의성" 두 축으로 비교하겠습니다.' },
+            { seat: 0, phase: '첫 의견', round: 1, order: 2, tokens: '2.1k', durationSec: 11, chars: 440, text: '터미널 테스트 자동화와 백엔드 버그 추적에서는 정밀한 diff 검증 루프가 압도적으로 안정적입니다.' },
+            { seat: 1, phase: '첫 의견', round: 1, order: 3, tokens: '2.0k', durationSec: 10, chars: 425, text: '긴 문맥과 이미지 시안을 통째로 읽고 단일 HTML 화면을 뽑아내는 속도는 멀티모달 모델이 유리합니다.' }
+          ]
+        },
+        {
+          id: 'sess-lunch',
+          status: 'done',
+          typeId: 'custom',
+          typeLabel: '점심 끝장 토론',
+          dateLabel: '12월 15일 08:14',
+          title: '오늘 점심으로 짜장면과 짬뽕 가운데 무엇을 먹을지 따져 본다. 화면 확인용 시험이다.',
+          opinion: '',
+          reference: '비 오는 날, 오후 미팅 2건 예정.',
+          seats: ['코덱스', '안티그래비티', '클로드'],
+          seatRoles: ['짜장면 쪽', '짬뽕 쪽', '진행자'],
+          turnsLabel: '7 / 7차례',
+          readTokens: 3426,
+          writtenTokens: 280,
+          durationSec: 84,
+          moderatorQuestion: '비 오는 날 오후 미팅이 2건 있을 때 짜장면과 짬뽕 중 최선의 선택은?',
+          turns: [
+            { seat: 2, phase: '개회', round: 1, order: 1, tokens: '0.6k', durationSec: 5, chars: 180, text: '오후 미팅 컨디션과 옷에 튈 위험까지 고려해 양측 주장을 들어 보겠습니다.' },
+            { seat: 0, phase: '첫 의견', round: 1, order: 2, tokens: '0.5k', durationSec: 4, chars: 165, text: '국물 튐 위험이 적고 속이 편안한 짜장면이 오후 미팅에 안전합니다.' },
+            { seat: 1, phase: '첫 의견', round: 1, order: 3, tokens: '0.6k', durationSec: 5, chars: 170, text: '비 오는 날 따뜻한 국물로 각성 효과를 주는 짬뽕이 집중력 회복에 유리합니다.' }
+          ]
+        },
+        {
+          id: 'sess-court',
+          status: 'done',
+          typeId: 'court',
+          typeLabel: '모의 법정 (가상 사건)',
+          dateLabel: '12월 12일 23:28',
+          title: '가상 사건: 1인 카페 사장 김하늘 씨(가상 인물)는 AI 영상 도구로 15초 가게 광고를 만들어 SNS에 올렸다. 프롬프트에는 "30대 ..."',
+          opinion: '',
+          reference: '실제 사건이 아닌 AI 광고 표기 기준 토론용 가상 시나리오.',
+          seats: ['코덱스', '안티그래비티', '클로드'],
+          seatRoles: ['검사', '변호인', '판사'],
+          turnsLabel: '7 / 7차례',
+          readTokens: 68318,
+          writtenTokens: 4367,
+          durationSec: 304,
+          moderatorQuestion: '소상공인 AI 생성 SNS 광고에서 생성형 표기 누락 시 소비자 오인 가능성은 어느 수준인가?',
+          turns: [
+            { seat: 2, phase: '개회', round: 1, order: 1, tokens: '1.9k', durationSec: 10, chars: 410, text: '가상 모의 법정을 개회합니다. 검사와 변호인은 실제 매장 정보와 연출 영상의 경계를 중심으로 진술해 주십시오.' },
+            { seat: 0, phase: '첫 의견', round: 1, order: 2, tokens: '2.2k', durationSec: 12, chars: 470, text: '실존하지 않는 인테리어와 메뉴를 사실처럼 보이게 했다면 소비자 오인 소지가 발생합니다.' },
+            { seat: 1, phase: '첫 의견', round: 1, order: 3, tokens: '2.1k', durationSec: 11, chars: 455, text: '분위기 전달 목적의 단편 연출이며 실제 메뉴·가격을 허위로 기재하지 않았다면 과도한 제재는 부당합니다.' }
+          ]
+        }
+      ];
+
+      function safeGetLS(key, fallback = '') {
+        try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; }
+      }
+      function safeSetLS(key, value) {
+        try { localStorage.setItem(key, value); } catch {}
+      }
+      function loadSyncedMap() {
+        try { return JSON.parse(safeGetLS(LS_SYNCED_KEY, '{}')) || {}; } catch { return {}; }
+      }
+      function saveSyncedMap(map) {
+        safeSetLS(LS_SYNCED_KEY, JSON.stringify(map));
+      }
+      function loadSessions() {
+        try {
+          const raw = safeGetLS(LS_SESSIONS_KEY, '');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          }
+        } catch {}
+        return JSON.parse(JSON.stringify(DEFAULT_SESSIONS));
+      }
+
+      // ── Pure helpers (exported for unit tests too) ──
+      function getMimeType(file) {
+        const name = String(file && file.name || '').toLowerCase();
+        if (name.endsWith('.md')) return 'text/markdown';
+        if (name.endsWith('.json')) return 'application/json';
+        if (name.endsWith('.txt')) return 'text/plain';
+        return (file && file.type) ? file.type : 'application/octet-stream';
+      }
+
+      function createOperationUuid() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return crypto.randomUUID();
+        }
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+          const r = (Math.random() * 16) | 0;
+          const v = ch === 'x' ? r : ((r & 0x3) | 0x8);
+          return v.toString(16);
+        });
+      }
+
+      function buildDedupKey(file) {
+        return `${file.name}::${file.lastModified}::${file.size}`;
+      }
+
+      function buildBrainUrl(base, subPath) {
+        const cleanBase = String(base || '').trim().replace(/\/+$/, '');
+        return `${cleanBase}/api/brain/drive${subPath}`;
+      }
+
+      async function parseJsonOrThrow(res, fallbackLabel) {
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : {}; } catch { data = null; }
+        if (!res.ok || (data && data.error)) {
+          const code = (data && data.error) ? String(data.error) : `HTTP_${res.status}`;
+          const err = new Error(code);
+          err.code = code;
+          err.status = res.status;
+          err.detail = (data && data.message) || fallbackLabel || '';
+          throw err;
+        }
+        return data || {};
+      }
+
+      // Exact Brain Drive upload protocol (NO multipart/form-data)
+      async function uploadFileProtocol(file, folderId, apiBase, fetchImpl = fetch) {
+        if (!folderId) {
+          const err = new Error('missing_folder_id');
+          err.code = 'missing_folder_id';
+          throw err;
+        }
+        // 1. 매 업로드 직전 부모 폴더 최신 version 조회
+        const itemRes = await fetchImpl(
+          buildBrainUrl(apiBase, `/item?id=${encodeURIComponent(folderId)}`),
+          { method: 'GET', credentials: 'include' }
+        );
+        const itemData = await parseJsonOrThrow(itemRes, '폴더 버전 조회 실패');
+        const version = String(itemData.version ?? (itemData.item && itemData.item.version) ?? '');
+        if (!version) {
+          const err = new Error('missing_folder_version');
+          err.code = 'missing_folder_version';
+          throw err;
+        }
+
+        const mimeType = getMimeType(file);
+        const opId = createOperationUuid();
+
+        // 2-A. 단건 업로드 (8MB 이하) — raw binary
+        if (file.size <= MAX_SINGLE_UPLOAD_BYTES) {
+          const url = buildBrainUrl(
+            apiBase,
+            `/upload?id=${encodeURIComponent(folderId)}&name=${encodeURIComponent(file.name)}&version=${encodeURIComponent(version)}`
+          );
+          const upRes = await fetchImpl(url, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': mimeType,
+              'x-sb-operation': opId
+            },
+            body: file
+          });
+          return parseJsonOrThrow(upRes, '단건 업로드 실패');
+        }
+
+        // 2-B. 분할 업로드 (8MB 초과) — upload-start + 4MB upload-chunk 반복
+        const startUrl = buildBrainUrl(apiBase, `/upload-start?id=${encodeURIComponent(folderId)}`);
+        const startRes = await fetchImpl(startUrl, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-sb-operation': opId
+          },
+          body: JSON.stringify({
+            id: folderId,
+            name: file.name,
+            size: file.size,
+            mimeType,
+            version
+          })
+        });
+        const startData = await parseJsonOrThrow(startRes, '분할 업로드 시작 실패');
+        const handle = startData.handle;
+        let offset = Number(startData.nextOffset || 0);
+        let lastResult = startData;
+
+        while (offset < file.size) {
+          const end = Math.min(offset + CHUNK_UPLOAD_BYTES, file.size);
+          const chunk = file.slice(offset, end);
+          const chunkUrl = buildBrainUrl(apiBase, `/upload-chunk?h=${encodeURIComponent(handle)}`);
+          const chunkRes = await fetchImpl(chunkUrl, {
+            method: 'PUT',
+            credentials: 'include',
+            headers: {
+              'Content-Range': `bytes ${offset}-${end - 1}/${file.size}`
+            },
+            body: chunk
+          });
+          lastResult = await parseJsonOrThrow(chunkRes, '분할 청크 전송 실패');
+          offset = typeof lastResult.nextOffset === 'number' && lastResult.nextOffset > offset
+            ? lastResult.nextOffset
+            : end;
+        }
+        return lastResult;
+      }
+
+      // Expose pure helpers for automated verification tests
+      window.__COUNCIL_HELPERS__ = {
+        DEFAULT_MEETINGS_FOLDER_ID,
+        MAX_SINGLE_UPLOAD_BYTES,
+        CHUNK_UPLOAD_BYTES,
+        LOCAL_TRIPLE_AI_URL,
+        getMimeType,
+        createOperationUuid,
+        buildDedupKey,
+        buildBrainUrl,
+        uploadFileProtocol
+      };
+
+      const MIN_STAGE_ZOOM = 0.5;
+      const MAX_STAGE_ZOOM = 2.0;
+
+      const st = {
+        mounted: false,
+        sessions: loadSessions(),
+        activeSessionId: 'sess-opensource',
+        selectedTypeId: 'moderator',
+        centerMode: 'stage',     // 'stage' | 'doc' | 'minutes' | 'iframe'
+        docLayout: 'parallel',   // 'parallel' | 'stream'
+        docRefOpen: false,
+        rightTab: 'list',        // 'list' | 'sync'
+        leftCollapsed: false,
+        rightCollapsed: false,
+        captureMode: false,
+        turnIdx: 0,
+        playing: true,
+        speed: 1,
+        ttsEnabled: false,
+        speechRate: 1.35,
+        typedChars: 999,
+        typeTimer: null,
+        searchQuery: '',
+        meetingsFolderId: safeGetLS(LS_FOLDER_KEY, DEFAULT_MEETINGS_FOLDER_ID),
+        brainApiBase: safeGetLS(LS_API_BASE_KEY, DEFAULT_BRAIN_API_BASE),
+        driveState: 'checking',
+        driveItems: [],
+        driveError: '',
+        dirHandle: null,
+        syncTimer: null,
+        isSyncing: false,
+        lastSyncNote: '미연결',
+        localOnline: null,
+        rafId: null,
+        zoom: 1,
+        targetZoom: 1,
+        panX: 0,
+        panY: 0,
+        targetPanX: 0,
+        targetPanY: 0,
+        dragging: false,
+        dragMoved: false
+      };
+
+      function clampStageZoom(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return 1;
+        return Math.min(MAX_STAGE_ZOOM, Math.max(MIN_STAGE_ZOOM, Math.round(n * 1000) / 1000));
+      }
+
+      function clampStagePan(px, py, z) {
+        const limit = Math.max(stageW, stageH, 600) * 0.65 * z;
+        return [
+          Math.min(limit, Math.max(-limit, px)),
+          Math.min(limit, Math.max(-limit, py))
+        ];
+      }
+
+      function applyOverlayTransform() {
+        const overlay = document.getElementById('tai-stage-overlay');
+        if (overlay) {
+          overlay.style.transform = `translate3d(${st.panX.toFixed(2)}px, ${st.panY.toFixed(2)}px, 0) scale(${st.zoom.toFixed(4)})`;
+        }
+        const label = document.getElementById('tai-zoom-reset');
+        if (label) {
+          label.textContent = `${Math.round(st.targetZoom * 100)}%`;
+        }
+      }
+
+      function setStageZoom(nextZoom, immediate = false) {
+        st.targetZoom = clampStageZoom(nextZoom);
+        const [cxPan, cyPan] = clampStagePan(st.targetPanX, st.targetPanY, st.targetZoom);
+        st.targetPanX = cxPan;
+        st.targetPanY = cyPan;
+        if (immediate) {
+          st.zoom = st.targetZoom;
+          st.panX = st.targetPanX;
+          st.panY = st.targetPanY;
+        }
+        applyOverlayTransform();
+        return st.targetZoom;
+      }
+
+      function resetStageView(immediate = false) {
+        st.targetZoom = 1;
+        st.targetPanX = 0;
+        st.targetPanY = 0;
+        if (immediate) {
+          st.zoom = 1;
+          st.panX = 0;
+          st.panY = 0;
+        }
+        applyOverlayTransform();
+      }
+
+      window.__COUNCIL_HELPERS__.setStageZoom = setStageZoom;
+      window.__COUNCIL_HELPERS__.resetStageView = resetStageView;
+      window.__COUNCIL_HELPERS__.getStageTransform = () => ({
+        zoom: st.zoom,
+        targetZoom: st.targetZoom,
+        panX: st.panX,
+        panY: st.panY,
+        targetPanX: st.targetPanX,
+        targetPanY: st.targetPanY
+      });
+
+      function getActiveSession() {
+        return st.sessions.find((s) => s.id === st.activeSessionId) || st.sessions[0];
+      }
+
+      function mulberry32(a) {
+        return function() {
+          let t = a += 0x6D2B79F5;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function formatBytes(bytes) {
+        const n = Number(bytes || 0);
+        if (!n) return '';
+        if (n < 1024) return `${n} B`;
+        if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+        return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function formatDateShort(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        const mm = d.getMonth() + 1;
+        const dd = d.getDate();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${mm}월 ${dd}일 ${hh}:${mi}`;
+      }
+
+      function showCouncilError(codeOrMsg) {
+        st.driveError = codeOrMsg ? String(codeOrMsg) : '';
+        const el = document.getElementById('tai-error-banner');
+        if (!el) return;
+        if (!st.driveError) {
+          el.classList.add('tai-hidden');
+          el.textContent = '';
+          return;
+        }
+        el.classList.remove('tai-hidden');
+        el.innerHTML = `<span class="font-semibold">오류:</span> ${escapeHtml(st.driveError)}`;
+      }
+
+      function renderDriveBadge() {
+        const badge = document.getElementById('tai-drive-status-badge');
+        if (!badge) return;
+        const colorMap = {
+          ok: ['#66F0C8', 'Brain Drive: ok'],
+          checking: ['#A0A4AB', 'Brain Drive: 확인 중'],
+          unconfigured: ['#E2B659', 'Brain Drive: 미설정'],
+          denied: ['#DF7E72', 'Brain Drive: denied'],
+          expired: ['#DF7E72', 'Brain Drive: expired'],
+          error: ['#DF7E72', 'Brain Drive: error']
+        };
+        const [color, label] = colorMap[st.driveState] || ['#DF7E72', `Brain Drive: ${st.driveState}`];
+        badge.style.color = color;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${color}"></span>${escapeHtml(label)}`;
+      }
+
+      function renderLocalBtn() {
+        const btn = document.getElementById('tai-btn-local-iframe');
+        if (!btn) return;
+        const dotColor = st.localOnline === true ? '#66F0C8' : (st.localOnline === false ? '#DF7E72' : '#A0A4AB');
+        btn.classList.toggle('is-active', st.centerMode === 'iframe');
+        btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${dotColor}"></span>로컬(8721) iframe`;
+      }
+
+      async function probeLocalTripleAi() {
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 1800);
+          await fetch(LOCAL_TRIPLE_AI_URL, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(tid);
+          st.localOnline = true;
+        } catch {
+          st.localOnline = false;
+        }
+        renderLocalBtn();
+        if (st.centerMode === 'iframe') renderLocalIframeView();
+        return st.localOnline;
+      }
+
+      async function checkDriveStatus() {
+        st.driveState = 'checking';
+        renderDriveBadge();
+        try {
+          const res = await fetch(buildBrainUrl(st.brainApiBase, '/status'), {
+            method: 'GET',
+            credentials: 'include'
+          });
+          const data = await parseJsonOrThrow(res, '상태 조회 실패');
+          st.driveState = data.state || 'ok';
+          showCouncilError('');
+        } catch (err) {
+          st.driveState = 'error';
+          showCouncilError(`Brain Drive 상태 조회 실패 (${err.code || err.message})`);
+        }
+        renderDriveBadge();
+      }
+
+      async function loadDriveList() {
+        if (!st.meetingsFolderId) {
+          st.driveItems = [];
+          renderRightList();
+          return;
+        }
+        try {
+          const res = await fetch(
+            buildBrainUrl(st.brainApiBase, `/list?id=${encodeURIComponent(st.meetingsFolderId)}`),
+            { method: 'GET', credentials: 'include' }
+          );
+          const data = await parseJsonOrThrow(res, '회의록 목록 조회 실패');
+          st.driveItems = Array.isArray(data.items) ? data.items : [];
+          showCouncilError('');
+        } catch (err) {
+          showCouncilError(`회의록 목록 조회 오류 (${err.code || err.message})`);
+        }
+        renderRightList();
+      }
+
+      async function syncLocalFolder() {
+        if (st.isSyncing) return;
+        if (!st.dirHandle) {
+          showCouncilError('먼저 council3_out 폴더를 연결해 주세요.');
+          return;
+        }
+        if (!st.meetingsFolderId) {
+          setRightTab('sync');
+          showCouncilError('동기화 설정 탭에서 MEETINGS_FOLDER_ID를 먼저 입력해 주세요.');
+          return;
+        }
+        st.isSyncing = true;
+        const syncBtn = document.getElementById('tai-btn-sync-now');
+        if (syncBtn) syncBtn.textContent = '동기화 중...';
+        let uploadedCount = 0;
+        try {
+          const syncedMap = loadSyncedMap();
+          for await (const entry of st.dirHandle.values()) {
+            if (entry.kind !== 'file') continue;
+            const file = await entry.getFile();
+            if (!file || file.size === 0) continue;
+            const dedupKey = buildDedupKey(file);
+            if (syncedMap[dedupKey]) continue;
+            await uploadFileProtocol(file, st.meetingsFolderId, st.brainApiBase);
+            syncedMap[dedupKey] = Date.now();
+            saveSyncedMap(syncedMap);
+            uploadedCount++;
+          }
+          showCouncilError('');
+          const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          st.lastSyncNote = uploadedCount > 0
+            ? `${uploadedCount}개 업로드 완료 (${nowStr})`
+            : `새 파일 없음 (${nowStr})`;
+          if (uploadedCount > 0 && typeof showToast === 'function') {
+            showToast(`council3_out 회의록 ${uploadedCount}개를 Brain Drive에 동기화했어요.`);
+          }
+          await loadDriveList();
+        } catch (err) {
+          st.lastSyncNote = `실패: ${err.code || err.message}`;
+          showCouncilError(`자동 동기화 오류 (${err.code || err.message})`);
+        } finally {
+          st.isSyncing = false;
+          if (syncBtn) syncBtn.textContent = '↑ 지금 동기화';
+          renderSyncDiagnostics();
+        }
+      }
+
+      async function connectLocalFolder() {
+        if (typeof window.showDirectoryPicker !== 'function') {
+          showCouncilError('이 브라우저는 폴더 자동 감시(showDirectoryPicker)를 지원하지 않습니다. Chrome 또는 Edge 데스크톱에서 열어 주세요.');
+          return;
+        }
+        try {
+          st.dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+          const connectBtn = document.getElementById('tai-btn-connect-folder');
+          if (connectBtn) {
+            connectBtn.classList.add('is-active');
+            connectBtn.textContent = `📂 ${st.dirHandle.name} 감시 중(15초)`;
+          }
+          if (st.syncTimer) clearInterval(st.syncTimer);
+          st.syncTimer = setInterval(() => { syncLocalFolder(); }, 15000);
+          renderSyncDiagnostics();
+          await syncLocalFolder();
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          showCouncilError(`폴더 연결 실패 (${err && err.message || 'unknown'})`);
+        }
+      }
+
+      function renderSyncDiagnostics() {
+        const el = document.getElementById('tai-sync-diag');
+        if (!el) return;
+        const syncedCount = Object.keys(loadSyncedMap()).length;
+        el.innerHTML = `
+          <div>연결 폴더: <strong class="text-[#F5F5F7]">${escapeHtml(st.dirHandle ? st.dirHandle.name : '미연결')}</strong></div>
+          <div>대상 폴더 ID: <strong class="text-[#F5F5F7]">${escapeHtml(st.meetingsFolderId || '미설정')}</strong></div>
+          <div>API 기준 주소: <strong class="text-[#F5F5F7]">${escapeHtml(st.brainApiBase || '(현재 도메인 /api/brain/drive)')}</strong></div>
+          <div>누적 동기화 기록: <strong class="text-[#66F0C8] tai-tabular">${syncedCount}건</strong> · 최근: ${escapeHtml(st.lastSyncNote)}</div>
+        `;
+      }
+
+      function renderLeftTypes() {
+        const host = document.getElementById('tai-type-list');
+        if (!host) return;
+        host.innerHTML = DISCUSSION_TYPES.map((t) => {
+          const selected = t.id === st.selectedTypeId;
+          return `
+            <div data-tai-type="${t.id}" class="tai-type-card ${selected ? 'is-selected' : ''}" style="border-left-color: ${t.border};">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[12.5px] font-bold" style="color: ${selected ? '#FFFFFF' : t.titleColor};">${selected ? '■' : '□'} ${escapeHtml(t.title)}</span>
+                ${selected ? '<span class="text-[10.5px] text-[#A0A4AB]">선택됨</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[#A0A4AB] mt-0.5">${escapeHtml(t.roles)}</div>
+              <div class="text-[10.5px] text-[#6B7078] mt-1 leading-[1.35]">${escapeHtml(t.desc)}</div>
+            </div>
+          `;
+        }).join('');
+        host.querySelectorAll('[data-tai-type]').forEach((card) => {
+          card.addEventListener('click', () => {
+            st.selectedTypeId = card.dataset.taiType;
+            renderLeftTypes();
+          });
+        });
+      }
+
+      function renderStatsAndHeader() {
+        const sess = getActiveSession();
+        const turns = sess.turns || [];
+        const curTurn = turns[Math.min(st.turnIdx, Math.max(0, turns.length - 1))] || { seat: 2, phase: '첫 의견', tokens: '2.6k', durationSec: 13, chars: 0, round: 1 };
+        const liveCount = st.sessions.filter((s) => s.status === 'live').length;
+        const totalRead = st.sessions.reduce((acc, s) => acc + Number(s.readTokens || 0), 0);
+        const totalWritten = st.sessions.reduce((acc, s) => acc + Number(s.writtenTokens || 0), 0);
+
+        const topStats = document.getElementById('tai-top-stats-pill');
+        if (topStats) {
+          topStats.innerHTML = `
+            <span><span class="text-[#6B7078]">연 회담</span> <strong class="text-[#FFFFFF]">${st.sessions.length}</strong></span>
+            <span class="h-2.5 w-px bg-[#22252C]"></span>
+            <span><span class="text-[#6B7078]">진행 중</span> <strong class="text-[#E2B659]">${liveCount}</strong></span>
+            <span class="h-2.5 w-px bg-[#22252C]"></span>
+            <span class="inline-flex items-center gap-1 text-[#F5F5F7] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-[#CE6864]"></span>LIVE</span>
+            <span class="h-2.5 w-px bg-[#22252C]"></span>
+            <span class="text-[#D0D4DC]">${Math.min(st.turnIdx + 1, Math.max(1, turns.length))} / ${Math.max(1, turns.length)}</span>
+          `;
+        }
+
+        const tokenBadge = document.getElementById('tai-top-tokens');
+        if (tokenBadge) tokenBadge.textContent = curTurn.tokens || '2.6k';
+
+        const gaugeWrap = document.getElementById('tai-top-gauges');
+        if (gaugeWrap) {
+          const seatColors = ['#66F0C8', '#8AA2F0', '#DF7E72'];
+          const names = sess.seats || ['코덱스', '안티그래비티', '클로드'];
+          gaugeWrap.innerHTML = names.map((nm, idx) => {
+            const active = idx === curTurn.seat;
+            return `
+              <div class="flex flex-col" style="min-width:44px">
+                <div class="flex items-center justify-between gap-1 text-[9.5px] leading-none">
+                  <span style="color:${seatColors[idx]};font-weight:${active ? 600 : 400}">${escapeHtml(nm)}</span>
+                  ${active ? `<span class="tai-tabular text-[#F5F5F7]">${escapeHtml(curTurn.tokens || '2.6k')}</span>` : ''}
+                </div>
+                <span class="h-[2px] w-full mt-1" style="background:${active ? seatColors[idx] : '#1E2024'};${active ? `box-shadow:0 0 6px ${seatColors[idx]}` : ''}"></span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const barsWrap = document.getElementById('tai-turn-bars');
+        if (barsWrap) {
+          const totalSegs = Math.max(turns.length, 23);
+          const activeSegs = Math.max(1, Math.round(((st.turnIdx + 1) / Math.max(1, turns.length)) * totalSegs));
+          barsWrap.innerHTML = Array.from({ length: totalSegs }, (_, i) => {
+            const lit = i < activeSegs;
+            return `<span style="width:7px;height:2px;background:${lit ? '#DF7E72' : '#1E2128'}"></span>`;
+          }).join('');
+        }
+
+        const footerRead = document.getElementById('tai-footer-read');
+        const footerWritten = document.getElementById('tai-footer-written');
+        if (footerRead) footerRead.textContent = totalRead.toLocaleString('ko-KR');
+        if (footerWritten) footerWritten.textContent = totalWritten.toLocaleString('ko-KR');
+
+        const metaEl = document.getElementById('tai-stage-meta');
+        if (metaEl) metaEl.textContent = `발언 ${curTurn.durationSec || 13}초 · 실제 토큰`;
+
+        // Seat labels
+        const seatNames = sess.seats || ['코덱스', '안티그래비티', '클로드'];
+        for (let i = 0; i < 3; i++) {
+          const nameEl = document.getElementById(`tai-seat-name-${i}`);
+          const stateEl = document.getElementById(`tai-seat-state-${i}`);
+          const subEl = document.getElementById(`tai-seat-sub-${i}`);
+          if (nameEl) nameEl.textContent = seatNames[i] || `AI ${i + 1}`;
+          const speaking = i === curTurn.seat;
+          if (stateEl) {
+            stateEl.textContent = speaking ? '말하는 중' : '듣는 중';
+            stateEl.style.color = speaking ? ['#66F0C8', '#8AA2F0', '#D78B91'][i] : '#6B7078';
+          }
+          if (subEl) {
+            subEl.textContent = speaking ? `발언 ${curTurn.round || 1}회 · ${(curTurn.chars || (curTurn.text || '').length)}자` : '';
+          }
+        }
+      }
+
+      function renderSubtitleCard() {
+        const sess = getActiveSession();
+        const turns = sess.turns || [];
+        const curTurn = turns[Math.min(st.turnIdx, Math.max(0, turns.length - 1))];
+        if (!curTurn) return;
+        const seatColors = ['#66F0C8', '#8AA2F0', '#DF7E72'];
+        const accent = seatColors[curTurn.seat] || '#DF7E72';
+        const speaker = (sess.seats && sess.seats[curTurn.seat]) || '클로드';
+
+        const card = document.getElementById('tai-subtitle-card');
+        if (card) {
+          card.style.borderColor = `${accent}66`;
+        }
+        const head = document.getElementById('tai-subtitle-head');
+        if (head) {
+          head.innerHTML = `<span style="color:${accent}">${escapeHtml(speaker)} · ${escapeHtml(curTurn.phase || '발언')}</span><span class="text-[10px] text-[#6B7078]">${curTurn.round || 1}번째 바퀴</span>`;
+        }
+        const body = document.getElementById('tai-subtitle-text');
+        if (body) {
+          const full = curTurn.text || '';
+          const shown = full.slice(0, st.typedChars);
+          body.innerHTML = `${escapeHtml(shown)}<span class="inline-block w-[7px] h-[16px] align-middle ml-1" style="background:${accent}"></span>`;
+        }
+        const dots = document.getElementById('tai-subtitle-dots');
+        if (dots) {
+          const segIdx = st.turnIdx % 5;
+          dots.innerHTML = Array.from({ length: 5 }, (_, i) => (
+            `<span class="h-[2px] w-5" style="background:${i <= segIdx ? accent : '#2A2D35'}"></span>`
+          )).join('');
+        }
+      }
+
+      function restartTypewriter() {
+        if (st.typeTimer) { clearInterval(st.typeTimer); st.typeTimer = null; }
+        const sess = getActiveSession();
+        const curTurn = (sess.turns || [])[st.turnIdx];
+        if (!curTurn) return;
+        const full = curTurn.text || '';
+        st.typedChars = Math.min(full.length, 24);
+        renderStatsAndHeader();
+        renderSubtitleCard();
+
+        if (st.ttsEnabled && typeof window.speechSynthesis !== 'undefined') {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(full);
+            u.lang = 'ko-KR';
+            u.rate = st.speechRate;
+            window.speechSynthesis.speak(u);
+          } catch {}
+        }
+
+        if (!st.playing) return;
+        const intervalMs = Math.max(18, Math.round(45 / st.speed));
+        st.typeTimer = setInterval(() => {
+          if (!st.playing || st.centerMode !== 'stage') return;
+          if (st.typedChars < full.length) {
+            st.typedChars += 2;
+            renderSubtitleCard();
+          } else {
+            clearInterval(st.typeTimer);
+            st.typeTimer = null;
+          }
+        }, intervalMs);
+      }
+
+      function renderDocView() {
+        const host = document.getElementById('tai-center-view-doc');
+        if (!host) return;
+        const sess = getActiveSession();
+        const seats = sess.seats || ['코덱스', '안티그래비티', '클로드'];
+        const roles = sess.seatRoles || ['소스 공개 쪽', '회담권 판매 쪽', '진행자'];
+        const timeline = [
+          { step: '개회', who: roles[2] },
+          { step: '첫 발언', who: roles[0] },
+          { step: '첫 발언', who: roles[1] },
+          { step: '쟁점 정리', who: roles[2] },
+          { step: '반론', who: roles[0] },
+          { step: '반론', who: roles[1] },
+          { step: '맺음', who: roles[2] }
+        ];
+        const turns = sess.turns || [];
+        const turnsHtml = turns.map((t) => {
+          const isMod = t.seat === 2;
+          const isLeft = t.seat === 0;
+          const accent = isMod ? '#CE6864' : (isLeft ? '#66F0C8' : '#8AA2F0');
+          const speaker = seats[t.seat] || 'AI';
+          const role = roles[t.seat] || '';
+          if (st.docLayout === 'parallel' && !isMod) {
+            const alignClass = isLeft ? 'mr-auto' : 'ml-auto';
+            return `
+              <div class="${alignClass}" style="max-width:58%;border-left:2px solid ${accent};padding:12px 16px;background:#080808;border-top:1px solid #16181C;border-right:1px solid #16181C;border-bottom:1px solid #16181C;border-radius:2px;">
+                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                  <span style="color:${accent};font-weight:700">${escapeHtml(role)} (${escapeHtml(speaker)})</span>
+                  <span class="text-[#6B7078]">${escapeHtml(t.phase)}</span>
+                </div>
+                <p class="text-[13.5px] leading-[1.7] text-[#E5E8F0] select-text">${escapeHtml(t.text)}</p>
+              </div>
+            `;
+          }
+          return `
+            <div style="border-left:2px solid ${accent};padding:14px 18px;background:#080808;border-top:1px solid #16181C;border-right:1px solid #16181C;border-bottom:1px solid #16181C;border-radius:2px;">
+              <div class="flex items-center justify-between text-[11px] mb-1.5">
+                <span style="color:${accent};font-weight:700">${escapeHtml(role)} (${escapeHtml(speaker)})</span>
+                <span class="text-[#6B7078]">${escapeHtml(t.phase)} · ${escapeHtml(t.tokens || '')}</span>
+              </div>
+              <p class="text-[13.5px] leading-[1.7] text-[#F5F5F7] select-text">${escapeHtml(t.text)}</p>
+            </div>
+          `;
+        }).join('');
+
+        host.innerHTML = `
+          <div class="max-w-[1040px] mx-auto px-6 pt-16 pb-24">
+            <div class="flex items-center justify-between border-b border-[#141619] pb-3 mb-6 text-[12px]">
+              <span class="font-bold tracking-[0.2em] text-[#FFFFFF]">TRIPLE AI</span>
+              <div class="flex items-center gap-4">
+                <button type="button" id="tai-doc-to-stage" class="text-[#D0D4DC] hover:text-white cursor-pointer">회담장에서 보기</button>
+                <button type="button" id="tai-doc-to-minutes" class="text-[#6B7078] hover:text-white cursor-pointer">3열 회의록</button>
+              </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2 text-[11.5px] text-[#6B7078]">
+              <span class="px-2 py-0.5 border border-[#2A2D34] text-[#D0D4DC] rounded-[2px]">${sess.status === 'live' ? '진행 중' : '끝남'}</span>
+              <span>${escapeHtml(sess.typeLabel)}</span>
+              <span>· ${escapeHtml(sess.dateLabel)}</span>
+            </div>
+
+            <h1 class="text-[26px] font-bold text-[#FFFFFF] leading-[1.35] mt-3 select-text">${escapeHtml(sess.title)}</h1>
+
+            <div class="mt-4">
+              <button type="button" id="tai-btn-toggle-ref" class="text-[12.5px] text-[#A0A4AB] hover:text-white cursor-pointer">
+                ${st.docRefOpen ? '▼' : '▶'} 함께 읽은 자료
+              </button>
+              ${st.docRefOpen ? `
+                <div class="mt-2 p-3.5 bg-[#080808] border border-[#1E2024] rounded-[2px] text-[12.5px] leading-[1.6] text-[#A0A4AB] select-text">
+                  ${escapeHtml(sess.reference || '첨부된 참고 자료가 없습니다.')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="mt-5 flex items-center flex-wrap gap-2">
+              <button type="button" id="tai-doc-mode-stream" class="tai-doc-tab ${st.docLayout === 'stream' ? 'is-active' : ''}">문서</button>
+              <button type="button" id="tai-doc-mode-parallel" class="tai-doc-tab ${st.docLayout === 'parallel' ? 'is-active' : ''}">나란히</button>
+              <button type="button" id="tai-doc-copy" class="tai-doc-tab">글 복사</button>
+              <button type="button" id="tai-doc-download" class="tai-doc-tab">파일로 받기</button>
+            </div>
+
+            <!-- 7단계 가로 타임라인 -->
+            <div class="mt-7 pt-3 border-t-2 border-[#FFFFFF]">
+              <div class="grid grid-cols-7 gap-2 text-[11px]">
+                ${timeline.map((item, idx) => `
+                  <div>
+                    <div class="font-semibold ${idx <= st.turnIdx ? 'text-[#FFFFFF]' : 'text-[#6B7078]'}">${escapeHtml(item.step)}</div>
+                    <div class="text-[10px] text-[#6B7078] mt-0.5 truncate">${escapeHtml(item.who)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 3색 역할 헤더 -->
+            <div class="mt-7 grid grid-cols-3 gap-4 pb-3 border-b border-[#1E2024] text-[12.5px] font-bold">
+              <div style="color:#66F0C8">${escapeHtml(roles[0])} (${escapeHtml(seats[0])})</div>
+              <div class="text-center" style="color:#DF7E72">${escapeHtml(roles[2])} (${escapeHtml(seats[2])})</div>
+              <div class="text-right" style="color:#8AA2F0">${escapeHtml(roles[1])} (${escapeHtml(seats[1])})</div>
+            </div>
+
+            <!-- 교차 본문 -->
+            <div class="mt-6 space-y-4">
+              ${turnsHtml}
+            </div>
+          </div>
+        `;
+
+        host.querySelector('#tai-doc-to-stage')?.addEventListener('click', () => setCenterMode('stage'));
+        host.querySelector('#tai-doc-to-minutes')?.addEventListener('click', () => setCenterMode('minutes'));
+        host.querySelector('#tai-btn-toggle-ref')?.addEventListener('click', () => { st.docRefOpen = !st.docRefOpen; renderDocView(); });
+        host.querySelector('#tai-doc-mode-stream')?.addEventListener('click', () => { st.docLayout = 'stream'; renderDocView(); });
+        host.querySelector('#tai-doc-mode-parallel')?.addEventListener('click', () => { st.docLayout = 'parallel'; renderDocView(); });
+        host.querySelector('#tai-doc-copy')?.addEventListener('click', () => {
+          const md = buildSessionMarkdown(sess);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(md).then(() => {
+              if (typeof showToast === 'function') showToast('회의록 원문을 복사했어요.');
+            }).catch(() => {});
+          }
+        });
+        host.querySelector('#tai-doc-download')?.addEventListener('click', () => {
+          const md = buildSessionMarkdown(sess);
+          const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `triple-ai-${sess.id}.md`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+      }
+
+      function buildSessionMarkdown(sess) {
+        const seats = sess.seats || ['코덱스', '안티그래비티', '클로드'];
+        const roles = sess.seatRoles || ['첫째 자리', '둘째 자리', '셋째 자리'];
+        const lines = [
+          `# ${sess.title}`,
+          `- 유형: ${sess.typeLabel}`,
+          `- 일시: ${sess.dateLabel}`,
+          ''
+        ];
+        if (sess.reference) lines.push('## 함께 읽은 자료', sess.reference, '');
+        lines.push('## 발언 기록', '');
+        (sess.turns || []).forEach((t, idx) => {
+          lines.push(`### ${idx + 1}. ${roles[t.seat] || ''} (${seats[t.seat] || 'AI'}) — ${t.phase || ''}`, t.text || '', '');
+        });
+        return lines.join('\n');
+      }
+
+      function renderMinutes3Col() {
+        const host = document.getElementById('tai-center-view-minutes');
+        if (!host) return;
+        const sess = getActiveSession();
+        const seats = sess.seats || ['코덱스', '안티그래비티', '클로드'];
+        const turns = sess.turns || [];
+        const rounds = [...new Set(turns.map((t) => t.round || 1))];
+
+        const roundBlocks = rounds.map((r) => {
+          const cols = [0, 1, 2].map((seatIdx) => {
+            const match = turns.find((t) => (t.round || 1) === r && t.seat === seatIdx);
+            const color = ['#66F0C8', '#8AA2F0', '#DF7E72'][seatIdx];
+            if (!match) {
+              return `<div class="p-4 bg-[#080808] border border-[#141619] rounded-[2px] text-[12px] text-[#6B7078]">이 바퀴 발언 없음</div>`;
+            }
+            return `
+              <div class="p-4 bg-[#080808] border border-[#1E2024] rounded-[2px] select-text">
+                <div class="text-[11px] mb-2">
+                  <strong style="color:${color}">${escapeHtml(seats[seatIdx])}</strong>
+                  <span class="text-[#6B7078] ml-1">${r}번째 바퀴 · ${match.order || 1}번째로 말함</span>
+                </div>
+                <p class="text-[13px] leading-[1.7] text-[#E5E8F0]">${escapeHtml(match.text)}</p>
+              </div>
+            `;
+          }).join('');
+          return `
+            <div class="col-span-3 p-5 bg-[#0A0A0A] border border-[#1E2024] rounded-[2px]">
+              <div class="text-[11px] font-semibold text-[#E2B659] mb-1">사회자 질문 · ${r}번째 바퀴</div>
+              <div class="text-[14px] font-semibold text-[#FFFFFF] leading-[1.5]">${escapeHtml(r === 1 ? (sess.moderatorQuestion || sess.title) : `${r}번째 바퀴 심화 검증 및 반론 정리`)}</div>
+            </div>
+            ${cols}
+          `;
+        }).join('');
+
+        host.innerHTML = `
+          <div class="max-w-[1140px] mx-auto px-6 pt-16 pb-24">
+            <div class="sticky top-0 z-10 bg-[#000000]/95 backdrop-blur grid grid-cols-3 gap-6 py-3 border-b border-[#1E2024]">
+              <div class="pb-2 border-b-2 border-[#66F0C8] text-[13px] font-bold" style="color:#66F0C8">${escapeHtml(seats[0])} <span class="font-normal text-[11px] text-[#A0A4AB]">(${escapeHtml(seats[0])} · 말하는 중)</span></div>
+              <div class="pb-2 border-b border-[#1E2024] text-[13px] font-bold" style="color:#8AA2F0">${escapeHtml(seats[1])}</div>
+              <div class="pb-2 border-b border-[#1E2024] text-[13px] font-bold" style="color:#DF7E72">${escapeHtml(seats[2])}</div>
+            </div>
+
+            <div class="mt-5 grid grid-cols-3 gap-6">
+              ${roundBlocks}
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-[#1E2024] tai-tabular text-[11.5px] text-[#6B7078] flex items-center justify-between">
+              <span>AI 발언 ${turns.length}개 · ${sess.durationSec || 592}초 · 토큰 읽음 ${(sess.readTokens || 0).toLocaleString('ko-KR')}, 씀 ${(sess.writtenTokens || 0).toLocaleString('ko-KR')}</span>
+              <button type="button" id="tai-min-to-stage" class="tai-mini-btn">▶ 무대로 돌아가기</button>
+            </div>
+          </div>
+        `;
+        host.querySelector('#tai-min-to-stage')?.addEventListener('click', () => setCenterMode('stage'));
+      }
+
+      function renderLocalIframeView() {
+        const host = document.getElementById('tai-center-view-iframe');
+        if (!host) return;
+        if (st.localOnline === true) {
+          host.innerHTML = `
+            <div class="w-full h-full pt-14 bg-[#000000] relative">
+              <iframe src="${LOCAL_TRIPLE_AI_URL}" allow="autoplay" class="w-full h-full border-0 bg-black" title="로컬 트리플 AI 회의실"></iframe>
+            </div>
+          `;
+          return;
+        }
+        host.innerHTML = `
+          <div class="w-full h-full flex items-center justify-center p-8 bg-[#020305]">
+            <div class="max-w-[460px] w-full p-7 bg-[#080808] border border-[#1E2024] rounded-[2px] text-center space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#141517] border border-[#2A2D34] text-[11.5px] text-[#DF7E72]">
+                <span class="w-2 h-2 rounded-full bg-[#DF7E72]"></span>로컬 서버 미연결 (${LOCAL_TRIPLE_AI_URL})
+              </div>
+              <div class="text-[18px] font-bold text-[#FFFFFF]">로컬 PC에서 start.bat 실행 후 새로고침해 주세요</div>
+              <p class="text-[12.5px] leading-[1.6] text-[#A0A4AB]">
+                로컬 트리플 AI 서버가 꺼져 있거나 외부 기기에서 접속한 상태입니다.<br>
+                로컬 PC에서 <code class="px-1.5 py-0.5 bg-[#141517] text-[#E2B659] rounded-[2px]">start.bat</code>을 실행한 뒤 다시 확인하거나, 내장 원코어 무대를 바로 사용할 수 있습니다.
+              </p>
+              <div class="flex items-center justify-center gap-2 pt-2">
+                <button type="button" id="tai-retry-local" class="tai-btn-primary px-4">다시 연결 확인</button>
+                <button type="button" id="tai-exit-iframe" class="tai-btn-secondary px-4">원코어 무대로 돌아가기</button>
+              </div>
+            </div>
+          </div>
+        `;
+        host.querySelector('#tai-retry-local')?.addEventListener('click', () => probeLocalTripleAi());
+        host.querySelector('#tai-exit-iframe')?.addEventListener('click', () => setCenterMode('stage'));
+      }
+
+      function renderRightList() {
+        const host = document.getElementById('tai-right-pane-list');
+        if (!host) return;
+        const q = (st.searchQuery || '').trim().toLowerCase();
+
+        const filteredSessions = st.sessions.filter((s) => {
+          if (!q) return true;
+          const hay = [s.title, s.typeLabel, s.reference, ...(s.turns || []).map((t) => t.text)].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        const filteredDrive = (st.driveItems || []).filter((item) => {
+          if (!q) return true;
+          return String(item.title || item.name || '').toLowerCase().includes(q);
+        });
+
+        const sessHtml = filteredSessions.map((s) => {
+          const isActive = s.id === st.activeSessionId;
+          const isLive = s.status === 'live';
+          return `
+            <div class="tai-meeting-card ${isLive ? 'is-live' : ''}" style="${isActive ? 'border-color:#4A4E58;' : ''}">
+              <div class="flex items-center justify-between text-[10.5px] mb-1">
+                <span class="${isLive ? 'font-semibold text-[#E2B659]' : 'text-[#6B7078]'}">${isLive ? '● 진행 중' : '끝남'}</span>
+                <span class="tai-tabular text-[#6B7078]">${escapeHtml(s.turnsLabel || `${(s.turns || []).length}차례`)}</span>
+              </div>
+              <div class="text-[12.5px] font-semibold text-[#F5F5F7] leading-[1.4] line-clamp-2">${escapeHtml(s.title)}</div>
+              <div class="tai-tabular text-[10.5px] text-[#6B7078] mt-1.5">${escapeHtml(s.typeLabel)} · ${escapeHtml(s.dateLabel)}</div>
+              <div class="mt-2.5 flex items-center justify-end gap-1.5">
+                <button type="button" data-tai-open-doc="${escapeHtml(s.id)}" class="tai-mini-btn">문서</button>
+                <button type="button" data-tai-open-stage="${escapeHtml(s.id)}" class="tai-mini-btn ${isActive ? 'border-[#555962] text-white' : ''}">▶ 무대</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const driveHtml = filteredDrive.map((item) => {
+          const title = item.title || item.name || '(이름 없음)';
+          const previewUrl = buildBrainUrl(st.brainApiBase, `/preview?id=${encodeURIComponent(item.id)}`);
+          const downloadUrl = buildBrainUrl(st.brainApiBase, `/download?id=${encodeURIComponent(item.id)}`);
+          const metaSize = formatBytes(item.size);
+          const metaDate = formatDateShort(item.modifiedTime);
+          return `
+            <div class="tai-meeting-card is-drive">
+              <div class="flex items-center justify-between text-[10.5px] mb-1">
+                <span class="font-semibold text-[#66F0C8]">Drive 동기화</span>
+                <span class="tai-tabular text-[#6B7078]">${item.version ? `v${escapeHtml(String(item.version))}` : ''}${metaSize ? ` · ${escapeHtml(metaSize)}` : ''}</span>
+              </div>
+              <div class="text-[12.5px] font-semibold text-[#F5F5F7] leading-[1.4] break-all">${escapeHtml(title)}</div>
+              <div class="tai-tabular text-[10.5px] text-[#6B7078] mt-1.5">council3_out 자동 업로드${metaDate ? ` · ${escapeHtml(metaDate)}` : ''}</div>
+              <div class="mt-2.5 flex items-center justify-end gap-1.5">
+                <a href="${escapeHtml(previewUrl)}" target="_blank" rel="noopener" class="tai-mini-btn">미리보기</a>
+                <a href="${escapeHtml(downloadUrl)}" download class="tai-mini-btn">다운로드</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        host.innerHTML = (sessHtml + driveHtml) || `<div class="py-10 text-center text-[12px] text-[#6B7078]">일치하는 회담이나 동기화된 회의록이 없습니다.</div>`;
+
+        host.querySelectorAll('[data-tai-open-doc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            st.activeSessionId = btn.dataset.taiOpenDoc;
+            st.turnIdx = 0;
+            renderRightList();
+            setCenterMode('doc');
+          });
+        });
+        host.querySelectorAll('[data-tai-open-stage]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            st.activeSessionId = btn.dataset.taiOpenStage;
+            st.turnIdx = 0;
+            st.playing = true;
+            renderRightList();
+            setCenterMode('stage');
+            restartTypewriter();
+          });
+        });
+      }
+
+      function setRightTab(tab) {
+        st.rightTab = tab;
+        document.getElementById('tai-right-pane-list')?.classList.toggle('tai-hidden', tab !== 'list');
+        document.getElementById('tai-right-pane-sync')?.classList.toggle('tai-hidden', tab !== 'sync');
+        document.getElementById('tai-rtab-list')?.classList.toggle('is-active', tab === 'list');
+        document.getElementById('tai-rtab-sync')?.classList.toggle('is-active', tab === 'sync');
+        if (tab === 'sync') renderSyncDiagnostics();
+      }
+
+      function setCenterMode(mode) {
+        st.centerMode = mode;
+        ['stage', 'doc', 'minutes', 'iframe'].forEach((m) => {
+          document.getElementById(`tai-center-view-${m}`)?.classList.toggle('tai-hidden', m !== mode);
+          document.getElementById(`tai-mode-btn-${m}`)?.classList.toggle('is-active', m === mode);
+        });
+        document.getElementById('tai-bottom-ctrl-bar')?.classList.toggle('tai-hidden', mode !== 'stage');
+        renderLocalBtn();
+        if (mode === 'stage') {
+          resizeStageCanvas();
+          renderStatsAndHeader();
+          renderSubtitleCard();
+        } else if (mode === 'doc') {
+          renderDocView();
+        } else if (mode === 'minutes') {
+          renderMinutes3Col();
+        } else if (mode === 'iframe') {
+          renderLocalIframeView();
+          probeLocalTripleAi();
+        }
+      }
+
+      function toggleSidePanel(side, forceState) {
+        if (side === 'left') {
+          st.leftCollapsed = typeof forceState === 'boolean' ? forceState : !st.leftCollapsed;
+          document.getElementById('tai-panel-left')?.classList.toggle('is-collapsed', st.leftCollapsed);
+        } else {
+          st.rightCollapsed = typeof forceState === 'boolean' ? forceState : !st.rightCollapsed;
+          document.getElementById('tai-panel-right')?.classList.toggle('is-collapsed', st.rightCollapsed);
+        }
+        setTimeout(resizeStageCanvas, 220);
+      }
+
+      function toggleTurnModal(show) {
+        document.getElementById('tai-turn-modal-wrap')?.classList.toggle('tai-hidden', !show);
+      }
+
+      function createSessionFromLeft(targetMode) {
+        const agenda = (document.getElementById('tai-inp-agenda')?.value || '').trim();
+        const opinion = (document.getElementById('tai-inp-opinion')?.value || '').trim();
+        const reference = (document.getElementById('tai-inp-ref')?.value || '').trim();
+        const s1 = document.getElementById('tai-sel-seat1')?.value || '코덱스';
+        const s2 = document.getElementById('tai-sel-seat2')?.value || '안티그래비티';
+        const s3 = document.getElementById('tai-sel-seat3')?.value || '클로드';
+        const typeObj = DISCUSSION_TYPES.find((t) => t.id === st.selectedTypeId) || DISCUSSION_TYPES[0];
+
+        if (!agenda) {
+          if (typeof showToast === 'function') showToast('2단계 안건을 먼저 적어 주세요.');
+          document.getElementById('tai-inp-agenda')?.focus();
+          return;
+        }
+        const nowLabel = formatDateShort(new Date().toISOString());
+        const newSess = {
+          id: `sess-${Date.now()}`,
+          status: 'live',
+          typeId: typeObj.id,
+          typeLabel: typeObj.title,
+          dateLabel: nowLabel,
+          title: agenda,
+          opinion,
+          reference,
+          seats: [s1, s2, s3],
+          seatRoles: typeObj.roles.split('·').map((x) => x.trim()),
+          turnsLabel: '발언 3개',
+          readTokens: 4200,
+          writtenTokens: 890,
+          durationSec: 34,
+          moderatorQuestion: agenda,
+          turns: [
+            { seat: 2, phase: '개회', round: 1, order: 1, tokens: '1.4k', durationSec: 10, chars: 196, text: `"${agenda}" 안건으로 ${typeObj.title} 회담을 시작합니다. ${opinion ? `제시된 관점("${opinion}")을 기준으로 ` : ''}세 AI의 핵심 시각을 먼저 듣겠습니다.` },
+            { seat: 0, phase: '첫 의견', round: 1, order: 2, tokens: '1.4k', durationSec: 12, chars: 210, text: `${s1} 관점에서는 실행 가능성과 검증 가능한 지표를 우선해야 합니다. 작은 파일럿 범위로 먼저 수치 근거를 확보하는 접근을 제안합니다.` },
+            { seat: 1, phase: '첫 의견', round: 1, order: 3, tokens: '1.4k', durationSec: 12, chars: 215, text: `${s2} 관점에서는 기회비용과 리스크를 먼저 점검해야 합니다. 단기 성과보다 3개월 뒤 확장 구조가 막히지 않도록 설계를 선행하는 것이 안전합니다.` }
+          ]
+        };
+        st.sessions.unshift(newSess);
+        safeSetLS(LS_SESSIONS_KEY, JSON.stringify(st.sessions.slice(0, 20)));
+        st.activeSessionId = newSess.id;
+        st.turnIdx = 0;
+        st.playing = true;
+        renderRightList();
+        setCenterMode(targetMode);
+        if (targetMode === 'stage') restartTypewriter();
+      }
+
+      // ── 60fps HTML5 Canvas One-Core Stage ──
+      let stageW = 1216;
+      let stageH = 900;
+      function resizeStageCanvas() {
+        const c = document.getElementById('tai-stage-canvas');
+        if (!c || !c.parentElement) return;
+        const rect = c.parentElement.getBoundingClientRect();
+        stageW = Math.max(480, Math.round(rect.width || 1216));
+        stageH = Math.max(400, Math.round(rect.height || 900));
+        c.width = stageW;
+        c.height = stageH;
+      }
+
+      function initStageCanvas() {
+        const c = document.getElementById('tai-stage-canvas');
+        if (!c || typeof c.getContext !== 'function') return;
+        let ctx = null;
+        try { ctx = c.getContext('2d'); } catch { return; }
+        if (!ctx) return;
+
+        resizeStageCanvas();
+        const rand = mulberry32(98765);
+        const starfield = Array.from({ length: 360 }, () => ({
+          rx: rand(), ry: rand(), s: 0.5 + rand() * 1.3, a: 0.08 + rand() * 0.42
+        }));
+        const outerHalo = Array.from({ length: 1400 }, () => ({
+          ang: rand() * Math.PI * 2,
+          radOff: (rand() - 0.5) * 52,
+          s: 0.8 + rand() * 1.9,
+          a: 0.08 + rand() * 0.34,
+          warm: rand() > 0.25
+        }));
+        const orbitDefs = [
+          { color: [78, 240, 178], rx: 138, ry: 86, tilt: -0.42, speed: 0.32, count: 1600 },
+          { color: [118, 154, 242], rx: 132, ry: 78, tilt: 0.72, speed: -0.26, count: 1500 },
+          { color: [232, 132, 102], rx: 135, ry: 82, tilt: 1.52, speed: 0.38, count: 1600 }
+        ];
+        const orbits = orbitDefs.map((o) => ({
+          o,
+          pts: Array.from({ length: o.count }, () => ({
+            ang: rand() * Math.PI * 2,
+            dr: (rand() - 0.5) * 26,
+            dz: (rand() - 0.5) * 20,
+            s: 1.1 + rand() * 2.2,
+            a: 0.32 + rand() * 0.68
+          }))
+        }));
+        const makeCloud = (count, rad) => Array.from({ length: count }, () => {
+          const a = rand() * Math.PI * 2;
+          const r = Math.pow(rand(), 0.52) * rad;
+          return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, s: 1.0 + rand() * 2.2, a: 0.32 + rand() * 0.68 };
+        });
+        const nodeClouds = [
+          { pts: makeCloud(950, 44), color: [78, 240, 178] },
+          { pts: makeCloud(850, 40), color: [118, 154, 242] },
+          { pts: makeCloud(1250, 50), color: [232, 132, 102] }
+        ];
+        const streamPts = Array.from({ length: 1800 }, () => ({
+          u: rand(),
+          spread: (rand() - 0.5) * 68,
+          speed: 0.22 + rand() * 0.45,
+          s: 1.1 + rand() * 2.5,
+          a: 0.28 + rand() * 0.72
+        }));
+
+        let t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        function drawStage(now) {
+          const root = document.getElementById('council-root');
+          if (root && !root.classList.contains('hidden') && st.centerMode === 'stage') {
+            const dt = ((now - t0) * 0.001) * (st.playing ? st.speed : 0.12);
+            const W = c.width, H = c.height;
+            const cx = W * 0.5, cy = H * 0.49;
+            const R = Math.min(W, H) * 0.31;
+            const sess = getActiveSession();
+            const curTurn = (sess.turns || [])[st.turnIdx] || { seat: 2 };
+            const activeSeat = Math.max(0, Math.min(2, Number(curTurn.seat ?? 2)));
+            const activeColor = nodeClouds[activeSeat].color;
+
+            ctx.fillStyle = '#020305';
+            ctx.fillRect(0, 0, W, H);
+
+            // Smooth zoom & pan interpolation (center-origin)
+            if (Math.abs(st.targetZoom - st.zoom) > 0.0005) st.zoom += (st.targetZoom - st.zoom) * 0.22;
+            else st.zoom = st.targetZoom;
+            if (Math.abs(st.targetPanX - st.panX) > 0.1) st.panX += (st.targetPanX - st.panX) * 0.28;
+            else st.panX = st.targetPanX;
+            if (Math.abs(st.targetPanY - st.panY) > 0.1) st.panY += (st.targetPanY - st.panY) * 0.28;
+            else st.panY = st.targetPanY;
+            applyOverlayTransform();
+
+            for (const stp of starfield) {
+              ctx.fillStyle = `rgba(215,222,238,${stp.a})`;
+              ctx.fillRect(stp.rx * W, stp.ry * H, stp.s, stp.s);
+            }
+
+            ctx.save();
+            ctx.translate(W * 0.5 + st.panX, H * 0.5 + st.panY);
+            ctx.scale(st.zoom, st.zoom);
+            ctx.translate(-W * 0.5, -H * 0.5);
+
+            ctx.globalCompositeOperation = 'lighter';
+            const haloR = R * 1.18;
+            for (const h of outerHalo) {
+              const a = h.ang + dt * 0.03;
+              const x = cx + Math.cos(a) * (haloR + h.radOff);
+              const y = cy + Math.sin(a) * (haloR + h.radOff);
+              ctx.fillStyle = h.warm
+                ? `rgba(${activeColor[0]},${activeColor[1]},${activeColor[2]},${h.a})`
+                : `rgba(180,195,220,${h.a * 0.7})`;
+              ctx.fillRect(x, y, h.s, h.s);
+            }
+
+            const nodes = [
+              { x: cx, y: cy - R },
+              { x: cx - R * Math.cos(Math.PI / 6), y: cy + R * Math.sin(Math.PI / 6) },
+              { x: cx + R * Math.cos(Math.PI / 6), y: cy + R * Math.sin(Math.PI / 6) }
+            ];
+
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R * 0.85, 0, Math.PI * 2);
+            ctx.stroke();
+
+            nodes.forEach((n, idx) => {
+              const [r, g, b] = nodeClouds[idx].color;
+              ctx.strokeStyle = `rgba(${r},${g},${b},${idx === activeSeat ? 0.52 : 0.3})`;
+              ctx.lineWidth = idx === activeSeat ? 3 : 1.5;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(cx, cy);
+              ctx.stroke();
+            });
+
+            ctx.globalCompositeOperation = 'lighter';
+            const src = nodes[activeSeat];
+            const dx = cx - src.x, dy = cy - src.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            const [ar, ag, ab] = activeColor;
+            const streamGrad = ctx.createLinearGradient(src.x, src.y, cx, cy);
+            streamGrad.addColorStop(0, `rgba(${ar},${ag},${ab},0.42)`);
+            streamGrad.addColorStop(0.6, `rgba(${ar},${ag},${ab},0.28)`);
+            streamGrad.addColorStop(1, 'rgba(255,240,235,0.48)');
+            ctx.strokeStyle = streamGrad;
+            ctx.lineWidth = 34;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(src.x, src.y);
+            ctx.lineTo(cx, cy);
+            ctx.stroke();
+
+            for (const sp of streamPts) {
+              const u = (sp.u + dt * sp.speed) % 1;
+              const envelope = Math.sin(u * Math.PI) * 0.72 + 0.38;
+              const x = src.x + dx * u + nx * sp.spread * envelope;
+              const y = src.y + dy * u + ny * sp.spread * envelope;
+              ctx.fillStyle = `rgba(${ar},${ag},${ab},${sp.a * 0.68})`;
+              ctx.fillRect(x, y, sp.s, sp.s);
+            }
+
+            for (const { o, pts } of orbits) {
+              const [r, g, b] = o.color;
+              const cosT = Math.cos(o.tilt), sinT = Math.sin(o.tilt);
+              const scale = R / 265;
+              ctx.save();
+              ctx.translate(cx, cy);
+              ctx.rotate(o.tilt);
+              ctx.strokeStyle = `rgba(${r},${g},${b},0.22)`;
+              ctx.lineWidth = 16;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, o.rx * scale, o.ry * scale, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+
+              for (const p of pts) {
+                const a = p.ang + dt * o.speed;
+                const lx = Math.cos(a) * (o.rx + p.dr) * scale;
+                const ly = Math.sin(a) * (o.ry + p.dz) * scale;
+                const x = cx + lx * cosT - ly * sinT;
+                const y = cy + lx * sinT + ly * cosT;
+                ctx.fillStyle = `rgba(${r},${g},${b},${p.a * 0.74})`;
+                ctx.fillRect(x, y, p.s, p.s);
+              }
+            }
+
+            nodes.forEach((n, idx) => {
+              const nc = nodeClouds[idx];
+              const isAct = idx === activeSeat;
+              const [r, g, b] = nc.color;
+              const glowR = isAct ? 105 : 74;
+              const glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glowR);
+              glow.addColorStop(0, `rgba(${r},${g},${b},${isAct ? 0.72 : 0.56})`);
+              glow.addColorStop(0.5, `rgba(${r},${g},${b},${isAct ? 0.28 : 0.18})`);
+              glow.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = glow;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
+              ctx.fill();
+
+              for (const p of nc.pts) {
+                ctx.fillStyle = `rgba(${r},${g},${b},${p.a * 0.84})`;
+                ctx.fillRect(n.x + p.dx, n.y + p.dy, p.s, p.s);
+              }
+
+              ctx.strokeStyle = `rgba(${r},${g},${b},${isAct ? 0.75 : 0.45})`;
+              ctx.lineWidth = isAct ? 1.8 : 1.1;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, isAct ? 56 : 45, 0, Math.PI * 2);
+              ctx.stroke();
+            });
+
+            const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, 78);
+            core.addColorStop(0, 'rgba(255,255,255,1)');
+            core.addColorStop(0.28, 'rgba(240,255,250,0.88)');
+            core.addColorStop(0.62, `rgba(${ar},${ag},${ab},0.34)`);
+            core.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = core;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.restore();
+          }
+          if (typeof requestAnimationFrame === 'function') {
+            st.rafId = requestAnimationFrame(drawStage);
+          }
+        }
+        if (typeof requestAnimationFrame === 'function') {
+          st.rafId = requestAnimationFrame(drawStage);
+        }
+      }
+
+      function mount() {
+        const root = document.getElementById('council-root');
+        if (!root || st.mounted) return;
+        st.mounted = true;
+
+        root.innerHTML = `
+          <div class="tai-cockpit">
+            <!-- 1. 좌측 패널 (352px, 독립 스크롤, #080808, 우측 보더 #1E2024) — 회담 열기 -->
+            <aside id="tai-panel-left" class="tai-side-panel is-left">
+              <div class="shrink-0 px-4 py-3 border-b border-[#1E2024] flex items-center justify-between bg-[#080808]">
+                <span class="text-[14px] font-bold text-[#FFFFFF] tracking-tight">회담 열기</span>
+                <span class="text-[11px] text-[#6B7078]">한 바퀴에 AI 호출 3번</span>
+              </div>
+
+              <div class="flex-1 min-h-0 overflow-y-auto tai-scroll px-4 py-3.5 space-y-4">
+                <div>
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="tai-step-badge">1</span>
+                    <span class="text-[12.5px] font-semibold text-[#F5F5F7]">어떤 회담인지 고르세요</span>
+                  </div>
+                  <div id="tai-type-list" class="space-y-[7px]"></div>
+                </div>
+
+                <div class="space-y-2.5 pt-1 border-t border-[#16181C]">
+                  <div class="flex items-center gap-2 pt-2">
+                    <span class="tai-step-badge">2</span>
+                    <span class="text-[12.5px] font-semibold text-[#F5F5F7]">무엇을 따질지 적으세요</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                      <span class="text-[#F5F5F7] font-medium">안건</span>
+                      <span id="tai-cnt-agenda" class="tai-tabular text-[#6B7078]">0 / 1,500</span>
+                    </div>
+                    <textarea id="tai-inp-agenda" maxlength="1500" rows="2" class="tai-textarea" placeholder="무엇을 따져 볼지 적어 주세요. 처지와 숫자를 구체적으로 적을수록 양쪽이 제대로 맞붙습니다."></textarea>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                      <span class="text-[#F5F5F7] font-medium">내 의견 (없어도 됩니다)</span>
+                      <span id="tai-cnt-opinion" class="tai-tabular text-[#6B7078]">0 / 1,000</span>
+                    </div>
+                    <textarea id="tai-inp-opinion" maxlength="1000" rows="2" class="tai-textarea" placeholder="적으면 AI 셋이 맞는 곳과 약한 곳을 가려 말합니다. 비워 두면 AI들의 생각부터 듣습니다."></textarea>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                      <span class="text-[#F5F5F7] font-medium">자료 (없어도 됩니다)</span>
+                      <span id="tai-cnt-ref" class="tai-tabular text-[#6B7078]">0 / 8,000</span>
+                    </div>
+                    <textarea id="tai-inp-ref" maxlength="8000" rows="2" class="tai-textarea" placeholder="양쪽이 함께 읽을 사실이나 기록"></textarea>
+                  </div>
+                </div>
+
+                <div class="pt-1 border-t border-[#16181C]">
+                  <div class="flex items-center gap-2 pt-2 mb-2">
+                    <span class="tai-step-badge">3</span>
+                    <span class="text-[12.5px] font-semibold text-[#F5F5F7]">자리마다 AI를 고르고 여세요</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <div class="text-[10px] text-[#66F0C8] mb-1">첫째 자리</div>
+                      <select id="tai-sel-seat1" class="tai-select"><option selected>코덱스</option><option>안티그래비티</option><option>클로드</option></select>
+                    </div>
+                    <div>
+                      <div class="text-[10px] text-[#8AA2F0] mb-1">둘째 자리</div>
+                      <select id="tai-sel-seat2" class="tai-select"><option>코덱스</option><option selected>안티그래비티</option><option>클로드</option></select>
+                    </div>
+                    <div>
+                      <div class="text-[10px] text-[#DF7E72] mb-1">셋째 자리</div>
+                      <select id="tai-sel-seat3" class="tai-select"><option>코덱스</option><option>안티그래비티</option><option selected>클로드</option></select>
+                    </div>
+                  </div>
+                  <p class="text-[10.5px] leading-[1.45] text-[#6B7078] mt-2">
+                    셋이 각자 500자 안으로 답하면 내 차례가 됩니다. 셋 모두에게 물으면 3번, 한 명에게만 물으면 1번 부릅니다. 내 구독 한도나 API 요금이 나갑니다.
+                  </p>
+                </div>
+              </div>
+
+              <div class="shrink-0 p-3 border-t border-[#1E2024] bg-[#080808] flex items-center gap-2">
+                <button type="button" id="tai-btn-open-stage" class="tai-btn-primary">회담 열기</button>
+                <button type="button" id="tai-btn-open-doc" class="tai-btn-secondary">문서로 열기</button>
+              </div>
+            </aside>
+
+            <!-- 2. 중앙 메인 무대 (flex: 1, 100vh, #020305) -->
+            <div class="tai-center-stage">
+              <!-- 상단 플로팅 상태 바 -->
+              <div id="tai-top-floating-bar" class="absolute top-3.5 left-4 right-4 z-30 flex items-start justify-between gap-2 pointer-events-none">
+                <div class="flex items-center gap-2 pointer-events-auto flex-wrap">
+                  <button type="button" id="tai-toggle-left" title="좌측 패널 접기/펼치기" class="tai-ctrl-pill px-2.5 text-[#A0A4AB]">◧</button>
+                  <div class="tai-glass-pill px-3.5 gap-3">
+                    <span class="text-[11.5px] font-bold tracking-[0.2em] text-[#FFFFFF]">TRIPLE AI</span>
+                    <span class="h-3 w-px bg-[#252830]"></span>
+                    <span class="tai-tabular text-[11px] text-[#A0A4AB]">TOKENS <strong id="tai-top-tokens" class="text-[#FFFFFF] ml-0.5">2.6k</strong></span>
+                    <div id="tai-top-gauges" class="hidden sm:flex items-center gap-2.5 ml-0.5"></div>
+                  </div>
+                </div>
+
+                <div class="tai-mode-seg pointer-events-auto">
+                  <button type="button" id="tai-mode-btn-stage" class="tai-mode-btn is-active">무대</button>
+                  <button type="button" id="tai-mode-btn-doc" class="tai-mode-btn">문서(나란히)</button>
+                  <button type="button" id="tai-mode-btn-minutes" class="tai-mode-btn">3열 회의록</button>
+                </div>
+
+                <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+                  <div class="flex items-center gap-1.5">
+                    <div id="tai-top-stats-pill" class="tai-glass-pill tai-tabular text-[11px] gap-2.5 px-3"></div>
+                    <button type="button" id="tai-toggle-right" title="우측 패널 접기/펼치기" class="tai-ctrl-pill px-2.5 text-[#A0A4AB]">◨</button>
+                  </div>
+                  <div id="tai-turn-bars" class="hidden sm:flex items-center gap-[2px] pr-10"></div>
+                </div>
+              </div>
+
+              <!-- (A) 원코어 무대 Canvas (휠 줌 50%~200% + 드래그 팬 지원) -->
+              <div id="tai-center-view-stage" class="tai-stage-surface relative flex-1 min-h-0 w-full h-full overflow-hidden">
+                <canvas id="tai-stage-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+                <!-- 중심 기준 동기화 스케일 오버레이 (3노드 라벨 + 발언 자막 카드) -->
+                <div id="tai-stage-overlay" class="tai-stage-overlay absolute inset-0 z-10 pointer-events-none">
+                  <div class="absolute pointer-events-none" style="top: 14.5%; left: calc(50% + 92px);">
+                    <div class="border-l-2 pl-2.5" style="border-color: rgba(102,240,200,0.5);">
+                      <div class="text-[9.5px] tracking-[0.14em] text-[#6B7078] font-semibold">SEAT 1</div>
+                      <div id="tai-seat-name-0" class="text-[14px] font-bold" style="color: #66F0C8;">코덱스</div>
+                      <div id="tai-seat-state-0" class="text-[10.5px] text-[#6B7078] mt-0.5">듣는 중</div>
+                      <div id="tai-seat-sub-0" class="tai-tabular text-[10px] text-[#6B7078] mt-0.5"></div>
+                    </div>
+                  </div>
+
+                  <div class="absolute pointer-events-none text-center" style="bottom: 11.5%; left: calc(50% - 265px); transform: translateX(-50%);">
+                    <div class="text-[9.5px] tracking-[0.14em] text-[#6B7078] font-semibold">SEAT 2</div>
+                    <div id="tai-seat-name-1" class="text-[14px] font-bold" style="color: #8AA2F0;">안티그래비티</div>
+                    <div id="tai-seat-state-1" class="text-[10.5px] text-[#6B7078] mt-0.5">듣는 중</div>
+                    <div id="tai-seat-sub-1" class="tai-tabular text-[10px] text-[#6B7078] mt-0.5"></div>
+                  </div>
+
+                  <div class="absolute pointer-events-none text-center" style="bottom: 10%; left: calc(50% + 265px); transform: translateX(-50%);">
+                    <div class="text-[9.5px] tracking-[0.14em] text-[#6B7078] font-semibold">SEAT 3</div>
+                    <div id="tai-seat-name-2" class="text-[14px] font-bold" style="color: #DF7E72;">클로드</div>
+                    <div id="tai-seat-state-2" class="text-[10.5px] text-[#D78B91] mt-0.5">말하는 중</div>
+                    <div id="tai-seat-sub-2" class="tai-tabular text-[10px] text-[#6B7078] mt-0.5">발언 1회 · 526자</div>
+                  </div>
+
+                  <!-- 플로팅 자막 카드 (클릭 시 '내 차례입니다' 모달 열기 가능) -->
+                  <div id="tai-subtitle-card" title="클릭하여 내 차례 질문 열기" class="tai-subtitle-card absolute z-20 cursor-pointer pointer-events-auto" style="top: 40%; left: calc(50% + 46px);">
+                    <div id="tai-subtitle-head" class="flex items-center justify-between text-[11px] font-semibold mb-1.5"></div>
+                    <div id="tai-subtitle-text" class="text-[16px] font-medium text-[#FFFFFF] leading-[1.55] select-text"></div>
+                    <div id="tai-subtitle-dots" class="flex items-center gap-1.5 mt-3.5"></div>
+                  </div>
+                </div>
+
+                <!-- 질문 입력 모달 ('내 차례입니다', 골드 보더 #D4A12A) -->
+                <div id="tai-turn-modal-wrap" class="tai-hidden absolute inset-0 z-40 bg-black/60 flex items-center justify-center p-4">
+                  <div class="tai-turn-modal">
+                    <div class="flex items-center justify-between mb-3.5">
+                      <span class="text-[15px] font-bold text-[#FFFFFF]">내 차례입니다</span>
+                      <button type="button" id="tai-turn-modal-close" class="text-[12px] text-[#6B7078] hover:text-white cursor-pointer">닫기</button>
+                    </div>
+                    <input id="tai-turn-question-inp" type="text" placeholder="추가 질문이나 반론을 적어 주세요" class="w-full px-4 py-3 rounded-lg bg-[#0A0C14] border border-[#252A3A] text-[18px] font-bold text-[#FFFFFF] outline-none select-text" />
+                    <div class="mt-4 flex items-center gap-3">
+                      <select id="tai-turn-target-sel" class="h-10 px-4 rounded-md bg-[#121622] border border-[#282E40] text-[13px] text-[#E5E8F0]">
+                        <option value="all">셋 모두에게 ▾</option>
+                        <option value="0">첫째 자리에게만</option>
+                        <option value="1">둘째 자리에게만</option>
+                        <option value="2">셋째 자리에게만</option>
+                      </select>
+                      <button type="button" id="tai-turn-ask-btn" class="h-10 px-5 rounded-md bg-[#17140D] border border-[#D4A12A] text-[13px] font-bold text-[#E2B659] cursor-pointer">묻기</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- (B) 문서 / 나란히 뷰 -->
+              <div id="tai-center-view-doc" class="tai-hidden flex-1 min-h-0 overflow-y-auto tai-scroll bg-[#000000]"></div>
+
+              <!-- (C) 3열 회의록 비교 뷰 -->
+              <div id="tai-center-view-minutes" class="tai-hidden flex-1 min-h-0 overflow-y-auto tai-scroll bg-[#000000]"></div>
+
+              <!-- (D) 로컬 트리플 AI(127.0.0.1:8721) iframe 뷰 -->
+              <div id="tai-center-view-iframe" class="tai-hidden flex-1 min-h-0 bg-[#000000]"></div>
+
+              <!-- 하단 플로팅 컨트롤 바 (좌하단 줌 바 · 중앙 재생 컨트롤 · 우측 메타) -->
+              <div id="tai-bottom-ctrl-bar" class="absolute bottom-3.5 left-4 right-4 z-30 flex items-center justify-between gap-2 pointer-events-none">
+                <!-- 좌하단 컴팩트 줌 컨트롤 (- · 100% 리셋 · +) -->
+                <div id="tai-zoom-bar" class="tai-zoom-pill pointer-events-auto" role="group" aria-label="무대 확대 축소">
+                  <button type="button" id="tai-zoom-out" class="tai-zoom-btn" title="축소 (최소 50%)">−</button>
+                  <button type="button" id="tai-zoom-reset" class="tai-zoom-btn tai-zoom-reset" title="100% 원위치 리셋">100%</button>
+                  <button type="button" id="tai-zoom-in" class="tai-zoom-btn" title="확대 (최대 200%)">+</button>
+                </div>
+
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/80 border border-[#1E2024] backdrop-blur-md pointer-events-auto overflow-x-auto max-w-full">
+                  <button type="button" id="tai-ctrl-restart" class="tai-ctrl-pill">▶ 처음부터</button>
+                  <button type="button" id="tai-ctrl-play" class="tai-ctrl-pill">|| 멈춤</button>
+                  <button type="button" id="tai-ctrl-prev" class="tai-ctrl-pill px-2.5">◀</button>
+                  <button type="button" id="tai-ctrl-next" class="tai-ctrl-pill px-2.5">▶</button>
+                  <button type="button" id="tai-ctrl-speed" class="tai-ctrl-pill tai-tabular">1×</button>
+                  <button type="button" id="tai-ctrl-sound" class="tai-ctrl-pill">🔇 소리</button>
+                  <button type="button" id="tai-ctrl-rate" class="tai-ctrl-pill tai-tabular">말 1.35×</button>
+                  <button type="button" id="tai-ctrl-capture" class="tai-ctrl-pill">촬영 모드</button>
+                  <button type="button" id="tai-ctrl-minutes" class="h-[30px] px-2.5 text-[12px] text-[#A0A4AB] hover:text-white cursor-pointer bg-transparent border-0 whitespace-nowrap">회의록 읽기</button>
+                </div>
+                <div id="tai-stage-meta" class="hidden 2xl:inline-flex tai-glass-pill tai-tabular text-[10.5px] text-[#6B7078] pointer-events-auto">
+                  발언 13초 · 실제 토큰
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. 우측 패널 (352px, 독립 스크롤, #080808, 좌측 보더 #1E2024) — 지금까지의 회담 + Brain Drive 동기화 -->
+            <aside id="tai-panel-right" class="tai-side-panel is-right">
+              <div class="shrink-0 p-3 border-b border-[#1E2024] bg-[#080808] space-y-2.5">
+                <div class="tai-right-tabs">
+                  <button type="button" id="tai-rtab-list" class="tai-right-tab is-active">회담 목록</button>
+                  <button type="button" id="tai-rtab-sync" class="tai-right-tab">동기화 설정</button>
+                </div>
+
+                <!-- 컴팩트 Brain Drive 상태 & 동기화 바 -->
+                <div class="p-2 bg-[#0A0A0A] border border-[#1E2024] rounded-[2px] space-y-1.5">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span id="tai-drive-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#A0A4AB]"></span>
+                    <div class="flex items-center gap-1">
+                      <button type="button" id="tai-btn-refresh-list" title="목록 새로고침" class="tai-sync-btn h-[24px] px-2 text-[10.5px]">↻</button>
+                      <button type="button" id="tai-btn-local-iframe" class="tai-sync-btn h-[24px] px-2 text-[10.5px]">로컬(8721) iframe</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-[1fr_auto] gap-1.5">
+                    <button type="button" id="tai-btn-connect-folder" class="tai-sync-btn w-full">📂 council3_out 연결(15초)</button>
+                    <button type="button" id="tai-btn-sync-now" class="tai-sync-btn">↑ 지금 동기화</button>
+                  </div>
+                </div>
+
+                <!-- 오류 코드 표시 배너 -->
+                <div id="tai-error-banner" class="tai-hidden px-2.5 py-2 bg-[#1A0D0E] border border-[#6E2D32] rounded-[2px] text-[11px] text-[#F2A3A8] break-all"></div>
+
+                <!-- 검색창 -->
+                <input id="tai-inp-search" type="text" placeholder="안건 · 자료 · 발언에서 찾기" class="tai-input h-[36px] px-3" />
+              </div>
+
+              <!-- 탭 1: 회담 목록 + Brain Drive 파일 -->
+              <div id="tai-right-pane-list" class="flex-1 min-h-0 overflow-y-auto tai-scroll p-3 space-y-2.5"></div>
+
+              <!-- 탭 2: 동기화 설정 (MEETINGS_FOLDER_ID & BRAIN_API_BASE) -->
+              <div id="tai-right-pane-sync" class="tai-hidden flex-1 min-h-0 overflow-y-auto tai-scroll p-3.5 space-y-3.5">
+                <div class="p-3 bg-[#0A0A0A] border border-[#1E2024] rounded-[2px] space-y-2.5">
+                  <div class="text-[12px] font-bold text-[#FFFFFF]">Brain Drive 대상 폴더 설정</div>
+                  <div>
+                    <label for="tai-cfg-folder-id" class="block text-[11px] text-[#A0A4AB] mb-1">MEETINGS_FOLDER_ID</label>
+                    <input id="tai-cfg-folder-id" type="text" placeholder="BRAIN_DRIVE_POLICY 승인 폴더 ID 입력" class="tai-input h-[34px]" />
+                  </div>
+                  <div>
+                    <label for="tai-cfg-api-base" class="block text-[11px] text-[#A0A4AB] mb-1">BRAIN_API_BASE (선택)</label>
+                    <input id="tai-cfg-api-base" type="text" placeholder="기본값: 현재 오리진 (/api/brain/drive)" class="tai-input h-[34px]" />
+                  </div>
+                  <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="tai-cfg-save" class="tai-btn-primary h-[34px] text-[12px]">설정 저장</button>
+                    <button type="button" id="tai-cfg-clear-cache" class="tai-btn-secondary h-[34px] text-[11.5px]">중복기록 초기화</button>
+                  </div>
+                </div>
+                <div id="tai-sync-diag" class="p-3 bg-[#0A0A0A] border border-[#1E2024] rounded-[2px] text-[11px] leading-[1.7] text-[#A0A4AB] space-y-0.5 break-all"></div>
+              </div>
+
+              <!-- 우측 하단 토큰 통계 푸터 -->
+              <div class="shrink-0 px-3.5 py-2.5 border-t border-[#1E2024] bg-[#080808] flex items-center justify-between text-[10.5px] tai-tabular text-[#6B7078]">
+                <span>읽은 토큰 <strong id="tai-footer-read" class="text-[#D0D4DC]">0</strong></span>
+                <span>쓴 토큰 <strong id="tai-footer-written" class="text-[#D0D4DC]">0</strong></span>
+              </div>
+            </aside>
+          </div>
+        `;
+
+        // Wire live character counters
+        [
+          ['tai-inp-agenda', 'tai-cnt-agenda', 1500],
+          ['tai-inp-opinion', 'tai-cnt-opinion', 1000],
+          ['tai-inp-ref', 'tai-cnt-ref', 8000]
+        ].forEach(([inpId, cntId, max]) => {
+          const inp = document.getElementById(inpId);
+          const cnt = document.getElementById(cntId);
+          if (inp && cnt) {
+            inp.addEventListener('input', () => {
+              cnt.textContent = `${inp.value.length.toLocaleString('ko-KR')} / ${max.toLocaleString('ko-KR')}`;
+            });
+          }
+        });
+
+        // Wire Left CTA
+        document.getElementById('tai-btn-open-stage')?.addEventListener('click', () => createSessionFromLeft('stage'));
+        document.getElementById('tai-btn-open-doc')?.addEventListener('click', () => createSessionFromLeft('doc'));
+
+        // Wire Top & Mode controls
+        document.getElementById('tai-toggle-left')?.addEventListener('click', () => toggleSidePanel('left'));
+        document.getElementById('tai-toggle-right')?.addEventListener('click', () => toggleSidePanel('right'));
+        document.getElementById('tai-mode-btn-stage')?.addEventListener('click', () => setCenterMode('stage'));
+        document.getElementById('tai-mode-btn-doc')?.addEventListener('click', () => setCenterMode('doc'));
+        document.getElementById('tai-mode-btn-minutes')?.addEventListener('click', () => setCenterMode('minutes'));
+
+        // Wire Stage Playback controls
+        document.getElementById('tai-ctrl-restart')?.addEventListener('click', () => { st.turnIdx = 0; st.playing = true; restartTypewriter(); });
+        document.getElementById('tai-ctrl-play')?.addEventListener('click', (e) => {
+          st.playing = !st.playing;
+          e.currentTarget.textContent = st.playing ? '|| 멈춤' : '▶ 재생';
+          if (st.playing) restartTypewriter();
+        });
+        document.getElementById('tai-ctrl-prev')?.addEventListener('click', () => {
+          st.turnIdx = Math.max(0, st.turnIdx - 1);
+          restartTypewriter();
+        });
+        document.getElementById('tai-ctrl-next')?.addEventListener('click', () => {
+          const sess = getActiveSession();
+          const maxIdx = Math.max(0, (sess.turns || []).length - 1);
+          if (st.turnIdx >= maxIdx && sess.typeId === 'moderator') {
+            toggleTurnModal(true);
+            return;
+          }
+          st.turnIdx = Math.min(maxIdx, st.turnIdx + 1);
+          restartTypewriter();
+        });
+        document.getElementById('tai-ctrl-speed')?.addEventListener('click', (e) => {
+          const speeds = [1, 1.5, 2, 0.75];
+          st.speed = speeds[(speeds.indexOf(st.speed) + 1) % speeds.length];
+          e.currentTarget.textContent = `${st.speed}×`;
+        });
+        document.getElementById('tai-ctrl-sound')?.addEventListener('click', (e) => {
+          st.ttsEnabled = !st.ttsEnabled;
+          e.currentTarget.textContent = st.ttsEnabled ? '🔊 소리' : '🔇 소리';
+          e.currentTarget.classList.toggle('is-on', st.ttsEnabled);
+          if (!st.ttsEnabled && typeof window.speechSynthesis !== 'undefined') {
+            try { window.speechSynthesis.cancel(); } catch {}
+          }
+        });
+        document.getElementById('tai-ctrl-rate')?.addEventListener('click', (e) => {
+          const rates = [1.35, 1.0, 1.6, 1.85];
+          st.speechRate = rates[(rates.indexOf(st.speechRate) + 1) % rates.length];
+          e.currentTarget.textContent = `말 ${st.speechRate}×`;
+        });
+        document.getElementById('tai-ctrl-capture')?.addEventListener('click', (e) => {
+          st.captureMode = !st.captureMode;
+          e.currentTarget.classList.toggle('is-on', st.captureMode);
+          toggleSidePanel('left', st.captureMode);
+          toggleSidePanel('right', st.captureMode);
+        });
+        document.getElementById('tai-ctrl-minutes')?.addEventListener('click', () => setCenterMode('minutes'));
+
+        // Wire Stage Zoom & Drag-Pan controls (50% ~ 200%)
+        document.getElementById('tai-zoom-out')?.addEventListener('click', () => setStageZoom(st.targetZoom - 0.15));
+        document.getElementById('tai-zoom-in')?.addEventListener('click', () => setStageZoom(st.targetZoom + 0.15));
+        document.getElementById('tai-zoom-reset')?.addEventListener('click', () => resetStageView());
+
+        const stageSurface = document.getElementById('tai-center-view-stage');
+        if (stageSurface) {
+          stageSurface.addEventListener('wheel', (e) => {
+            if (e.target && e.target.closest && e.target.closest('#tai-turn-modal-wrap')) return;
+            e.preventDefault();
+            const delta = -e.deltaY * 0.0012;
+            setStageZoom(st.targetZoom + delta);
+          }, { passive: false });
+
+          let dragStartX = 0;
+          let dragStartY = 0;
+          let panOriginX = 0;
+          let panOriginY = 0;
+
+          const startPan = (clientX, clientY, target) => {
+            if (target && target.closest && target.closest('#tai-turn-modal-wrap, button, input, select, textarea, a')) return;
+            st.dragging = true;
+            st.dragMoved = false;
+            dragStartX = clientX;
+            dragStartY = clientY;
+            panOriginX = st.targetPanX;
+            panOriginY = st.targetPanY;
+            stageSurface.classList.add('is-dragging');
+          };
+          const movePan = (clientX, clientY) => {
+            if (!st.dragging) return;
+            const dx = clientX - dragStartX;
+            const dy = clientY - dragStartY;
+            if (Math.hypot(dx, dy) > 4) st.dragMoved = true;
+            const [nx, ny] = clampStagePan(panOriginX + dx, panOriginY + dy, st.targetZoom);
+            st.targetPanX = nx;
+            st.targetPanY = ny;
+            st.panX = nx;
+            st.panY = ny;
+            applyOverlayTransform();
+          };
+          const endPan = () => {
+            if (!st.dragging) return;
+            st.dragging = false;
+            stageSurface.classList.remove('is-dragging');
+          };
+
+          stageSurface.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            startPan(e.clientX, e.clientY, e.target);
+          });
+          window.addEventListener('mousemove', (e) => movePan(e.clientX, e.clientY));
+          window.addEventListener('mouseup', endPan);
+
+          stageSurface.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length === 1) {
+              startPan(e.touches[0].clientX, e.touches[0].clientY, e.target);
+            }
+          }, { passive: true });
+          stageSurface.addEventListener('touchmove', (e) => {
+            if (st.dragging && e.touches && e.touches.length === 1) {
+              movePan(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: true });
+          stageSurface.addEventListener('touchend', endPan);
+
+          stageSurface.addEventListener('dblclick', (e) => {
+            if (e.target && e.target.closest && e.target.closest('#tai-turn-modal-wrap, #tai-subtitle-card')) return;
+            resetStageView();
+          });
+        }
+
+        // Wire Turn Modal ('내 차례입니다') — 드래그 직후 오클릭 방지
+        document.getElementById('tai-subtitle-card')?.addEventListener('click', () => {
+          if (st.dragMoved) { st.dragMoved = false; return; }
+          toggleTurnModal(true);
+        });
+        document.getElementById('tai-turn-modal-close')?.addEventListener('click', () => toggleTurnModal(false));
+        document.getElementById('tai-turn-ask-btn')?.addEventListener('click', () => {
+          const q = (document.getElementById('tai-turn-question-inp')?.value || '').trim();
+          const target = document.getElementById('tai-turn-target-sel')?.value || 'all';
+          if (!q) { toggleTurnModal(false); return; }
+          const sess = getActiveSession();
+          const nextRound = Math.max(1, ...(sess.turns || []).map((t) => t.round || 1)) + 1;
+          const targetSeats = target === 'all' ? [0, 1, 2] : [Number(target)];
+          targetSeats.forEach((seatIdx, i) => {
+            const seatName = (sess.seats && sess.seats[seatIdx]) || 'AI';
+            sess.turns.push({
+              seat: seatIdx,
+              phase: '후속 답변',
+              round: nextRound,
+              order: i + 1,
+              tokens: '1.5k',
+              durationSec: 11,
+              chars: 185,
+              text: `"${q}" 질문에 대한 ${seatName}의 후속 의견입니다. 핵심 조건을 기준으로 실행 우선순위와 보완책을 정리해 드립니다.`
+            });
+          });
+          sess.turnsLabel = `발언 ${sess.turns.length}개`;
+          safeSetLS(LS_SESSIONS_KEY, JSON.stringify(st.sessions.slice(0, 20)));
+          st.turnIdx = sess.turns.length - targetSeats.length;
+          document.getElementById('tai-turn-question-inp').value = '';
+          toggleTurnModal(false);
+          renderRightList();
+          restartTypewriter();
+        });
+
+        // Wire Right Panel Tabs & Brain Drive Sync
+        document.getElementById('tai-rtab-list')?.addEventListener('click', () => setRightTab('list'));
+        document.getElementById('tai-rtab-sync')?.addEventListener('click', () => setRightTab('sync'));
+        document.getElementById('tai-inp-search')?.addEventListener('input', (e) => {
+          st.searchQuery = e.target.value || '';
+          renderRightList();
+        });
+        document.getElementById('tai-btn-connect-folder')?.addEventListener('click', () => connectLocalFolder());
+        document.getElementById('tai-btn-sync-now')?.addEventListener('click', () => syncLocalFolder());
+        document.getElementById('tai-btn-refresh-list')?.addEventListener('click', () => { checkDriveStatus(); loadDriveList(); });
+        document.getElementById('tai-btn-local-iframe')?.addEventListener('click', () => {
+          if (st.centerMode === 'iframe') setCenterMode('stage');
+          else setCenterMode('iframe');
+        });
+
+        // Wire Settings Form
+        const cfgFolder = document.getElementById('tai-cfg-folder-id');
+        const cfgBase = document.getElementById('tai-cfg-api-base');
+        if (cfgFolder) cfgFolder.value = st.meetingsFolderId;
+        if (cfgBase) cfgBase.value = st.brainApiBase;
+        document.getElementById('tai-cfg-save')?.addEventListener('click', () => {
+          st.meetingsFolderId = (cfgFolder?.value || '').trim();
+          st.brainApiBase = (cfgBase?.value || '').trim();
+          safeSetLS(LS_FOLDER_KEY, st.meetingsFolderId);
+          safeSetLS(LS_API_BASE_KEY, st.brainApiBase);
+          renderSyncDiagnostics();
+          if (typeof showToast === 'function') showToast('Brain Drive 동기화 설정을 저장했어요.');
+          checkDriveStatus();
+          loadDriveList();
+        });
+        document.getElementById('tai-cfg-clear-cache')?.addEventListener('click', () => {
+          saveSyncedMap({});
+          renderSyncDiagnostics();
+          if (typeof showToast === 'function') showToast('중복 업로드 방지 기록을 초기화했어요.');
+        });
+
+        // Responsive initial drawer state on narrow viewports
+        if (window.innerWidth <= 1180) {
+          toggleSidePanel('left', true);
+          toggleSidePanel('right', true);
+        }
+        window.addEventListener('resize', resizeStageCanvas);
+
+        renderLeftTypes();
+        renderRightList();
+        renderDriveBadge();
+        renderLocalBtn();
+        renderStatsAndHeader();
+        renderSubtitleCard();
+        initStageCanvas();
+        restartTypewriter();
+      }
+
+      return {
+        render() {
+          mount();
+          resizeStageCanvas();
+          checkDriveStatus();
+          if (st.meetingsFolderId) loadDriveList();
+        }
+      };
+    })();
+
+    // 즉시 마운트 및 렌더링
+    CouncilModule.render();
+  </script>
+</body>
+</html>
