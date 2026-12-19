@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>두즈르 플로 스튜디오 — 리뷰 봇 탭 시안</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF8F5;
+      color: #1F1D1A;
+    }
+    .chip-btn {
+      transition: all 0.15s ease;
+    }
+    .chip-btn.active {
+      background-color: #2B2623;
+      color: #FFFFFF;
+      border-color: #2B2623;
+    }
+    .chip-btn:not(.active):hover {
+      background-color: #F2ECE6;
+      border-color: #D6C9BC;
+    }
+    .subtab-btn.active {
+      background-color: #FFFFFF;
+      color: #1F1D1A;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .toast-enter {
+      animation: toastIn 0.22s ease forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E9E2DA]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-[#2B2623] text-white flex items-center justify-center font-bold text-sm shrink-0">D</div>
+        <div class="truncate">
+          <div class="text-sm font-bold tracking-tight text-[#1F1D1A] truncate">두즈르 플로 스튜디오</div>
+          <div class="text-[11px] text-[#7A7168] truncate">드쥬르왁싱 · 제작 통합 작업대</div>
+        </div>
+      </div>
+
+      <nav class="hidden sm:flex items-center gap-1 bg-[#F4EFEA] p-1 rounded-xl" aria-label="스튜디오 탭">
+        <button type="button" id="nav-image" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B625A] hover:text-[#1F1D1A] transition">이미지 통합</button>
+        <button type="button" id="nav-reels" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B625A] hover:text-[#1F1D1A] transition">릴스 영상</button>
+        <button type="button" id="nav-review" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1F1D1A] shadow-sm">리뷰 봇</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-jump-archive" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5ECE7] text-[#8A4732] text-xs font-semibold hover:bg-[#EFE0D7] transition">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+          <span>자료실 <span id="header-archive-count">2</span>건</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- 왼쪽: 입력 & 변환 설정 -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-[#E9E2DA] shadow-sm p-4 sm:p-5 space-y-5">
+        <div class="flex p-1 bg-[#F4EFEA] rounded-xl" role="tablist" aria-label="리뷰 작성 모드">
+          <button type="button" id="mode-quick" role="tab" aria-selected="true" class="subtab-btn active flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-[#6B625A] transition flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>빠른 리뷰 생성</span>
+          </button>
+          <button type="button" id="mode-convert" role="tab" aria-selected="false" class="subtab-btn flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-[#6B625A] transition flex items-center justify-center gap-1.5">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>타 샵 리뷰 변환</span>
+          </button>
+        </div>
+
+        <!-- 모드 A: 빠른 리뷰 생성 -->
+        <div id="panel-quick" class="space-y-4">
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[#6B625A]">고객 유형</div>
+            <div class="flex flex-wrap gap-2" data-group="visit">
+              <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="신규 방문">신규 방문</button>
+              <button type="button" class="chip-btn active px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="재방문">재방문</button>
+              <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="임산부">임산부</button>
+              <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="커플 방문">커플 방문</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-[#6B625A]">성별</div>
+              <div class="flex flex-wrap gap-2" data-group="gender">
+                <button type="button" class="chip-btn active px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="여자">여자</button>
+                <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="남자">남자</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-[#6B625A]">목표 글자 수</div>
+              <div class="flex flex-wrap gap-1.5" data-group="length">
+                <button type="button" class="chip-btn px-2.5 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="200">200자</button>
+                <button type="button" class="chip-btn active px-2.5 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="400">400자</button>
+                <button type="button" class="chip-btn px-2.5 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="600">600자</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[#6B625A]">시술 부위</div>
+            <div class="flex flex-wrap gap-2" data-group="service">
+              <button type="button" class="chip-btn active px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="브라질리언 왁싱">브라질리언 왁싱</button>
+              <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="임산부 왁싱">임산부 왁싱</button>
+              <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="페이스 왁싱">페이스 왁싱</button>
+              <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="바디 왁싱">바디 왁싱</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[#6B625A]">말투 스타일</div>
+            <div class="flex flex-wrap gap-2" data-group="tone">
+              <button type="button" class="chip-btn active px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="자연스러운 후기체">자연스러운 후기체</button>
+              <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="담백·깔끔">담백·깔끔</button>
+              <button type="button" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#E2D9D0] bg-white text-[#3F3A35]" data-val="친절·만족 강조">친절·만족 강조</button>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <label for="quick-must-include" class="text-xs font-semibold text-[#6B625A]">꼭 넣을 내용 / 반영 포인트 (선택)</label>
+              <button type="button" id="btn-clear-quick-note" class="text-[11px] text-[#8A7E73] hover:text-[#1F1D1A]">지우기</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="quick-point px-2.5 py-1 rounded-lg bg-[#F7F2EC] hover:bg-[#EFE6DC] text-[11px] text-[#5C534B] transition" data-text="통증이 훨씬 적어서 편안했어요">+ 통증 적음</button>
+              <button type="button" class="quick-point px-2.5 py-1 rounded-lg bg-[#F7F2EC] hover:bg-[#EFE6DC] text-[11px] text-[#5C534B] transition" data-text="1인 프라이빗 룸이라 마음이 놓였어요">+ 프라이빗 룸</button>
+              <button type="button" class="quick-point px-2.5 py-1 rounded-lg bg-[#F7F2EC] hover:bg-[#EFE6DC] text-[11px] text-[#5C534B] transition" data-text="시술 후 진정 팩까지 꼼꼼하게 챙겨주셨어요">+ 진정 케어</button>
+              <button type="button" class="quick-point px-2.5 py-1 rounded-lg bg-[#F7F2EC] hover:bg-[#EFE6DC] text-[11px] text-[#5C534B] transition" data-text="노더블딥 위생 관리가 철저해서 믿음이 갔어요">+ 철저한 위생</button>
+            </div>
+            <textarea id="quick-must-include" rows="2" placeholder="예: 13년 경력 원장님이라 손이 빠르셨음, 다음 달 재방문 예정" class="w-full rounded-xl border border-[#E2D9D0] bg-[#FCFBF9] px-3 py-2 text-xs sm:text-sm text-[#1F1D1A] placeholder-[#A89E94] focus:outline-none focus:border-[#9E553E]"></textarea>
+          </div>
+
+          <button type="button" id="btn-generate-quick" class="w-full py-3 px-4 rounded-xl bg-[#9E553E] hover:bg-[#874531] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span id="btn-generate-label">400자 리뷰 카드 생성</span>
+          </button>
+        </div>
+
+        <!-- 모드 B: 타 샵 리뷰 변환 -->
+        <div id="panel-convert" class="hidden space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[#6B625A]">타 샵 리뷰 캡처 이미지 첨부</span>
+              <button type="button" id="btn-load-sample-img" class="text-[11px] font-semibold text-[#9E553E] hover:underline">샘플 캡처 불러오기</button>
+            </div>
+            <label for="file-ref-image" class="block border-2 border-dashed border-[#DFD5CA] hover:border-[#9E553E] rounded-xl p-4 text-center cursor-pointer bg-[#FCFBF9] transition">
+              <input id="file-ref-image" type="file" accept="image/*" class="hidden">
+              <div id="upload-empty" class="space-y-1.5">
+                <div class="w-9 h-9 rounded-full bg-[#F3EAE4] text-[#9E553E] mx-auto flex items-center justify-center">
+                  <i data-lucide="upload" class="w-4 h-4"></i>
+                </div>
+                <div class="text-xs font-medium text-[#3F3A35]">네이버 리뷰 캡처 이미지를 선택하세요</div>
+                <div class="text-[11px] text-[#8A7E73]">JPG, PNG 첨부 시 문맥과 키워드를 자동 분석</div>
+              </div>
+              <div id="upload-preview-wrap" class="hidden space-y-2">
+                <img id="upload-preview-img" alt="첨부된 타 샵 리뷰 캡처 미리보기" class="max-h-36 mx-auto rounded-lg border border-[#E5DDD4] object-contain">
+                <div class="flex items-center justify-center gap-2">
+                  <span id="upload-file-name" class="text-xs font-medium text-[#3F3A35] truncate max-w-[200px]"></span>
+                  <button type="button" id="btn-remove-img" class="text-[11px] text-[#B84A39] font-semibold hover:underline">제거</button>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="ref-review-text" class="text-xs font-semibold text-[#6B625A]">또는 타 샵 리뷰 내용 붙여넣기</label>
+            <textarea id="ref-review-text" rows="3" placeholder="다른 샵에서 잘 쓴 리뷰 내용을 그대로 붙여넣으세요. 좋은 흐름만 뽑아 드쥬르왁싱 스타일로 바꿉니다." class="w-full rounded-xl border border-[#E2D9D0] bg-[#FCFBF9] px-3 py-2 text-xs sm:text-sm text-[#1F1D1A] placeholder-[#A89E94] focus:outline-none focus:border-[#9E553E]"></textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="convert-must-include" class="text-xs font-semibold text-[#6B625A]">드쥬르왁싱에 꼭 반영할 내용</label>
+            <input id="convert-must-include" type="text" value="13년 경력 원장님 직접 시술, 대구 수성구 지산동 1인 프라이빗 룸, 저자극 리카 왁스" class="w-full rounded-xl border border-[#E2D9D0] bg-[#FCFBF9] px-3 py-2 text-xs sm:text-sm text-[#1F1D1A] focus:outline-none focus:border-[#9E553E]">
+          </div>
+
+          <button type="button" id="btn-convert-review" class="w-full py-3 px-4 rounded-xl bg-[#2B2623] hover:bg-[#1A1715] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>드쥬르왁싱 맞춤 리뷰로 변환</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 생성 카드 + AI 피드백 + 자료실 -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- 결과 리뷰 카드 -->
+        <div class="bg-white rounded-2xl border border-[#E9E2DA] shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5" id="result-tags"></div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4EFEA] text-xs font-semibold text-[#3F3A35]">
+              <span>실시간</span>
+              <span id="char-count" class="text-[#9E553E] tabular-nums">0자</span>
+            </div>
+          </div>
+
+          <textarea id="review-output" rows="7" aria-label="생성된 네이버 예약 리뷰 내용" class="w-full rounded-xl border border-[#EAE2D9] bg-[#FCFBF9] p-3.5 text-sm leading-relaxed text-[#1F1D1A] focus:outline-none focus:border-[#9E553E] resize-y"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-copy-review" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2B2623] hover:bg-[#181513] text-white text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>복사하기</span>
+              </button>
+              <button type="button" id="btn-reroll-review" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F4EFEA] hover:bg-[#EAE1D8] text-[#3F3A35] text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="shuffle" class="w-4 h-4"></i>
+                <span>다른 표현 뽑기</span>
+              </button>
+            </div>
+            <button type="button" id="btn-save-archive" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#D8C5B8] bg-[#FAF3EE] hover:bg-[#F3E5DC] text-[#8A4732] text-xs sm:text-sm font-semibold transition">
+              <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+              <span>자료실 저장</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI 리뷰 피드백 카드 -->
+        <div class="bg-[#FDF9F5] rounded-2xl border border-[#EBDCD0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-[#9E553E] text-white flex items-center justify-center">
+                <i data-lucide="message-square-heart" class="w-3.5 h-3.5"></i>
+              </span>
+              <h2 class="text-sm font-bold text-[#1F1D1A]">AI 리뷰 피드백 · 반영 분석</h2>
+            </div>
+            <button type="button" id="btn-apply-feedback" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-[#DEC9BA] hover:bg-[#F7ECE4] text-xs font-semibold text-[#8A4732] transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>피드백 반영해 다듬기</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+            <div class="bg-white rounded-xl p-3 border border-[#EFE3D8] space-y-1">
+              <div class="font-bold text-[#2C6B4F]">잘 쓴 포인트 (강점)</div>
+              <p id="fb-good" class="text-[#4A433D]"></p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-[#EFE3D8] space-y-1">
+              <div class="font-bold text-[#9E553E]">반영·개선 제안</div>
+              <p id="fb-improve" class="text-[#4A433D]"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 자료실 (누적 보관함) -->
+        <div id="archive-section" class="bg-white rounded-2xl border border-[#E9E2DA] shadow-sm p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-[#1F1D1A]">자료실 · 누적 리뷰 보관함</h2>
+              <p class="text-[11px] text-[#7A7168]">저장된 우수 리뷰는 다음 리뷰·블로그·릴스 기획 자료로 계속 쌓입니다.</p>
+            </div>
+            <div class="flex items-center gap-1.5" role="group" aria-label="자료실 필터">
+              <button type="button" class="archive-filter chip-btn active px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#E2D9D0]" data-filter="all">전체</button>
+              <button type="button" class="archive-filter chip-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#E2D9D0]" data-filter="quick">우수 리뷰</button>
+              <button type="button" class="archive-filter chip-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#E2D9D0]" data-filter="convert">타 샵 변환</button>
+            </div>
+          </div>
+
+          <div id="archive-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-[#1F1D1A] text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+  <script>
+    const state = {
+      mode: 'quick',
+      visit: '재방문',
+      gender: '여자',
+      service: '브라질리언 왁싱',
+      length: '400',
+      tone: '자연스러운 후기체',
+      variantIdx: 0,
+      lastSourceType: 'quick',
+      feedbackApplied: false,
+      archiveFilter: 'all',
+      uploadedImageName: '',
+      archive: [
+        {
+          id: 'rev-1',
+          type: 'quick',
+          tags: ['임산부', '여자', '임산부 왁싱', '400자'],
+          date: '오늘 09:15',
+          text: '출산 앞두고 임산부 왁싱 처음이라 긴장을 많이 했는데, 대구 수성구 지산동 드쥬르왁싱 원장님이 처음부터 끝까지 자세 편하게 맞춰주셔서 정말 안심됐어요. 13년 경력이셔서 그런지 손이 정말 빠르고 깔끔해서 생각보다 통증이 훨씬 적었고, 1인 프라이빗 룸이라 눈치 볼 일 없이 편안했습니다. 저자극 리카 왁스 사용하시고 마무리 진정 케어까지 꼼꼼하게 챙겨주셔서 시술 후 붉은기도 금방 가라앉았어요. 임산부 왁싱 고민하시는 분들께 자신 있게 추천드려요. 출산 후 관리도 여기로 다시 올게요!',
+          feedbackGood: '임산부 고객의 핵심 불안(자세·통증·프라이빗)을 정확히 해소한 흐름이 좋습니다.'
+        },
+        {
+          id: 'rev-2',
+          type: 'convert',
+          tags: ['타 샵 변환', '재방문', '브라질리언 왁싱'],
+          date: '어제 17:40',
+          text: '다른 곳 다니다가 지인 추천으로 드쥬르왁싱 정착해서 벌써 몇 번째 재방문이에요. 매번 갈 때마다 1인 룸 위생 상태가 깔끔하고 노더블딥 원칙을 철저히 지켜주셔서 믿음이 갑니다. 원장님이 피부 컨디션에 맞게 온도랑 결을 섬세하게 맞춰주셔서 자극이 거의 없고, 시술 시간도 짧아서 바쁜 날에도 부담 없이 들르기 좋아요. 시술 후 인그로운 헤어 관리법까지 친절하게 안내해 주셔서 다음 주기에도 꼭 예약하고 방문할 예정입니다.',
+          feedbackGood: '타 샵 리뷰의 정착 스토리 구조를 드쥬르왁싱 위생·스피드 강점으로 자연스럽게 치환했습니다.'
+        }
+      ]
+    };
+
+    try {
+      const saved = localStorage.getItem('dejour_review_archive_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) state.archive = parsed;
+      }
+    } catch (e) {}
+
+    function persistArchive() {
+      try {
+        localStorage.setItem('dejour_review_archive_v1', JSON.stringify(state.archive));
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function buildReviewText() {
+      const { visit, gender, service, length, tone, variantIdx } = state;
+      const customNote = document.getElementById('quick-must-include').value.trim();
+
+      const openings = [
+        `${visit === '재방문' ? '벌써 몇 번째 믿고 다니는' : visit === '임산부' ? '출산 준비하면서 고민 끝에 예약한' : visit === '커플 방문' ? '함께 관리받으려고 방문한' : '후기 보고 처음 찾아간'} 대구 수성구 지산동 드쥬르왁싱에서 ${service} 받고 왔어요.`,
+        `${gender} ${visit}으로 드쥬르왁싱에서 ${service} 받고 너무 만족스러워서 바로 후기 남겨요.`,
+        `${service} 잘하는 곳 찾다가 ${visit === '재방문' ? '꾸준히 정착하게 된' : '예약하고 다녀온'} 드쥬르왁싱, 오늘도 역시 깔끔하게 관리받고 왔습니다.`
+      ];
+
+      const bodies = [
+        `원장님이 13년 경력이셔서 그런지 시술 속도가 빠르면서도 엄청 꼼꼼하시고, 중간중간 피부 상태 체크해 주셔서 긴장이 금방 풀렸어요. 1인 프라이빗 룸이라 편안했고 위생 관리도 철저해서 안심하고 맡길 수 있었습니다.`,
+        `무엇보다 자극이 적은 왁스로 결에 맞춰 섬세하게 진행해 주셔서 생각보다 통증이 훨씬 덜했어요. 프라이빗한 공간에서 차분하게 관리받을 수 있었고, 시술 후 붉은기 진정 케어까지 꼼꼼하게 챙겨주셔서 감동이었습니다.`,
+        `매번 갈 때마다 샵이 청결하고 노더블딥 위생 원칙을 지켜주셔서 신뢰가 가요. ${visit === '임산부' ? '임산부 체형에 맞춰 자세를 계속 배려해 주셔서 무리 없이 편하게 받았고, ' : ''}손길이 부드러워서 시술 시간이 체감상 정말 금방 지나갔습니다.`
+      ];
+
+      const extras = [
+        `시술 끝나고 집에서 챙겨야 할 보습이랑 인그로운 케어 방법도 알기 쉽게 알려주셔서 도움이 많이 됐어요.`,
+        `예약 시간 맞춰 가면 대기 없이 바로 들어갈 수 있어서 바쁜 일정 중에도 부담 없이 방문하기 좋습니다.`,
+        `깔끔하게 정리되고 나니 개운함이 오래 가서 다음 주기에도 꼭 다시 예약해서 방문하려고요.`
+      ];
+
+      const closings = {
+        '자연스러운 후기체': `주변 지인들한테도 자신 있게 추천하고 싶은 곳이에요. 다음 관리 때 또 뵐게요!`,
+        '담백·깔끔': `전반적으로 위생·실력·응대 모두 만족스러워 재방문 의사 확실합니다.`,
+        '친절·만족 강조': `항상 웃으며 친절하게 맞아주시는 원장님 덕분에 기분 좋게 힐링하고 갑니다. 강력 추천드려요!`
+      };
+
+      const v = variantIdx % 3;
+      const parts = [openings[v], bodies[(v + 1) % 3]];
+      if (customNote) parts.push(customNote.endsWith('.') || customNote.endsWith('요') ? customNote : `${customNote} 점도 특히 만족스러웠어요.`);
+
+      if (length === '200') {
+        parts.pop();
+        if (customNote) parts.push(customNote);
+        parts.push(closings[tone]);
+      } else if (length === '400') {
+        parts.push(extras[v]);
+        parts.push(closings[tone]);
+      } else {
+        parts.push(extras[v]);
+        parts.push(extras[(v + 1) % 3]);
+        parts.push(`처음 방문하시는 분들도 부담 없이 상담받으실 수 있을 것 같고, 꾸준히 관리받기 딱 좋은 전문 샵입니다.`);
+        parts.push(closings[tone]);
+      }
+
+      return parts.join(' ');
+    }
+
+    function updateCharCount() {
+      const len = document.getElementById('review-output').value.length;
+      document.getElementById('char-count').textContent = `${len}자`;
+    }
+
+    function renderResultTags(tags) {
+      const wrap = document.getElementById('result-tags');
+      wrap.innerHTML = tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-[#F5ECE7] text-[#8A4732] text-[11px] font-semibold">${t}</span>`).join('');
+    }
+
+    function updateFeedback(sourceType) {
+      const text = document.getElementById('review-output').value;
+      const goodEl = document.getElementById('fb-good');
+      const impEl = document.getElementById('fb-improve');
+      if (sourceType === 'convert') {
+        goodEl.textContent = '타 샵 리뷰의 설득력 있는 전개는 살리면서, 드쥬르왁싱 핵심 키워드(경력·프라이빗 룸·저자극)로 자연스럽게 변환되었습니다.';
+        impEl.textContent = text.includes('진정') ? '시술 후 만족감이 잘 담겼습니다. 자료실에 저장해 두면 다음 블로그·릴스 카피로도 활용하기 좋습니다.' : '시술 후 진정 케어나 다음 방문 의사를 한 문장 더하면 네이버 예약 리뷰 신뢰도가 더 높아집니다.';
+      } else {
+        goodEl.textContent = `고객 유형(${state.visit})과 시술(${state.service}) 맥락이 자연스럽게 녹아 있어 복붙 티 없이 검색 키워드까지 챙겼습니다.`;
+        impEl.textContent = text.length < Number(state.length) - 40
+          ? `목표(${state.length}자)보다 살짝 짧습니다. 위 '피드백 반영해 다듬기'를 눌러 시술 후 체감 문장을 1줄 보강해 보세요.`
+          : '분량과 흐름이 균형 잡혀 있습니다. 잘 나온 문구는 자료실에 저장해 두고 다음 리뷰 기준으로 재활용하세요.';
+      }
+    }
+
+    function generateQuickReview(isReroll = false) {
+      if (isReroll) state.variantIdx += 1;
+      state.lastSourceType = 'quick';
+      state.feedbackApplied = false;
+      const text = buildReviewText();
+      document.getElementById('review-output').value = text;
+      renderResultTags([state.visit, state.gender, state.service, `${state.length}자`]);
+      updateCharCount();
+      updateFeedback('quick');
+    }
+
+    function convertOtherReview() {
+      const raw = document.getElementById('ref-review-text').value.trim();
+      const reflect = document.getElementById('convert-must-include').value.trim();
+      if (!raw && !state.uploadedImageName) {
+        showToast('타 샵 리뷰 캡처 이미지를 첨부하거나 내용을 붙여넣어 주세요.');
+        return;
+      }
+      state.lastSourceType = 'convert';
+      state.feedbackApplied = false;
+      const hasPain = raw.includes('아프') || raw.includes('통증') || state.uploadedImageName;
+      const converted = `여러 샵 후기를 꼼꼼히 비교하다가 방문한 드쥬르왁싱에서 기대 이상으로 만족스러운 관리받고 왔어요. ${reflect ? reflect + ' 덕분에 처음부터 마음이 놓였고, ' : ''}${hasPain ? '걱정했던 통증이 훨씬 덜해서 시술 내내 편안했습니다. ' : '섬세하고 빠른 손길 덕분에 시술이 부담 없이 끝났습니다. '}공간이 깔끔하고 프라이빗하게 관리되어 있어 처음 오시는 분들도 편하게 이용하실 수 있을 것 같아요. 마무리 진정 케어와 사후 관리 안내까지 꼼꼼하게 챙겨주셔서 앞으로도 꾸준히 정착해서 다니려고 합니다!`;
+      document.getElementById('review-output').value = converted;
+      renderResultTags(['타 샵 변환', state.uploadedImageName ? '캡처 분석' : '텍스트 분석', '드쥬르 맞춤']);
+      updateCharCount();
+      updateFeedback('convert');
+      showToast('드쥬르왁싱 맞춤 리뷰로 변환 완료!');
+    }
+
+    function renderArchive() {
+      document.getElementById('header-archive-count').textContent = state.archive.length;
+      const list = document.getElementById('archive-list');
+      const items = state.archive.filter(item => state.archiveFilter === 'all' || item.type === state.archiveFilter);
+      if (items.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-[#8A7E73] bg-[#FAF8F5] rounded-xl">해당 분류에 저장된 리뷰가 아직 없습니다.</div>`;
+        return;
+      }
+      list.innerHTML = items.map(item => `
+        <div class="p-3.5 rounded-xl border border-[#EDE6DF] bg-[#FCFBF9] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${item.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-[#F2EAE3] text-[#6B5B4E] text-[11px] font-medium">${t}</span>`).join('')}
+              <span class="text-[11px] text-[#9A8E83]">${item.date}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="load" data-id="${item.id}" class="px-2 py-1 rounded-lg bg-white border border-[#E2D9D0] hover:bg-[#F4EFEA] text-[11px] font-semibold text-[#3F3A35]">불러오기</button>
+              <button type="button" data-action="copy" data-id="${item.id}" class="px-2 py-1 rounded-lg bg-[#2B2623] hover:bg-[#181513] text-[11px] font-semibold text-white">복사</button>
+              <button type="button" data-action="delete" data-id="${item.id}" class="px-1.5 py-1 rounded-lg text-[11px] text-[#9A8E83] hover:text-[#B84A39]" aria-label="삭제">삭제</button>
+            </div>
+          </div>
+          <p class="text-xs text-[#3F3A35] leading-relaxed line-clamp-2">${item.text}</p>
+          <div class="text-[11px] text-[#2C6B4F] bg-[#F2F8F5] px-2.5 py-1 rounded-lg">AI 메모: ${item.feedbackGood}</div>
+        </div>
+      `).join('');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('복사 완료! 카톡/문자에 바로 붙여넣기 하세요.')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('복사 완료! 카톡/문자에 바로 붙여넣기 하세요.');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 텍스트를 직접 선택해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Event bindings
+    document.querySelectorAll('[data-group]').forEach(group => {
+      const key = group.dataset.group;
+      group.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state[key] = btn.dataset.val;
+          if (key === 'length') {
+            document.getElementById('btn-generate-label').textContent = `${state.length}자 리뷰 카드 생성`;
+          }
+          generateQuickReview(false);
+        });
+      });
+    });
+
+    document.querySelectorAll('.quick-point').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ta = document.getElementById('quick-must-include');
+        const add = btn.dataset.text;
+        ta.value = ta.value.trim() ? `${ta.value.trim()} ${add}` : add;
+        generateQuickReview(false);
+      });
+    });
+
+    document.getElementById('btn-clear-quick-note').addEventListener('click', () => {
+      document.getElementById('quick-must-include').value = '';
+      generateQuickReview(false);
+    });
+
+    document.getElementById('btn-generate-quick').addEventListener('click', () => {
+      generateQuickReview(true);
+      showToast(`${state.length}자 리뷰 카드를 새로 뽑았습니다.`);
+    });
+
+    document.getElementById('btn-reroll-review').addEventListener('click', () => {
+      if (state.lastSourceType === 'convert') {
+        convertOtherReview();
+      } else {
+        generateQuickReview(true);
+        showToast('다른 표현으로 새로 작성했습니다.');
+      }
+    });
+
+    document.getElementById('btn-copy-review').addEventListener('click', () => {
+      const val = document.getElementById('review-output').value.trim();
+      if (!val) return showToast('복사할 리뷰 내용이 없습니다.');
+      copyText(val);
+    });
+
+    document.getElementById('btn-apply-feedback').addEventListener('click', () => {
+      const ta = document.getElementById('review-output');
+      if (state.feedbackApplied) {
+        showToast('이미 피드백 보강이 반영된 상태입니다.');
+        return;
+      }
+      ta.value = `${ta.value.trim()} 시술 후 진정 관리까지 세심하게 챙겨주셔서 피부 자극 없이 다음 날까지도 정말 편안했어요.`;
+      state.feedbackApplied = true;
+      updateCharCount();
+      updateFeedback(state.lastSourceType);
+      showToast('피드백 제안 문장을 자연스럽게 보강했습니다.');
+    });
+
+    document.getElementById('btn-save-archive').addEventListener('click', () => {
+      const text = document.getElementById('review-output').value.trim();
+      if (!text) return showToast('저장할 내용이 없습니다.');
+      const dup = state.archive.some(a => a.text === text);
+      if (dup) return showToast('이미 자료실에 저장된 리뷰입니다.');
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      state.archive.unshift({
+        id: 'rev-' + Date.now(),
+        type: state.lastSourceType,
+        tags: state.lastSourceType === 'convert'
+          ? ['타 샵 변환', '드쥬르 맞춤', `${text.length}자`]
+          : [state.visit, state.gender, state.service, `${text.length}자`],
+        date: `방금 ${hh}:${mm}`,
+        text,
+        feedbackGood: document.getElementById('fb-good').textContent
+      });
+      persistArchive();
+      renderArchive();
+      showToast('자료실/리뷰/ 보관함에 저장되었습니다.');
+    });
+
+    document.getElementById('review-output').addEventListener('input', updateCharCount);
+
+    // Mode switch
+    function setMode(m) {
+      state.mode = m;
+      const isQuick = m === 'quick';
+      document.getElementById('mode-quick').classList.toggle('active', isQuick);
+      document.getElementById('mode-quick').setAttribute('aria-selected', String(isQuick));
+      document.getElementById('mode-convert').classList.toggle('active', !isQuick);
+      document.getElementById('mode-convert').setAttribute('aria-selected', String(!isQuick));
+      document.getElementById('panel-quick').classList.toggle('hidden', !isQuick);
+      document.getElementById('panel-convert').classList.toggle('hidden', isQuick);
+    }
+    document.getElementById('mode-quick').addEventListener('click', () => setMode('quick'));
+    document.getElementById('mode-convert').addEventListener('click', () => setMode('convert'));
+
+    // File upload & sample capture
+    document.getElementById('file-ref-image').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      state.uploadedImageName = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('upload-preview-img').src = ev.target.result;
+        document.getElementById('upload-file-name').textContent = file.name;
+        document.getElementById('upload-empty').classList.add('hidden');
+        document.getElementById('upload-preview-wrap').classList.remove('hidden');
+        showToast('리뷰 캡처 이미지를 불러왔습니다.');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-load-sample-img').addEventListener('click', () => {
+      const svgSample = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120"><rect width="360" height="120" rx="12" fill="#F8F9FA" stroke="#DEE2E6"/><text x="18" y="30" font-family="sans-serif" font-size="13" font-weight="bold" fill="#212529">타 샵 네이버 예약 리뷰 캡처 (샘플)</text><text x="18" y="56" font-family="sans-serif" font-size="12" fill="#495057">"처음이라 긴장했는데 안 아프게 금방 끝났어요!"</text><text x="18" y="78" font-family="sans-serif" font-size="12" fill="#495057">"방이 깔끔하고 설명도 친절해서 재방문 의사 100%"</text><text x="18" y="100" font-family="sans-serif" font-size="11" fill="#868E96">별점 5.0 · 재방문 인증</text></svg>`;
+      document.getElementById('upload-preview-img').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgSample);
+      state.uploadedImageName = 'sample_naver_review.png';
+      document.getElementById('upload-file-name').textContent = 'sample_naver_review.png';
+      document.getElementById('upload-empty').classList.add('hidden');
+      document.getElementById('upload-preview-wrap').classList.remove('hidden');
+      document.getElementById('ref-review-text').value = '처음이라 긴장했는데 생각보다 안 아프고 금방 끝났어요! 룸도 깔끔하고 관리법 설명도 친절해서 다음에도 재방문할게요.';
+      showToast('샘플 캡처와 추출 텍스트를 불러왔습니다.');
+    });
+
+    document.getElementById('btn-remove-img').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      state.uploadedImageName = '';
+      document.getElementById('file-ref-image').value = '';
+      document.getElementById('upload-empty').classList.remove('hidden');
+      document.getElementById('upload-preview-wrap').classList.add('hidden');
+    });
+
+    document.getElementById('btn-convert-review').addEventListener('click', convertOtherReview);
+
+    // Archive filter & delegation
+    document.querySelectorAll('.archive-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.archive-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.archiveFilter = btn.dataset.filter;
+        renderArchive();
+      });
+    });
+
+    document.getElementById('archive-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const item = state.archive.find(a => a.id === btn.dataset.id);
+      if (!item) return;
+      if (btn.dataset.action === 'copy') {
+        copyText(item.text);
+      } else if (btn.dataset.action === 'load') {
+        document.getElementById('review-output').value = item.text;
+        state.lastSourceType = item.type;
+        renderResultTags(item.tags);
+        updateCharCount();
+        updateFeedback(item.type);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('자료실 리뷰를 편집 카드로 불러왔습니다.');
+      } else if (btn.dataset.action === 'delete') {
+        state.archive = state.archive.filter(a => a.id !== item.id);
+        persistArchive();
+        renderArchive();
+        showToast('자료실에서 삭제했습니다.');
+      }
+    });
+
+    // Studio nav feedback
+    document.getElementById('nav-image').addEventListener('click', () => showToast('스튜디오 [이미지 통합] 탭 (모자이크·썸네일·캐러셀) 영역입니다.'));
+    document.getElementById('nav-reels').addEventListener('click', () => showToast('스튜디오 [릴스 영상] 탭 (영상 편집) 영역입니다.'));
+    document.getElementById('nav-review').addEventListener('click', () => showToast('현재 [리뷰 봇] 탭을 보고 계십니다.'));
+    document.getElementById('btn-jump-archive').addEventListener('click', () => {
+      document.getElementById('archive-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Init
+    if (window.lucide) lucide.createIcons();
+    generateQuickReview(false);
+    renderArchive();
+  </script>
+</body>
+</html>
