@@ -1442,7 +1442,7 @@
           <button class="os-tab-btn active" data-os-tab="win">Windows x64 (PowerShell)</button>
         </div>
         <div class="cmd-box">
-          <code class="cmd-code" id="compCmdText">irm 'https://cdn1.genspark.ai/computer/install.ps1?token=gs_live_8k29a' | iex</code>
+          <code class="cmd-code" id="compCmdText">irm 'https://cdn1.genspark.ai/computer/install.ps1?token=gs_live_*****' | iex</code>
           <button class="btn-primary-xs" id="btnCopyCompCmd">명령 복사</button>
         </div>
         <div style="margin-top:8px;font-size:11.5px;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
@@ -1596,11 +1596,11 @@
               }
             ],
             windowSeat: {
-              title: '창가 명당 · 박수정 원장님 전용',
+              title: '창가 명당 · 원장님 전용',
               subtitle: '1인 리클라이너 + 발받침 + 커피 사이드 테이블',
               inUse: false,
               idleNote: '오후 햇살이 가장 오래 머무는 자리입니다. 10분만 앉아도 어깨가 풀립니다.',
-              busyNote: '박수정 원장님이 창가 리클라이너에서 잠깐 숨을 고르시는 중입니다.'
+              busyNote: '원장님이 창가 리클라이너에서 잠깐 숨을 고르시는 중입니다.'
             },
             pantrySelected: '아메리카노',
             pantryMenu: [
@@ -1653,12 +1653,12 @@
           },
           crmCalendar: {
             recommendations: [
-              { id: 'rec1', chartId: '차트 #DW-2048', customer: '김서연 님', note: '브라질리언 리터치 주기 도래 · 진정 케어 안내 추천', sourceDate: '2026-12-11' },
-              { id: 'rec2', chartId: '차트 #DW-1934', customer: '박지현 님', note: '겨울철 보습 애프터케어 메시지 발송 권장', sourceDate: '2026-12-10' }
+              { id: 'rec1', chartId: '차트 #DW-2048', customer: '김*연 님', note: '브라질리언 리터치 주기 도래 · 진정 케어 안내 추천', sourceDate: '2026-12-11' },
+              { id: 'rec2', chartId: '차트 #DW-1934', customer: '박*현 님', note: '겨울철 보습 애프터케어 메시지 발송 권장', sourceDate: '2026-12-10' }
             ],
             calendarEvents: [
-              { id: 'cal1', chartId: '차트 #DW-2048', time: '11:00', title: '김서연 님 · 드쥬르왁싱 예약', owner: '미니미' },
-              { id: 'cal2', chartId: '차트 #DW-2105', time: '14:30', title: '이수진 님 · 첫 방문 상담 및 시술', owner: '미니미' },
+              { id: 'cal1', chartId: '차트 #DW-2048', time: '11:00', title: '김*연 님 · 드쥬르왁싱 예약', owner: '미니미' },
+              { id: 'cal2', chartId: '차트 #DW-2105', time: '14:30', title: '이*진 님 · 첫 방문 상담 및 시술', owner: '미니미' },
               { id: 'cal3', chartId: '가족 #FM-012', time: '18:30', title: '개인·가족 저녁 일정 리마인드', owner: '설탕이' }
             ]
           },
@@ -1895,7 +1895,7 @@
                   collapsible: true,
                   collapsed: false,
                   items: [
-                    { id: 'act_1', icon: 'shield', title: '미니미 · 오늘의 추천 업데이트', subtitle: '차트 #DW-2048 고객응대 문구 검수 요청', meta: '10분 전', badge: '작업', detailTitle: '고객응대 문구 검수 요청', detailBody: '대상: 차트 #DW-2048 (김서연 님) · 원본 기준일: 2026-12-11' }
+                    { id: 'act_1', icon: 'shield', title: '미니미 · 오늘의 추천 업데이트', subtitle: '차트 #DW-2048 고객응대 문구 검수 요청', meta: '10분 전', badge: '작업', detailTitle: '고객응대 문구 검수 요청', detailBody: '대상: 차트 #DW-2048 (김*연 님) · 원본 기준일: 2026-12-11' }
                   ]
                 }
               ],
@@ -2030,7 +2030,7 @@
                 {
                   id: 'sec_d', title: 'D', collapsible: false, collapsed: false,
                   items: [
-                    { id: 'ct_dejour', icon: 'user', title: 'dejour (대표)', subtitle: 'dejour6399@gmail.com', meta: '', badge: '', detailTitle: 'dejour (대표)', detailBody: '이메일: dejour6399@gmail.com · 피클 4비서 워크스페이스 소유자' }
+                    { id: 'ct_dejour', icon: 'user', title: 'dejour (대표)', subtitle: 'de****@gmail.com', meta: '', badge: '', detailTitle: 'dejour (대표)', detailBody: '이메일: de****@gmail.com · 피클 4비서 워크스페이스 소유자' }
                   ]
                 }
               ],
@@ -3265,7 +3265,7 @@
             { label: '밤', icon: 'moon', text: '밤 · 조용한 밤공기와 은은한 스탠드 불빛 속에서 하루를 마무리하는 시간입니다.' }
           ];
           const mood = moods[(ph.moodIndex || 0) % moods.length];
-          const ws = ph.windowSeat || { title: '창가 명당 · 박수정 원장님 전용', subtitle: '1인 리클라이너 + 발받침 + 커피 사이드 테이블', inUse: false, idleNote: '오후 햇살이 가장 오래 머무는 자리입니다. 10분만 앉아도 어깨가 풀립니다.', busyNote: '박수정 원장님이 창가 리클라이너에서 잠깐 숨을 고르시는 중입니다.' };
+          const ws = ph.windowSeat || { title: '창가 명당 · 원장님 전용', subtitle: '1인 리클라이너 + 발받침 + 커피 사이드 테이블', inUse: false, idleNote: '오후 햇살이 가장 오래 머무는 자리입니다. 10분만 앉아도 어깨가 풀립니다.', busyNote: '원장님이 창가 리클라이너에서 잠깐 숨을 고르시는 중입니다.' };
           return `
             <div class="ph-wrap">
               <div class="ph-mood-bar" id="btnCycleMood" title="클릭하여 시간대 전환">
@@ -4040,7 +4040,7 @@
         if (e.target.closest('#btnHowItWorks')) { showToast('Windows PowerShell에 CLI를 연결하면 웹 워크스페이스에서 원격 작업이 가능합니다.'); return; }
 
         if (e.target.closest('#btnRegenCompKey')) {
-          window._compToken = 'gs_live_' + Math.random().toString(36).slice(2, 8);
+          window._compToken = 'gs_live_*****';
           const cmdEl = document.getElementById('compCmdText');
           if (cmdEl) cmdEl.textContent = `irm 'https://cdn1.genspark.ai/computer/install.ps1?token=${window._compToken}' | iex`;
           showToast('새 설치 키가 발급되었습니다');
