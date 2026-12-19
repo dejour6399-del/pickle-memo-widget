@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>위젯 상단 3아이콘(원체크 · 카메라 · 녹음) → 새 리마인더 연동 시안</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0F172A;
+      color: #F8FAFC;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .phone-wallpaper {
+      background:
+        radial-gradient(circle at 24% 20%, rgba(134, 239, 172, 0.55), transparent 46%),
+        radial-gradient(circle at 78% 24%, rgba(254, 240, 138, 0.45), transparent 45%),
+        radial-gradient(circle at 75% 78%, rgba(180, 131, 90, 0.58), transparent 52%),
+        linear-gradient(155deg, #4B6B46 0%, #6F8B5D 36%, #A39A7E 68%, #8F6F4E 100%);
+    }
+
+    .phone-frame {
+      background: #111827;
+      border-radius: 34px;
+      padding: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .phone-screen {
+      border-radius: 26px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .existing-list-widget {
+      background: rgba(222, 218, 208, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    .tabular-time {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .quick-input-pill-bar {
+      background: #FFFFFF;
+      border: 1px solid #ECECEF;
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { background: rgba(17, 17, 17, 0.08); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .cj-key {
+      background: #FFFFFF;
+      border-radius: 7px;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+      color: #111111;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+    }
+
+    .cj-key-gray {
+      background: #CFD3DC;
+      border-radius: 7px;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+      color: #111111;
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+    }
+
+    .live-dot {
+      animation: liveBlink 1.1s ease-in-out infinite;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <header class="mb-6 pb-5 border-b border-slate-800 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          + 버튼 대체 · 위젯 상단 3아이콘 통합 시안
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          위젯 상단 [원체크 · 카메라 · 녹음] → 새 리마인더 즉시 연동
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          위젯의 기존 <strong>+ 버튼</strong> 자리에 같은 크기(`22dp`)의 <strong>원체크(✓) · 카메라(📷) · 녹음(●)</strong>을 배치해, 누른 아이콘에 맞는 상태로 `새 리마인더`가 바로 열립니다.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200">✓ → 바로 타이핑</span>
+        <span class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-sky-300">📷 → 사진 첨부 먼저</span>
+        <span class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-rose-300">● → 녹음(LIVE) 바로 시작</span>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Interactive Phone (Switches smoothly between Widget Home & QuickInputActivity) -->
+      <div class="lg:col-span-5 flex flex-col items-center">
+        <div class="phone-frame w-full max-w-[330px]">
+          <div class="phone-screen h-[620px] relative">
+
+            <!-- HOME SCREEN WITH UPDATED WIDGET HEADER -->
+            <div id="homeView" class="phone-wallpaper h-full flex flex-col justify-between p-4">
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-semibold text-white/95 px-1 mb-3">
+                  <span>15:50</span>
+                  <span>5G 100%</span>
+                </div>
+
+                <!-- List Widget: + replaced by 3 equal 22px icons -->
+                <div class="existing-list-widget p-4 text-[#262626]">
+                  <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-black/15">
+                    <span class="text-[17px] font-bold tracking-tight whitespace-nowrap">전체 리마인더 <span class="text-[11px]">▼</span></span>
+
+                    <!-- 3 Equal-Size Icons replacing + -->
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button id="wBtnCheck" type="button" title="바로 새 리마인더 열기" class="icon-btn">
+                        <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/>
+                          <path d="M8.5,12.2L10.9,14.6L15.7,9.6"/>
+                        </svg>
+                      </button>
+
+                      <button id="wBtnCamera" type="button" title="사진 첨부부터 시작" class="icon-btn">
+                        <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1.75" stroke-linejoin="round">
+                          <path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/>
+                          <path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/>
+                        </svg>
+                      </button>
+
+                      <button id="wBtnRec" type="button" title="녹음하며 새 리마인더 시작" class="icon-btn">
+                        <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="9.2" stroke="#1E1E1E" stroke-width="1.75"/>
+                          <circle cx="12" cy="12" r="4.3" fill="#FF2A2A"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <ul id="memoList" class="mt-3 space-y-2.5 text-[13.5px] max-h-[210px] overflow-y-auto"></ul>
+                </div>
+
+                <!-- Helper prompt below widget -->
+                <div class="mt-4 bg-slate-950/60 backdrop-blur-md border border-white/15 rounded-2xl p-3 text-white text-xs leading-relaxed">
+                  위젯 오른쪽 상단의 <strong>원체크(✓)</strong>, <strong>카메라(📷)</strong>, <strong>녹음(●)</strong> 아이콘을 직접 눌러 각 진입 동작을 확인해 보세요.
+                </div>
+              </div>
+
+              <!-- Dock -->
+              <div class="bg-white/25 backdrop-blur-md rounded-2xl p-2.5 flex items-center justify-around">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/90 flex items-center justify-center text-white text-sm font-bold">☎</span>
+                <span class="w-9 h-9 rounded-xl bg-sky-500/90 flex items-center justify-center text-white text-sm font-bold">💬</span>
+                <span class="w-9 h-9 rounded-xl bg-[#FAF7F2] flex items-center justify-center text-[#111] text-[10px] font-extrabold border border-black/10">TODO</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-400/90 flex items-center justify-center text-slate-900 text-sm font-bold">📷</span>
+              </div>
+            </div>
+
+            <!-- QUICK INPUT VIEW -->
+            <div id="quickView" class="hidden bg-[#F6F6F8] h-full flex flex-col justify-between text-[#111111]">
+              <div class="p-4 pb-2 flex-1 flex flex-col justify-between">
+                <div>
+                  <!-- Status bar -->
+                  <div class="flex items-center justify-between text-[11px] font-semibold text-[#555555] px-1 mb-2.5">
+                    <span>15:50</span>
+                    <div class="flex items-center gap-1.5">
+                      <span id="liveMicBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-[9px] text-white font-bold">● MIC</span>
+                      <span>5G 100%</span>
+                    </div>
+                  </div>
+
+                  <!-- Header -->
+                  <div class="flex items-center justify-between px-1 mb-3">
+                    <div class="flex items-center gap-2">
+                      <button id="btnBackHome" type="button" class="text-[#555555] hover:text-[#111111] text-sm font-semibold px-1 cursor-pointer" title="위젯으로 돌아가기">←</button>
+                      <span class="text-[19px] font-bold text-[#111111]">새 리마인더</span>
+                    </div>
+                    <button id="btnStar" type="button" aria-label="중요 표시" class="p-1 text-[#6B6B70] cursor-pointer">
+                      <svg id="starSvg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                        <path d="M12,3.5l2.6,5.3l5.8,0.8l-4.2,4.1l1,5.8L12,16.7l-5.2,2.8l1,-5.8l-4.2,-4.1l5.8,-0.8z"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- White Input Card -->
+                  <div class="bg-white rounded-[24px] px-4 pt-4 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <textarea id="titleInput" rows="2" placeholder="제목"
+                      class="w-full resize-none border-0 outline-none text-[16px] text-[#111111] placeholder-[#9A9AA0] bg-transparent leading-snug"></textarea>
+
+                    <!-- Toolbar: Left = LIVE / STOP + Timer, Right = 4 equal 20px icons fitting cleanly inside card -->
+                    <div class="flex items-center justify-between gap-2 pt-2 pb-2.5 overflow-hidden">
+                      <div id="voiceStatusWrap" class="flex items-center gap-1 min-h-[24px] min-w-0 shrink">
+                        <span id="voiceStatusDot" class="hidden w-1.5 h-1.5 rounded-full bg-[#FF2A2A] live-dot shrink-0"></span>
+                        <span id="voiceStatusBadge" class="hidden text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-[#E02E3F] tracking-wide shrink-0">LIVE</span>
+                        <span id="voiceTimerText" class="hidden tabular-time text-[11.5px] font-medium text-[#4E4C4A] ml-0.5 shrink-0">00:00</span>
+                      </div>
+
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button id="btnChecklist" type="button" title="체크리스트 추가" class="w-[26px] h-[26px] rounded-full inline-flex items-center justify-center hover:bg-black/5 active:scale-95 transition cursor-pointer">
+                          <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/>
+                            <path d="M8.5,12.2L10.9,14.6L15.7,9.6"/>
+                          </svg>
+                        </button>
+
+                        <button id="btnCamera" type="button" title="사진 첨부" class="w-[26px] h-[26px] rounded-full inline-flex items-center justify-center hover:bg-black/5 active:scale-95 transition cursor-pointer">
+                          <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round">
+                            <path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/>
+                            <path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/>
+                          </svg>
+                        </button>
+
+                        <button id="btnVoiceRecPause" type="button" title="녹음 시작 / 일시정지" class="w-[26px] h-[26px] rounded-full inline-flex items-center justify-center hover:bg-black/5 active:scale-95 transition cursor-pointer">
+                          <svg id="iconRec" class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/>
+                            <circle cx="12" cy="12" r="4.3" fill="#FF2A2A"/>
+                          </svg>
+                          <svg id="iconPause" class="hidden w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/>
+                            <rect x="8.8" y="8.2" width="2.2" height="7.6" rx="1" fill="#111111"/>
+                            <rect x="13" y="8.2" width="2.2" height="7.6" rx="1" fill="#111111"/>
+                          </svg>
+                        </button>
+
+                        <button id="btnVoiceStop" type="button" title="녹음 중지" class="w-[26px] h-[26px] rounded-full inline-flex items-center justify-center hover:bg-black/5 active:scale-95 transition cursor-pointer">
+                          <svg id="iconStopSvg" class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/>
+                            <rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#111111"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="h-px bg-[#E5E5EA]"></div>
+                    <div class="flex items-center justify-between py-2.5 text-[13px]">
+                      <div class="flex items-center gap-2.5">
+                        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="#111111">
+                          <path d="M19,4h-1V2h-2v2H8V2H6v2H5C3.9,4 3,4.9 3,6v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM19,20H5V10h14V20zM19,8H5V6h14V8z"/>
+                        </svg>
+                        <span>오늘 (2026년 12월 18일)</span>
+                      </div>
+                      <span class="text-[#D93025] text-base font-medium">−</span>
+                    </div>
+                    <div class="h-px bg-[#E5E5EA]"></div>
+                    <div class="flex items-center gap-2.5 py-2.5 text-[13px]">
+                      <span class="w-5 h-5 rounded-full bg-[#E5F7F5] border border-[#BEEBE5] flex items-center justify-center shrink-0">
+                        <svg class="w-3 h-3 text-[#333333]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                      </span>
+                      <span>Gem's 업무</span>
+                    </div>
+                    <!-- Attached Photos Row positioned under Gem's 업무 (tap to enlarge) -->
+                    <div id="photoStrip" class="hidden mt-0.5 mb-2 flex items-center gap-2 overflow-x-auto pb-1"></div>
+                  </div>
+                </div>
+
+                <!-- Floating Cancel | Save Pill Bar -->
+                <div class="quick-input-pill-bar w-[190px] h-[42px] mx-auto mt-2 mb-1 flex items-center">
+                  <button id="btnCancel" type="button" class="flex-1 h-full text-[14px] font-bold text-[#111111]">취소</button>
+                  <div class="w-px h-4 bg-[#DCDCE0]"></div>
+                  <button id="btnSave" type="button" class="flex-1 h-full text-[14px] font-bold text-[#9A9AA0]">저장</button>
+                </div>
+              </div>
+
+              <!-- Keyboard Mock -->
+              <div class="bg-[#E6E8EE] px-2 pt-2 pb-2 border-t border-[#DCDCE0]">
+                <div class="grid grid-cols-4 gap-1.5">
+                  <div class="cj-key">ㅣ</div><div class="cj-key">·</div><div class="cj-key">ㅡ</div><div class="cj-key-gray">⌫</div>
+                  <div class="cj-key">ㄱㅋ</div><div class="cj-key">ㄴㄹ</div><div class="cj-key">ㄷㅌ</div><div class="cj-key-gray">↵</div>
+                  <div class="cj-key">ㅂㅍ</div><div class="cj-key">ㅅㅎ</div><div class="cj-key">ㅈㅊ</div><div class="cj-key-gray">.,?!</div>
+                  <div class="cj-key-gray">!#1</div><div class="cj-key">ㅇㅁ</div><div class="cj-key">␣</div><div class="cj-key-gray">?</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Minimal Attachment Bottom Sheet (사진 · 카메라 · 파일 + ×) -->
+            <div id="photoSheet" class="hidden absolute inset-0 bg-black/35 flex items-end p-3 z-20">
+              <div class="w-full bg-white rounded-3xl px-3.5 pt-2.5 pb-3.5 text-[#111111] shadow-xl">
+                <div class="flex justify-end mb-1.5">
+                  <button id="btnCloseSheet" type="button" aria-label="닫기"
+                    class="w-6 h-6 rounded-full hover:bg-black/5 text-[#555555] text-base leading-none flex items-center justify-center cursor-pointer">×</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button id="btnPickGallery" type="button"
+                    class="py-3 rounded-2xl bg-[#F3F3F5] hover:bg-[#E9E9EE] text-[11.5px] font-medium text-[#111111] flex flex-col items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12.5 20H6.5A3.5 3.5 0 0 1 3 16.5V7.5A3.5 3.5 0 0 1 6.5 4h11A3.5 3.5 0 0 1 21 7.5v5.2"/>
+                      <path d="M3.5 16.2c2.1-3 4.1-3.5 6.3-1.4 1.2 1.1 2.1 1.6 3.2 1.1"/>
+                      <circle cx="15.2" cy="8.8" r="1.2" fill="#111111" stroke="none"/>
+                      <path d="M18.2 15.2v5.6M15.4 18h5.6"/>
+                    </svg>
+                    <span>사진</span>
+                  </button>
+                  <button id="btnPickCamera" type="button"
+                    class="py-3 rounded-2xl bg-[#F3F3F5] hover:bg-[#E9E9EE] text-[11.5px] font-medium text-[#111111] flex flex-col items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.65" stroke-linejoin="round">
+                      <path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/>
+                      <path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/>
+                    </svg>
+                    <span>카메라</span>
+                  </button>
+                  <button id="btnPickFile" type="button"
+                    class="py-3 rounded-2xl bg-[#F3F3F5] hover:bg-[#E9E9EE] text-[11.5px] font-medium text-[#111111] flex flex-col items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l8.49-8.49a3.5 3.5 0 0 1 4.95 4.95l-8.49 8.49a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78"/>
+                    </svg>
+                    <span>파일</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Photo Zoom Lightbox Modal -->
+            <div id="photoLightbox" class="hidden absolute inset-0 bg-black/85 flex items-center justify-center p-4 z-30">
+              <button id="btnCloseLightbox" type="button" aria-label="확대 보기 닫기"
+                class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white text-lg font-bold flex items-center justify-center cursor-pointer transition">×</button>
+              <div id="lightboxBody" class="w-full max-w-[240px] aspect-square rounded-2xl flex flex-col items-center justify-center gap-2 shadow-2xl border border-white/15">
+                <span id="lightboxEmoji" class="text-6xl"></span>
+                <span id="lightboxLabel" class="text-xs font-semibold text-slate-700"></span>
+              </div>
+            </div>
+
+            <!-- Toast -->
+            <div id="toast" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap z-30"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Flow Cards & Zoomed Widget Header -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Zoomed Widget Header Comparison -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+          <div class="text-xs font-bold text-slate-400 mb-3">위젯 헤더 변경 확대 보기 (`+` 버튼 → 3아이콘)</div>
+          <div class="bg-[#DEDAD0] text-[#262626] rounded-2xl px-5 py-3.5 flex items-center justify-between shadow-inner">
+            <span class="text-lg font-bold">전체 리마인더 <span class="text-xs">▼</span></span>
+            <div class="flex items-center gap-3">
+              <button type="button" data-launch="check" class="flex flex-col items-center gap-0.5 hover:scale-105 transition cursor-pointer">
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/><path d="M8.5,12.2L10.9,14.6L15.7,9.6"/></svg>
+                <span class="text-[9.5px] font-bold">새 메모</span>
+              </button>
+              <button type="button" data-launch="camera" class="flex flex-col items-center gap-0.5 hover:scale-105 transition cursor-pointer">
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1.75" stroke-linejoin="round"><path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/><path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/></svg>
+                <span class="text-[9.5px] font-bold">사진</span>
+              </button>
+              <button type="button" data-launch="voice" class="flex flex-col items-center gap-0.5 hover:scale-105 transition cursor-pointer">
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="#1E1E1E" stroke-width="1.75"/><circle cx="12" cy="12" r="4.3" fill="#FF2A2A"/></svg>
+                <span class="text-[9.5px] font-bold">녹음</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Action Trigger Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" data-launch="check" class="text-left bg-slate-900/80 hover:bg-slate-800/90 border border-slate-700 rounded-2xl p-4 transition cursor-pointer">
+            <div class="text-emerald-400 font-bold text-xs mb-1.5">① 원체크(✓) 터치</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              `새 리마인더`가 바로 열리며 키보드 타이핑과 음성 녹음을 자유롭게 선택할 수 있습니다.
+            </p>
+          </button>
+
+          <button type="button" data-launch="camera" class="text-left bg-slate-900/80 hover:bg-slate-800/90 border border-sky-500/35 rounded-2xl p-4 transition cursor-pointer">
+            <div class="text-sky-300 font-bold text-xs mb-1.5">② 카메라(📷) 터치</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              `새 리마인더`와 함께 <strong>사진 첨부 시트</strong>가 바로 열리고, 첨부 후 타이핑·녹음을 이어서 할 수 있습니다.
+            </p>
+          </button>
+
+          <button type="button" data-launch="voice" class="text-left bg-slate-900/80 hover:bg-slate-800/90 border border-rose-500/35 rounded-2xl p-4 transition cursor-pointer">
+            <div class="text-rose-300 font-bold text-xs mb-1.5">③ 녹음(●) 터치</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              `새 리마인더`가 열리자마자 <strong>LIVE 00:01...</strong>이 시작되며 제목칸에 실시간 입력됩니다.
+            </p>
+          </button>
+        </div>
+
+        <!-- Quick Reset + Spec Summary -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs text-slate-300 leading-relaxed">
+            <strong class="text-white">기존 `MemoWidgetProvider` + `QuickInputActivity` 확장만 필요:</strong><br/>
+            별도 위젯을 추가하지 않고 위젯 헤더 3아이콘이 `EXTRA_LAUNCH_MODE` (`normal` / `photo` / `voice`)로 `QuickInputActivity`를 여는 구조입니다.
+          </div>
+          <button id="btnResetHome" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 shrink-0 transition cursor-pointer">
+            ↺ 위젯 홈으로
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sttPhrases = [
+      '오늘 오후 3시',
+      '오늘 오후 3시 거래처 미팅',
+      '오늘 오후 3시 거래처 미팅 자료 정리하고',
+      '오늘 오후 3시 거래처 미팅 자료 정리하고 메일 발송하기'
+    ];
+
+    const state = {
+      view: 'home', // 'home' | 'quick'
+      voiceMode: 'idle', // 'idle' | 'recording' | 'paused'
+      elapsed: 0,
+      chunkIdx: 0,
+      timerId: null,
+      starred: false,
+      photos: [],
+      memos: [
+        { id: 1, text: '주간 보고서 초안 정리', done: false },
+        { id: 2, text: '치과 예약 확인하기', done: false }
+      ]
+    };
+
+    const el = {
+      homeView: document.getElementById('homeView'),
+      quickView: document.getElementById('quickView'),
+      memoList: document.getElementById('memoList'),
+      wBtnCheck: document.getElementById('wBtnCheck'),
+      wBtnCamera: document.getElementById('wBtnCamera'),
+      wBtnRec: document.getElementById('wBtnRec'),
+      btnBackHome: document.getElementById('btnBackHome'),
+      btnResetHome: document.getElementById('btnResetHome'),
+      liveMicBadge: document.getElementById('liveMicBadge'),
+      titleInput: document.getElementById('titleInput'),
+      photoStrip: document.getElementById('photoStrip'),
+      photoSheet: document.getElementById('photoSheet'),
+      photoLightbox: document.getElementById('photoLightbox'),
+      lightboxBody: document.getElementById('lightboxBody'),
+      lightboxEmoji: document.getElementById('lightboxEmoji'),
+      lightboxLabel: document.getElementById('lightboxLabel'),
+      btnCloseLightbox: document.getElementById('btnCloseLightbox'),
+      btnCloseSheet: document.getElementById('btnCloseSheet'),
+      btnPickCamera: document.getElementById('btnPickCamera'),
+      btnPickGallery: document.getElementById('btnPickGallery'),
+      btnPickFile: document.getElementById('btnPickFile'),
+      voiceStatusDot: document.getElementById('voiceStatusDot'),
+      voiceStatusBadge: document.getElementById('voiceStatusBadge'),
+      voiceTimerText: document.getElementById('voiceTimerText'),
+      btnVoiceRecPause: document.getElementById('btnVoiceRecPause'),
+      iconRec: document.getElementById('iconRec'),
+      iconPause: document.getElementById('iconPause'),
+      btnVoiceStop: document.getElementById('btnVoiceStop'),
+      iconStopSvg: document.getElementById('iconStopSvg'),
+      btnStar: document.getElementById('btnStar'),
+      starSvg: document.getElementById('starSvg'),
+      btnChecklist: document.getElementById('btnChecklist'),
+      btnCamera: document.getElementById('btnCamera'),
+      btnCancel: document.getElementById('btnCancel'),
+      btnSave: document.getElementById('btnSave'),
+      toast: document.getElementById('toast')
+    };
+
+    function fmt(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('hidden');
+      setTimeout(() => el.toast.classList.add('hidden'), 1700);
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function renderMemos() {
+      el.memoList.innerHTML = state.memos.map(m => `
+        <li class="flex items-center gap-2.5">
+          <button type="button" data-toggle-memo="${m.id}"
+            class="w-[18px] h-[18px] rounded-full border ${m.done ? 'bg-[#3E91FF] border-[#3E91FF] text-white' : 'border-black/45'} flex items-center justify-center text-[10px] shrink-0 cursor-pointer">
+            ${m.done ? '✓' : ''}
+          </button>
+          <span class="truncate ${m.done ? 'line-through text-black/45' : ''}">${m.text}</span>
+        </li>
+      `).join('');
+    }
+
+    function renderPhotos() {
+      if (state.photos.length === 0) {
+        el.photoStrip.classList.add('hidden');
+        el.photoStrip.innerHTML = '';
+        return;
+      }
+      el.photoStrip.classList.remove('hidden');
+      el.photoStrip.innerHTML = state.photos.map(ph => `
+        <div class="relative shrink-0">
+          <button type="button" data-zoom-photo="${ph.id}" title="터치하여 확대 보기"
+            class="w-12 h-12 rounded-xl ${ph.bg} border border-black/10 flex items-center justify-center text-lg cursor-pointer hover:ring-2 hover:ring-sky-400 transition">
+            <span>${ph.emoji}</span>
+          </button>
+          <button type="button" data-remove-photo="${ph.id}" title="사진 삭제"
+            class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-slate-900 text-white text-[9px] flex items-center justify-center cursor-pointer">×</button>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      el.homeView.classList.toggle('hidden', state.view !== 'home');
+      el.quickView.classList.toggle('hidden', state.view !== 'quick');
+
+      const hasContent = el.titleInput.value.trim().length > 0 || state.photos.length > 0;
+      el.btnSave.style.color = hasContent ? '#3E91FF' : '#9A9AA0';
+      el.voiceTimerText.textContent = fmt(state.elapsed);
+
+      if (state.voiceMode === 'idle') {
+        el.liveMicBadge.classList.add('hidden');
+        el.voiceStatusDot.classList.add('hidden');
+        el.voiceStatusBadge.classList.add('hidden');
+        el.voiceTimerText.classList.add('hidden');
+        el.iconRec.classList.remove('hidden');
+        el.iconPause.classList.add('hidden');
+        el.iconStopSvg.style.opacity = '0.28';
+        el.btnVoiceStop.disabled = true;
+      } else if (state.voiceMode === 'recording') {
+        el.liveMicBadge.classList.remove('hidden');
+        el.voiceStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#FF2A2A] live-dot shrink-0';
+        el.voiceStatusBadge.className = 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-[#E02E3F] tracking-wide shrink-0';
+        el.voiceStatusBadge.textContent = 'LIVE';
+        el.voiceTimerText.classList.remove('hidden');
+        el.iconRec.classList.add('hidden');
+        el.iconPause.classList.remove('hidden');
+        el.iconStopSvg.style.opacity = '1';
+        el.btnVoiceStop.disabled = false;
+      } else {
+        el.liveMicBadge.classList.add('hidden');
+        el.voiceStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0';
+        el.voiceStatusBadge.className = 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-[#2563EB] tracking-wide shrink-0';
+        el.voiceStatusBadge.textContent = 'STOP';
+        el.voiceTimerText.classList.remove('hidden');
+        el.iconRec.classList.remove('hidden');
+        el.iconPause.classList.add('hidden');
+        el.iconStopSvg.style.opacity = '1';
+        el.btnVoiceStop.disabled = false;
+      }
+    }
+
+    function startRecording(resetText) {
+      clearTimer();
+      if (resetText) {
+        state.elapsed = 0;
+        state.chunkIdx = 0;
+        el.titleInput.value = '';
+      }
+      state.voiceMode = 'recording';
+      render();
+      state.timerId = setInterval(() => {
+        if (state.voiceMode !== 'recording') return;
+        state.elapsed += 1;
+        if (state.chunkIdx < sttPhrases.length) {
+          el.titleInput.value = sttPhrases[state.chunkIdx];
+          state.chunkIdx += 1;
+        }
+        render();
+      }, 1000);
+    }
+
+    function launchQuickInput(mode) {
+      clearTimer();
+      state.view = 'quick';
+      state.voiceMode = 'idle';
+      state.elapsed = 0;
+      state.chunkIdx = 0;
+      state.photos = [];
+      state.starred = false;
+      el.starSvg.setAttribute('fill', 'none');
+      el.starSvg.setAttribute('stroke', '#6B6B70');
+      el.titleInput.value = '';
+      el.photoSheet.classList.add('hidden');
+      renderPhotos();
+      render();
+
+      if (mode === 'check') {
+        setTimeout(() => el.titleInput.focus(), 60);
+      } else if (mode === 'camera') {
+        el.photoSheet.classList.remove('hidden');
+      } else if (mode === 'voice') {
+        startRecording(true);
+      }
+    }
+
+    function goHome() {
+      clearTimer();
+      state.voiceMode = 'idle';
+      state.elapsed = 0;
+      state.view = 'home';
+      el.photoSheet.classList.add('hidden');
+      el.photoLightbox.classList.add('hidden');
+      render();
+    }
+
+    function attachSamplePhoto(emoji, bg, label) {
+      state.photos.push({ id: Date.now(), emoji, bg, label });
+      el.photoSheet.classList.add('hidden');
+      renderPhotos();
+      render();
+      showToast('사진 첨부됨 · 타이핑 또는 ● 녹음 가능');
+    }
+
+    // Widget Header Bindings
+    el.wBtnCheck.addEventListener('click', () => launchQuickInput('check'));
+    el.wBtnCamera.addEventListener('click', () => launchQuickInput('camera'));
+    el.wBtnRec.addEventListener('click', () => launchQuickInput('voice'));
+    document.querySelectorAll('[data-launch]').forEach(btn => {
+      btn.addEventListener('click', () => launchQuickInput(btn.getAttribute('data-launch')));
+    });
+
+    el.btnBackHome.addEventListener('click', goHome);
+    el.btnResetHome.addEventListener('click', goHome);
+
+    // Quick Input Bindings
+    el.btnVoiceRecPause.addEventListener('click', () => {
+      if (state.voiceMode === 'idle') startRecording(false);
+      else if (state.voiceMode === 'recording') {
+        clearTimer();
+        state.voiceMode = 'paused';
+        render();
+      } else {
+        startRecording(false);
+      }
+    });
+
+    el.btnVoiceStop.addEventListener('click', () => {
+      if (state.voiceMode === 'idle') return;
+      clearTimer();
+      state.voiceMode = 'idle';
+      state.elapsed = 0;
+      render();
+      showToast('녹음 중지 · 내용 확인 후 저장하세요');
+    });
+
+    el.btnCamera.addEventListener('click', () => el.photoSheet.classList.remove('hidden'));
+    el.btnCloseSheet.addEventListener('click', () => el.photoSheet.classList.add('hidden'));
+    el.btnPickCamera.addEventListener('click', () => attachSamplePhoto('📸', 'bg-sky-100', '촬영한 사진 (터치 확대 / × 닫기)'));
+    el.btnPickGallery.addEventListener('click', () => attachSamplePhoto('🌄', 'bg-emerald-100', '사진'));
+    el.btnPickFile.addEventListener('click', () => attachSamplePhoto('📄', 'bg-slate-100', '첨부 파일'));
+    el.photoSheet.addEventListener('click', (e) => {
+      if (e.target === el.photoSheet) el.photoSheet.classList.add('hidden');
+    });
+
+    el.photoStrip.addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('[data-remove-photo]');
+      if (rmBtn) {
+        const id = Number(rmBtn.getAttribute('data-remove-photo'));
+        state.photos = state.photos.filter(p => p.id !== id);
+        renderPhotos();
+        render();
+        return;
+      }
+      const zoomBtn = e.target.closest('[data-zoom-photo]');
+      if (zoomBtn) {
+        const id = Number(zoomBtn.getAttribute('data-zoom-photo'));
+        const ph = state.photos.find(p => p.id === id);
+        if (ph) {
+          el.lightboxBody.className = `w-full max-w-[240px] aspect-square rounded-2xl ${ph.bg} flex flex-col items-center justify-center gap-2 shadow-2xl border border-white/20`;
+          el.lightboxEmoji.textContent = ph.emoji;
+          el.lightboxLabel.textContent = ph.label || '첨부된 이미지';
+          el.photoLightbox.classList.remove('hidden');
+        }
+      }
+    });
+
+    el.btnCloseLightbox.addEventListener('click', () => el.photoLightbox.classList.add('hidden'));
+    el.photoLightbox.addEventListener('click', (e) => {
+      if (e.target === el.photoLightbox) el.photoLightbox.classList.add('hidden');
+    });
+
+    el.memoList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-toggle-memo]');
+      if (!btn) return;
+      const id = Number(btn.getAttribute('data-toggle-memo'));
+      const target = state.memos.find(m => m.id === id);
+      if (target) {
+        target.done = !target.done;
+        renderMemos();
+      }
+    });
+
+    el.titleInput.addEventListener('input', render);
+
+    el.btnStar.addEventListener('click', () => {
+      state.starred = !state.starred;
+      el.starSvg.setAttribute('fill', state.starred ? '#FFB800' : 'none');
+      el.starSvg.setAttribute('stroke', state.starred ? '#FFB800' : '#6B6B70');
+    });
+
+    el.btnChecklist.addEventListener('click', () => showToast('하위 체크리스트 추가'));
+    el.btnCancel.addEventListener('click', goHome);
+
+    el.btnSave.addEventListener('click', () => {
+      const text = el.titleInput.value.trim() || (state.photos.length > 0 ? '사진 메모' : '');
+      if (!text) return;
+      const prefix = state.photos.length > 0 ? '📷 ' : '';
+      state.memos.unshift({ id: Date.now(), text: prefix + text, done: false });
+      renderMemos();
+      goHome();
+      showToast('저장되었습니다.');
+    });
+
+    // Init
+    renderMemos();
+    render();
+  </script>
+</body>
+</html>

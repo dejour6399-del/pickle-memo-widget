@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>빠른 음성 메모 알약 위젯 UI 진행 시연 (2×1 보라색)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+    :root {
+      --app-bg: #F6F6F8;
+      --app-card: #FFFFFF;
+      --app-divider: #DCDCE0;
+      --app-ink: #111111;
+      --app-muted: #6B6B70;
+      --app-ink3: #9A9AA0;
+      --app-accent: #3E91FF;
+      --purple-start: #9B7BFF;
+      --purple-mid: #7C4DFF;
+      --purple-end: #6538E6;
+      --purple-rec: #5E35D6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0F172A;
+      color: #F8FAFC;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* Warm sunlit balcony / greenery wallpaper inspired by reference */
+    .phone-wallpaper {
+      background:
+        radial-gradient(circle at 24% 20%, rgba(134, 239, 172, 0.55), transparent 46%),
+        radial-gradient(circle at 78% 24%, rgba(254, 240, 138, 0.45), transparent 45%),
+        radial-gradient(circle at 75% 78%, rgba(180, 131, 90, 0.58), transparent 52%),
+        linear-gradient(155deg, #4B6B46 0%, #6F8B5D 36%, #A39A7E 68%, #8F6F4E 100%);
+    }
+
+    /* bg_voice_pill_glass.xml faithful CSS */
+    .voice-pill-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(247, 249, 252, 0.77) 50%, rgba(237, 241, 247, 0.72) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* bg_voice_mic_circle.xml (Purple) */
+    .mic-circle-idle {
+      background: linear-gradient(135deg, #9B7BFF 0%, #7C4DFF 52%, #6538E6 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 3px 10px rgba(124, 77, 255, 0.42);
+    }
+
+    /* bg_voice_mic_circle_recording.xml (Purple Recording Halo) */
+    .mic-circle-recording {
+      background: #5E35D6;
+      box-shadow: 0 0 0 4px rgba(124, 77, 255, 0.34), 0 3px 12px rgba(94, 53, 214, 0.48);
+      animation: recPulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 3.5px rgba(124, 77, 255, 0.34), 0 3px 12px rgba(94, 53, 214, 0.45); }
+      50% { box-shadow: 0 0 0 7px rgba(124, 77, 255, 0.18), 0 3px 14px rgba(94, 53, 214, 0.58); }
+    }
+
+    .tabular-time {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .phone-frame {
+      background: #111827;
+      border-radius: 34px;
+      padding: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .phone-screen {
+      border-radius: 26px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .existing-list-widget {
+      background: rgba(222, 218, 208, 0.80);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .tap-ring-purple {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 2.5px solid #7C4DFF;
+      background: rgba(124, 77, 255, 0.18);
+      pointer-events: none;
+      animation: tapPing 1.6s ease-out infinite;
+    }
+
+    @keyframes tapPing {
+      0% { transform: scale(0.78); opacity: 0.95; }
+      70% { transform: scale(1.24); opacity: 0.15; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 1.5px;
+      height: 17px;
+      background: #555555;
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .quick-input-pill-bar {
+      background: #FFFFFF;
+      border: 1px solid #ECECEF;
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .kbd-key {
+      background: #FFFFFF;
+      border-radius: 6px;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+      color: #111111;
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+    }
+
+    .home-app-tile {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Top Header & Mode Switcher -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 pb-5 border-b border-slate-800">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-300 text-xs font-semibold mb-2">
+          <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+          pickle-memo-widget · 2×1 컴팩트 보라색 알약 위젯 UI 시연
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          빠른 새 메모 &amp; 음성 알약 위젯 진행 시연
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          앱 2칸 이내(2×1) 보라색 마이크 알약 위젯과 실제 TODO 앱의 V 체크·카메라·달력·장보기 아이콘이 그대로 연동되는 4단계 흐름입니다.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 self-start md:self-center bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+        <button id="btnModeStoryboard" type="button"
+          class="px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm">
+          4단계 순서 보기
+        </button>
+        <button id="btnModeInteractive" type="button"
+          class="px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white">
+          직접 눌러보기
+        </button>
+      </div>
+    </header>
+
+    <!-- MODE 1: 4-Step Storyboard View -->
+    <section id="viewStoryboard" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+
+        <!-- STEP 1 -->
+        <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-violet-300 border border-slate-700">STEP 1</span>
+            <span class="text-xs text-violet-300 font-semibold">앱 2칸 이내 (2×1)</span>
+          </div>
+          <h2 class="text-base font-bold text-white mb-1">홈 화면에 놓인 모습</h2>
+          <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+            4열 홈 화면에서 앱 아이콘 <span class="text-white font-semibold">딱 2칸(2×1)</span> 안에 들어가는 조그만 알약 위젯입니다. 왼쪽은 보라색(<span class="text-violet-300 font-semibold">#7C4DFF</span>) 마이크, 오른쪽은 검정 <span class="text-white font-semibold">00:00</span>입니다.
+          </p>
+
+          <div class="phone-frame mx-auto w-full max-w-[270px] mt-auto">
+            <div class="phone-screen phone-wallpaper h-[455px] flex flex-col justify-between p-3.5">
+              <!-- Status bar -->
+              <div class="flex items-center justify-between text-[11px] font-semibold text-white/95 px-1">
+                <span>11:13</span>
+                <div class="flex items-center gap-1.5">
+                  <span>5G</span>
+                  <span class="inline-block w-4 h-2.5 border border-white/80 rounded-[3px] relative">
+                    <span class="absolute inset-0.5 bg-white rounded-[1px]"></span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Existing List Widget (Untouched) -->
+              <div class="existing-list-widget p-3 mt-1.5 text-[#262626]">
+                <div class="flex items-center justify-between pb-1.5 border-b border-black/15">
+                  <span class="text-[12.5px] font-bold">전체 리마인더 <span class="text-[9px]">▼</span></span>
+                  <span class="w-5 h-5 rounded-full bg-black/10 flex items-center justify-center text-xs font-bold">+</span>
+                </div>
+                <div class="mt-2 space-y-1.5 text-[11px]">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full border border-black/40 inline-block"></span>
+                    <span class="truncate">우유 · 계란 장보기</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full border border-black/40 inline-block"></span>
+                    <span class="truncate">주간 보고서 초안 정리</span>
+                  </div>
+                </div>
+                <div class="mt-1.5 text-[9px] text-black/50 text-right">기존 목록 위젯 (유지)</div>
+              </div>
+
+              <!-- 4-Column Home Grid showing EXACT 2-cell (2x1) width -->
+              <div class="my-auto py-1">
+                <div class="text-[9.5px] font-semibold text-white/95 drop-shadow mb-1.5 px-0.5 flex items-center justify-between">
+                  <span>4열 홈 그리드 (2칸 이내)</span>
+                  <span class="bg-violet-600/85 px-1.5 py-0.5 rounded text-[9px]">2×1 고정</span>
+                </div>
+                <div class="grid grid-cols-4 gap-2 items-center">
+                  <!-- NEW 2x1 Voice Pill Widget (col-span-2 ONLY) -->
+                  <div class="col-span-2">
+                    <div class="voice-pill-glass h-[46px] px-1 flex items-center">
+                      <div class="mic-circle-idle w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0">
+                        <svg class="w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        </svg>
+                      </div>
+                      <div class="flex-1 flex items-center justify-center pr-1">
+                        <span class="tabular-time text-[16px] font-normal text-[#111111]">00:00</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- 3rd & 4th cell normal app icons proving 2-cell width -->
+                  <div class="flex flex-col items-center">
+                    <div class="home-app-tile bg-[#FAF7F2] text-[#111] text-[9px] font-extrabold border border-black/10">TODO</div>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <div class="home-app-tile bg-sky-500/90 text-white text-xs font-bold">날씨</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 mt-2.5 text-[10px] text-white/95">
+                  <div class="bg-violet-600/85 backdrop-blur px-2 py-1 rounded-lg text-center font-medium">← 보라 마이크: STT</div>
+                  <div class="bg-slate-900/65 backdrop-blur px-2 py-1 rounded-lg text-center font-medium">00:00: 바로 입력 →</div>
+                </div>
+              </div>
+
+              <!-- Dock -->
+              <div class="bg-white/25 backdrop-blur-md rounded-2xl p-2 flex items-center justify-around">
+                <span class="w-8 h-8 rounded-xl bg-emerald-500/90 flex items-center justify-center text-white text-xs font-bold">☎</span>
+                <span class="w-8 h-8 rounded-xl bg-sky-500/90 flex items-center justify-center text-white text-xs font-bold">💬</span>
+                <span class="w-8 h-8 rounded-xl bg-[#FAF7F2] flex items-center justify-center text-[#111] text-[9.5px] font-extrabold border border-black/10">TODO</span>
+                <span class="w-8 h-8 rounded-xl bg-amber-400/90 flex items-center justify-center text-slate-900 text-xs font-bold">📷</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-jump-step="1"
+            class="mt-3 w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+            시뮬레이터에서 Step 1 보기
+          </button>
+        </article>
+
+        <!-- STEP 2 -->
+        <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">STEP 2</span>
+            <span class="text-xs text-violet-300 font-medium">보라 마이크 터치 · 녹음 중</span>
+          </div>
+          <h2 class="text-base font-bold text-white mb-1">음성 인식 및 시간 증가</h2>
+          <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+            보라색 마이크 버튼을 누르면 정지 아이콘과 보라 링으로 바뀌며, 2칸 알약 안에서 시간이 <span class="text-white font-semibold">00:01, 00:02...</span> 올라갑니다.
+          </p>
+
+          <div class="phone-frame mx-auto w-full max-w-[270px] mt-auto">
+            <div class="phone-screen phone-wallpaper h-[455px] flex flex-col justify-between p-3.5">
+              <!-- Status bar -->
+              <div class="flex items-center justify-between text-[11px] font-semibold text-white/95 px-1">
+                <span>11:13</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-[9px] text-white font-bold">● MIC</span>
+                  <span>5G</span>
+                </div>
+              </div>
+
+              <!-- Foreground Notification Banner -->
+              <div class="bg-white/92 backdrop-blur-md rounded-2xl px-3 py-2 shadow-md border border-white/60 text-[#111111] mt-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full bg-[#7C4DFF] text-white flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                      <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                    </svg>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[11px] font-bold truncate">음성 메모 녹음 중 (00:07)</div>
+                    <div class="text-[9.5px] text-slate-500 truncate">탭하면 녹음을 멈추고 새 리마인더 화면을 엽니다.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2x1 Pill Widget (Recording) -->
+              <div class="my-auto py-2">
+                <div class="grid grid-cols-4 gap-2 items-center">
+                  <div class="col-span-2">
+                    <div class="voice-pill-glass h-[46px] px-1 flex items-center relative">
+                      <div class="relative shrink-0">
+                        <div class="mic-circle-recording w-[36px] h-[36px] rounded-full flex items-center justify-center">
+                          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+                          </svg>
+                        </div>
+                        <span class="tap-ring-purple -top-0.5 -left-0.5"></span>
+                      </div>
+                      <div class="flex-1 flex items-center justify-center pr-1">
+                        <span class="tabular-time text-[16px] font-normal text-[#111111]">00:07</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-center opacity-85">
+                    <div class="home-app-tile bg-[#FAF7F2] text-[#111] text-[9px] font-extrabold border border-black/10">TODO</div>
+                  </div>
+                  <div class="flex flex-col items-center opacity-85">
+                    <div class="home-app-tile bg-sky-500/90 text-white text-xs font-bold">날씨</div>
+                  </div>
+                </div>
+
+                <!-- Live STT Speech Bubble -->
+                <div class="mt-3.5 bg-slate-950/70 backdrop-blur-md border border-white/15 rounded-xl p-2.5 text-white">
+                  <div class="flex items-center gap-1.5 text-[10px] text-violet-300 font-semibold mb-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-violet-400 animate-ping"></span>
+                    실시간 STT 인식 중 (ko-KR)
+                  </div>
+                  <p class="text-[11.5px] leading-snug text-white/95">
+                    "우유랑 계란, 방울토마토 사오기"
+                  </p>
+                </div>
+              </div>
+
+              <!-- Bottom hint -->
+              <div class="bg-black/40 backdrop-blur rounded-xl px-3 py-2 text-[10.5px] text-center text-white/95">
+                ■ 정지 버튼 재터치 → 녹음 종료 &amp; 화면 이동
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-jump-step="2"
+            class="mt-3 w-full py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white transition">
+            시뮬레이터에서 녹음 체험하기
+          </button>
+        </article>
+
+        <!-- STEP 3 -->
+        <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">STEP 3</span>
+            <span class="text-xs text-emerald-300 font-medium">녹음 중지 후 자동 열림</span>
+          </div>
+          <h2 class="text-base font-bold text-white mb-1">제목 채워진 새 리마인더</h2>
+          <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+            첨부된 실제 TODO 앱 `새 리마인더` 화면과 동일한 V 체크·카메라·달력·장보기 아이콘 그대로 열리며, 인식 텍스트가 제목에 채워집니다.
+          </p>
+
+          <div class="phone-frame mx-auto w-full max-w-[270px] mt-auto">
+            <div class="phone-screen bg-[#F6F6F8] h-[455px] flex flex-col justify-between p-3.5 text-[#111111]">
+              <div>
+                <!-- Status bar -->
+                <div class="flex items-center justify-between text-[11px] font-semibold text-[#111111] px-1 mb-2.5">
+                  <span>11:13</span>
+                  <span>5G 100%</span>
+                </div>
+
+                <!-- Top Bar: 새 리마인더 + Exact Star SVG -->
+                <div class="flex items-center justify-between px-1 mb-3">
+                  <span class="text-[17px] font-bold text-[#111111]">새 리마인더</span>
+                  <svg class="w-5 h-5 text-[#6B6B70]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                    <path d="M12,3.5l2.6,5.3l5.8,0.8l-4.2,4.1l1,5.8L12,16.7l-5.2,2.8l1,-5.8l-4.2,-4.1l5.8,-0.8z"/>
+                  </svg>
+                </div>
+
+                <!-- Card Input (Faithful to 49849_0_fxu1.jpg) -->
+                <div class="bg-white rounded-[22px] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  <div class="text-[14px] font-normal text-[#111111] leading-snug min-h-[42px]">
+                    우유랑 계란, 방울토마토 사오기<span class="cursor-blink ml-0.5"></span>
+                  </div>
+                  <!-- Exact V Check Circle & Camera Outlines -->
+                  <div class="flex items-center justify-end gap-3.5 pt-2 pb-2.5 text-[#111111]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/>
+                      <path d="M8.5,12.2L10.9,14.6L15.7,9.6"/>
+                    </svg>
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round">
+                      <path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/>
+                      <path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/>
+                    </svg>
+                  </div>
+                  <div class="h-px bg-[#E5E5EA]"></div>
+                  <!-- Date Row with Exact Calendar SVG -->
+                  <div class="flex items-center justify-between py-2.5 text-[12.5px]">
+                    <div class="flex items-center gap-3">
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="#111111">
+                        <path d="M19,4h-1V2h-2v2H8V2H6v2H5C3.9,4 3,4.9 3,6v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM19,20H5V10h14V20zM19,8H5V6h14V8z"/>
+                      </svg>
+                      <span class="text-[#111111]">오늘 (2026년 12월 18일)</span>
+                    </div>
+                    <span class="text-[#D93025] text-base leading-none font-medium">−</span>
+                  </div>
+                  <div class="h-px bg-[#E5E5EA]"></div>
+                  <!-- Category Row with Exact Pink Cart Badge -->
+                  <div class="flex items-center gap-3 pt-2.5 text-[12.5px]">
+                    <span class="w-[22px] h-[22px] rounded-full bg-[#FDECEC] border border-[#F5C6CB] flex items-center justify-center shrink-0">
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="#333333">
+                        <path d="M7,18c-1.1,0 -1.99,0.9 -1.99,2S5.9,22 7,22s2,-0.9 2,-2 -0.9,-2 -2,-2zM1,2v2h2l3.6,7.59 -1.35,2.45c-0.16,0.28 -0.25,0.61 -0.25,0.96 0,1.1 0.9,2 2,2h12v-2H7.42c-0.14,0 -0.25,-0.11 -0.25,-0.25l0.03,-0.12 0.9,-1.63h7.45c0.75,0 1.41,-0.41 1.75,-1.03l3.58,-6.49A1,1 0 0,0 20,4H5.21l-0.94,-2H1zM17,18c-1.1,0 -1.99,0.9 -1.99,2s0.89,2 1.99,2 2,-0.9 2,-2 -0.9,-2 -2,-2z"/>
+                      </svg>
+                    </span>
+                    <span class="text-[#111111]">장보기</span>
+                  </div>
+                </div>
+
+                <div class="mt-2.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[10.5px] text-emerald-800">
+                  <span class="font-bold">EXTRA_INITIAL_TITLE</span> 연동 → <span class="font-bold">저장</span> 활성화
+                </div>
+              </div>
+
+              <!-- Bottom Pill Bar (Save Enabled) -->
+              <div class="quick-input-pill-bar w-[176px] h-[44px] mx-auto mb-1 flex items-center">
+                <div class="flex-1 text-center text-[13.5px] font-bold text-[#111111]">취소</div>
+                <div class="w-px h-4 bg-[#DCDCE0]"></div>
+                <div class="flex-1 text-center text-[13.5px] font-bold text-[#3E91FF]">저장</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-jump-step="3"
+            class="mt-3 w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+            시뮬레이터에서 Step 3 보기
+          </button>
+        </article>
+
+        <!-- STEP 4 -->
+        <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">STEP 4</span>
+            <span class="text-xs text-sky-300 font-medium">00:00 영역 터치</span>
+          </div>
+          <h2 class="text-base font-bold text-white mb-1">녹음 없이 바로 새 리마인더</h2>
+          <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+            오른쪽 <span class="text-white font-semibold">00:00</span> 영역을 누르면 녹음 없이 실제 `새 리마인더` 화면이 열리고 키보드로 즉시 입력합니다.
+          </p>
+
+          <div class="phone-frame mx-auto w-full max-w-[270px] mt-auto">
+            <div class="phone-screen bg-[#F6F6F8] h-[455px] flex flex-col justify-between text-[#111111]">
+              <div class="p-3.5 pb-1">
+                <!-- Status bar -->
+                <div class="flex items-center justify-between text-[11px] font-semibold text-[#111111] px-1 mb-2">
+                  <span>11:13</span>
+                  <span>5G 100%</span>
+                </div>
+
+                <!-- Top Bar -->
+                <div class="flex items-center justify-between px-1 mb-2.5">
+                  <span class="text-[17px] font-bold text-[#111111]">새 리마인더</span>
+                  <svg class="w-5 h-5 text-[#6B6B70]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                    <path d="M12,3.5l2.6,5.3l5.8,0.8l-4.2,4.1l1,5.8L12,16.7l-5.2,2.8l1,-5.8l-4.2,-4.1l5.8,-0.8z"/>
+                  </svg>
+                </div>
+
+                <!-- Card Input (Empty, Exact Match to 49849_0_fxu1.jpg) -->
+                <div class="bg-white rounded-[22px] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  <div class="text-[14px] text-[#9A9AA0] min-h-[28px]">
+                    <span class="cursor-blink mr-0.5"></span>제목
+                  </div>
+                  <div class="flex items-center justify-end gap-3.5 py-1.5 text-[#111111]">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/>
+                      <path d="M8.5,12.2L10.9,14.6L15.7,9.6"/>
+                    </svg>
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round">
+                      <path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/>
+                      <path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/>
+                    </svg>
+                  </div>
+                  <div class="h-px bg-[#E5E5EA]"></div>
+                  <div class="flex items-center justify-between py-2 text-[12px]">
+                    <div class="flex items-center gap-2.5">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="#111111">
+                        <path d="M19,4h-1V2h-2v2H8V2H6v2H5C3.9,4 3,4.9 3,6v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM19,20H5V10h14V20zM19,8H5V6h14V8z"/>
+                      </svg>
+                      <span>오늘 (2026년 12월 18일)</span>
+                    </div>
+                    <span class="text-[#D93025] text-sm font-medium">−</span>
+                  </div>
+                  <div class="h-px bg-[#E5E5EA]"></div>
+                  <div class="flex items-center gap-2.5 pt-2 text-[12px]">
+                    <span class="w-5 h-5 rounded-full bg-[#FDECEC] border border-[#F5C6CB] flex items-center justify-center shrink-0">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="#333333">
+                        <path d="M7,18c-1.1,0 -1.99,0.9 -1.99,2S5.9,22 7,22s2,-0.9 2,-2 -0.9,-2 -2,-2zM1,2v2h2l3.6,7.59 -1.35,2.45c-0.16,0.28 -0.25,0.61 -0.25,0.96 0,1.1 0.9,2 2,2h12v-2H7.42c-0.14,0 -0.25,-0.11 -0.25,-0.25l0.03,-0.12 0.9,-1.63h7.45c0.75,0 1.41,-0.41 1.75,-1.03l3.58,-6.49A1,1 0 0,0 20,4H5.21l-0.94,-2H1zM17,18c-1.1,0 -1.99,0.9 -1.99,2s0.89,2 1.99,2 2,-0.9 2,-2 -0.9,-2 -2,-2z"/>
+                      </svg>
+                    </span>
+                    <span>장보기</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Pill Bar -->
+              <div class="quick-input-pill-bar w-[172px] h-[40px] mx-auto my-1.5 flex items-center">
+                <div class="flex-1 text-center text-[13px] font-bold text-[#111111]">취소</div>
+                <div class="w-px h-4 bg-[#DCDCE0]"></div>
+                <div class="flex-1 text-center text-[13px] font-bold text-[#9A9AA0]">저장</div>
+              </div>
+
+              <!-- Korean On-Screen Keyboard Mock -->
+              <div class="bg-[#D5D8DF] px-1.5 py-2 space-y-1.5">
+                <div class="grid grid-cols-10 gap-1">
+                  <div class="kbd-key">ㅂ</div><div class="kbd-key">ㅈ</div><div class="kbd-key">ㄷ</div><div class="kbd-key">ㄱ</div><div class="kbd-key">ㅅ</div>
+                  <div class="kbd-key">ㅛ</div><div class="kbd-key">ㅕ</div><div class="kbd-key">ㅑ</div><div class="kbd-key">ㅐ</div><div class="kbd-key">ㅔ</div>
+                </div>
+                <div class="grid grid-cols-9 gap-1 px-2">
+                  <div class="kbd-key">ㅁ</div><div class="kbd-key">ㄴ</div><div class="kbd-key">ㅇ</div><div class="kbd-key">ㄹ</div><div class="kbd-key">ㅎ</div>
+                  <div class="kbd-key">ㅗ</div><div class="kbd-key">ㅓ</div><div class="kbd-key">ㅏ</div><div class="kbd-key">ㅣ</div>
+                </div>
+                <div class="grid grid-cols-9 gap-1">
+                  <div class="kbd-key bg-[#B8BEC9] text-[10px]">⇧</div>
+                  <div class="kbd-key">ㅋ</div><div class="kbd-key">ㅌ</div><div class="kbd-key">ㅊ</div><div class="kbd-key">ㅍ</div>
+                  <div class="kbd-key">ㅠ</div><div class="kbd-key">ㅜ</div><div class="kbd-key">ㅡ</div>
+                  <div class="kbd-key bg-[#B8BEC9] text-[10px]">⌫</div>
+                </div>
+                <div class="grid grid-cols-6 gap-1">
+                  <div class="kbd-key bg-[#B8BEC9] text-[10px]">!#1</div>
+                  <div class="kbd-key bg-[#B8BEC9] text-[10px]">한/영</div>
+                  <div class="kbd-key col-span-3 text-[10px]">한국어</div>
+                  <div class="kbd-key bg-[#3E91FF] text-white text-[10px]">완료</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-jump-step="4"
+            class="mt-3 w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+            시뮬레이터에서 Step 4 보기
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODE 2: Interactive Live Simulator -->
+    <section id="viewInteractive" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Live Phone -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="phone-frame w-full max-w-[320px]">
+            <div class="phone-screen h-[590px] relative">
+
+              <!-- LIVE HOME SCREEN -->
+              <div id="simHomeScreen" class="phone-wallpaper h-full flex flex-col justify-between p-4">
+                <div>
+                  <!-- Status bar -->
+                  <div class="flex items-center justify-between text-xs font-semibold text-white/95 px-1">
+                    <span>11:13</span>
+                    <div class="flex items-center gap-2">
+                      <span id="simMicBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-[10px] text-white font-bold">● MIC</span>
+                      <span>5G 100%</span>
+                    </div>
+                  </div>
+
+                  <!-- Foreground Notification -->
+                  <button id="simNotifBanner" type="button"
+                    class="hidden w-full text-left mt-2.5 bg-white/92 backdrop-blur-md rounded-2xl px-3 py-2.5 shadow-lg border border-white/70 text-[#111111] transition hover:bg-white">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-6 h-6 rounded-full bg-[#7C4DFF] text-white flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        </svg>
+                      </span>
+                      <div class="min-w-0 flex-1">
+                        <div id="simNotifTitle" class="text-xs font-bold truncate">음성 메모 녹음 중 (00:00)</div>
+                        <div class="text-[10px] text-slate-500 truncate">탭하면 녹음을 멈추고 새 리마인더 화면을 엽니다.</div>
+                      </div>
+                    </div>
+                  </button>
+
+                  <!-- Existing List Widget -->
+                  <div class="existing-list-widget p-3.5 mt-3 text-[#262626]">
+                    <div class="flex items-center justify-between pb-2 border-b border-black/15">
+                      <span class="text-sm font-bold">전체 리마인더 <span class="text-[10px]">▼</span></span>
+                      <button id="simExistingAddBtn" type="button"
+                        class="w-6 h-6 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center text-sm font-bold transition">+</button>
+                    </div>
+                    <ul id="simMemoList" class="mt-2.5 space-y-2 text-xs max-h-[120px] overflow-y-auto"></ul>
+                  </div>
+                </div>
+
+                <!-- LIVE 2x1 VOICE PILL WIDGET in 4-Column Home Grid -->
+                <div class="my-auto py-3">
+                  <div class="grid grid-cols-4 gap-2.5 items-center">
+                    <div class="col-span-2">
+                      <div class="voice-pill-glass h-[50px] px-1.5 flex items-center">
+                        <button id="simPillMicBtn" type="button" aria-label="음성 녹음 시작 또는 중지"
+                          class="mic-circle-idle w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0 transition transform active:scale-95 cursor-pointer">
+                          <svg id="simIconMic" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                          </svg>
+                          <svg id="simIconStop" class="hidden w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+                          </svg>
+                        </button>
+
+                        <button id="simPillTimerBtn" type="button" aria-label="새 리마인더 바로 작성"
+                          class="flex-1 h-full flex items-center justify-center rounded-r-full hover:bg-black/5 transition cursor-pointer pr-1">
+                          <span id="simTimerText" class="tabular-time text-[18px] font-normal text-[#111111]">00:00</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                      <div class="w-[46px] h-[46px] rounded-[14px] bg-[#FAF7F2] text-[#111] text-[10px] font-extrabold border border-black/10 flex items-center justify-center shadow">TODO</div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                      <div class="w-[46px] h-[46px] rounded-[14px] bg-sky-500/90 text-white text-xs font-bold flex items-center justify-center shadow">날씨</div>
+                    </div>
+                  </div>
+
+                  <!-- Live STT Preview Box -->
+                  <div id="simSttBox" class="hidden mt-3 bg-slate-950/75 backdrop-blur-md border border-white/15 rounded-xl p-3 text-white">
+                    <div class="flex items-center justify-between text-[10.5px] text-violet-300 font-semibold mb-1">
+                      <span class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-violet-400 animate-ping"></span>
+                        실시간 STT 인식 중
+                      </span>
+                      <span class="text-slate-400">정지 버튼으로 완료</span>
+                    </div>
+                    <p id="simSttText" class="text-xs leading-relaxed text-white/95 min-h-[20px]">듣고 있어요...</p>
+                  </div>
+
+                  <p id="simIdleHint" class="mt-3 text-center text-[11px] text-white/90 drop-shadow">
+                    2칸 알약의 <strong>보라 마이크</strong>(음성) 또는 <strong>00:00</strong>(바로 입력)을 눌러보세요
+                  </p>
+                </div>
+
+                <!-- Dock -->
+                <div class="bg-white/25 backdrop-blur-md rounded-2xl p-2.5 flex items-center justify-around">
+                  <span class="w-9 h-9 rounded-xl bg-emerald-500/90 flex items-center justify-center text-white text-sm font-bold">☎</span>
+                  <span class="w-9 h-9 rounded-xl bg-sky-500/90 flex items-center justify-center text-white text-sm font-bold">💬</span>
+                  <span class="w-9 h-9 rounded-xl bg-[#FAF7F2] flex items-center justify-center text-[#111] text-[10px] font-extrabold border border-black/10">TODO</span>
+                  <span class="w-9 h-9 rounded-xl bg-amber-400/90 flex items-center justify-center text-slate-900 text-sm font-bold">📷</span>
+                </div>
+              </div>
+
+              <!-- LIVE QUICK INPUT ACTIVITY (Exact Icons from 49849_0_fxu1.jpg) -->
+              <div id="simQuickInputScreen" class="hidden bg-[#F6F6F8] h-full flex flex-col justify-between p-4 text-[#111111]">
+                <div>
+                  <div class="flex items-center justify-between text-xs font-semibold text-[#111111] px-1 mb-3">
+                    <span>11:13</span>
+                    <span>5G 100%</span>
+                  </div>
+
+                  <div class="flex items-center justify-between px-1 mb-3.5">
+                    <span class="text-[19px] font-bold text-[#111111]">새 리마인더</span>
+                    <button id="simStarBtn" type="button" aria-label="중요 표시" class="p-1 text-[#6B6B70] hover:scale-110 transition">
+                      <svg id="simStarSvg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                        <path d="M12,3.5l2.6,5.3l5.8,0.8l-4.2,4.1l1,5.8L12,16.7l-5.2,2.8l1,-5.8l-4.2,-4.1l5.8,-0.8z"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="bg-white rounded-[24px] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <textarea id="simTitleInput" rows="3" placeholder="제목"
+                      class="w-full resize-none border-0 outline-none text-[16px] text-[#111111] placeholder-[#9A9AA0] bg-transparent leading-snug"></textarea>
+                    <!-- Exact V-Check Circle & Camera Icons -->
+                    <div class="flex items-center justify-end gap-4 pt-2 pb-3 text-[#111111]">
+                      <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/>
+                        <path d="M8.5,12.2L10.9,14.6L15.7,9.6"/>
+                      </svg>
+                      <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round">
+                        <path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/>
+                        <path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/>
+                      </svg>
+                    </div>
+                    <div class="h-px bg-[#E5E5EA]"></div>
+                    <div class="flex items-center justify-between py-3 text-[13.5px]">
+                      <div class="flex items-center gap-3">
+                        <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="#111111">
+                          <path d="M19,4h-1V2h-2v2H8V2H6v2H5C3.9,4 3,4.9 3,6v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM19,20H5V10h14V20zM19,8H5V6h14V8z"/>
+                        </svg>
+                        <span>오늘 (2026년 12월 18일)</span>
+                      </div>
+                      <span class="text-[#D93025] text-base font-medium">−</span>
+                    </div>
+                    <div class="h-px bg-[#E5E5EA]"></div>
+                    <div class="flex items-center gap-3 pt-3 text-[13.5px]">
+                      <span class="w-6 h-6 rounded-full bg-[#FDECEC] border border-[#F5C6CB] flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="#333333">
+                          <path d="M7,18c-1.1,0 -1.99,0.9 -1.99,2S5.9,22 7,22s2,-0.9 2,-2 -0.9,-2 -2,-2zM1,2v2h2l3.6,7.59 -1.35,2.45c-0.16,0.28 -0.25,0.61 -0.25,0.96 0,1.1 0.9,2 2,2h12v-2H7.42c-0.14,0 -0.25,-0.11 -0.25,-0.25l0.03,-0.12 0.9,-1.63h7.45c0.75,0 1.41,-0.41 1.75,-1.03l3.58,-6.49A1,1 0 0,0 20,4H5.21l-0.94,-2H1zM17,18c-1.1,0 -1.99,0.9 -1.99,2s0.89,2 1.99,2 2,-0.9 2,-2 -0.9,-2 -2,-2z"/>
+                        </svg>
+                      </span>
+                      <span>장보기</span>
+                    </div>
+                  </div>
+
+                  <div id="simEntryBadge" class="mt-3 px-3 py-2 rounded-xl text-xs font-medium"></div>
+                </div>
+
+                <div class="quick-input-pill-bar w-[206px] h-[48px] mx-auto mb-2 flex items-center">
+                  <button id="simCancelBtn" type="button"
+                    class="flex-1 h-full text-[15px] font-bold text-[#111111] hover:bg-slate-50 rounded-l-full transition">취소</button>
+                  <div class="w-px h-5 bg-[#DCDCE0]"></div>
+                  <button id="simSaveBtn" type="button"
+                    class="flex-1 h-full text-[15px] font-bold text-[#9A9AA0] hover:bg-slate-50 rounded-r-full transition">저장</button>
+                </div>
+              </div>
+
+              <!-- Toast Overlay -->
+              <div id="simToast"
+                class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg whitespace-nowrap">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Scenario Controls & Event Log -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+            <h2 class="text-base font-bold text-white mb-1">시나리오 빠른 실행</h2>
+            <p class="text-xs text-slate-400 mb-4">
+              폰 화면의 2칸 알약 위젯을 직접 터치하거나 아래 버튼으로 각 단계를 즉시 재현할 수 있습니다.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="btnAutoDemo" type="button"
+                class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition">
+                ▶ 전체 자동 시연 (1→2→3)
+              </button>
+              <button id="btnSimDirectInput" type="button"
+                class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">
+                ⏱ 00:00 터치 → 바로 입력 (4)
+              </button>
+              <button id="btnSimToggleMic" type="button"
+                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold border border-slate-700 transition">
+                🎤 보라 마이크 시작 / 중지 토글
+              </button>
+              <button id="btnSimReset" type="button"
+                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold border border-slate-700 transition">
+                ↺ 홈 화면 초기화
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-white">실제 앱 호출 흐름 로그</h3>
+              <span id="simCurrentStateBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-violet-300">
+                STEP 1 · 대기 상태
+              </span>
+            </div>
+            <div id="simLogList" class="space-y-2 text-xs font-mono text-slate-300 max-h-[260px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const samplePhrases = [
+      '우유랑 계란',
+      '우유랑 계란, 방울토마토',
+      '우유랑 계란, 방울토마토 사오기',
+      '우유랑 계란, 방울토마토 사오기'
+    ];
+
+    const state = {
+      mode: 'storyboard',
+      isRecording: false,
+      elapsed: 0,
+      timerId: null,
+      autoTimers: [],
+      sttText: '',
+      starred: false,
+      memos: [
+        { id: 1, text: '우유 · 계란 장보기', done: false },
+        { id: 2, text: '주간 보고서 초안 정리', done: false }
+      ],
+      logs: []
+    };
+
+    const el = {
+      btnModeStoryboard: document.getElementById('btnModeStoryboard'),
+      btnModeInteractive: document.getElementById('btnModeInteractive'),
+      viewStoryboard: document.getElementById('viewStoryboard'),
+      viewInteractive: document.getElementById('viewInteractive'),
+      simHomeScreen: document.getElementById('simHomeScreen'),
+      simQuickInputScreen: document.getElementById('simQuickInputScreen'),
+      simMicBadge: document.getElementById('simMicBadge'),
+      simNotifBanner: document.getElementById('simNotifBanner'),
+      simNotifTitle: document.getElementById('simNotifTitle'),
+      simMemoList: document.getElementById('simMemoList'),
+      simPillMicBtn: document.getElementById('simPillMicBtn'),
+      simPillTimerBtn: document.getElementById('simPillTimerBtn'),
+      simExistingAddBtn: document.getElementById('simExistingAddBtn'),
+      simIconMic: document.getElementById('simIconMic'),
+      simIconStop: document.getElementById('simIconStop'),
+      simTimerText: document.getElementById('simTimerText'),
+      simSttBox: document.getElementById('simSttBox'),
+      simSttText: document.getElementById('simSttText'),
+      simIdleHint: document.getElementById('simIdleHint'),
+      simStarBtn: document.getElementById('simStarBtn'),
+      simStarSvg: document.getElementById('simStarSvg'),
+      simTitleInput: document.getElementById('simTitleInput'),
+      simEntryBadge: document.getElementById('simEntryBadge'),
+      simCancelBtn: document.getElementById('simCancelBtn'),
+      simSaveBtn: document.getElementById('simSaveBtn'),
+      simToast: document.getElementById('simToast'),
+      simLogList: document.getElementById('simLogList'),
+      simCurrentStateBadge: document.getElementById('simCurrentStateBadge'),
+      btnAutoDemo: document.getElementById('btnAutoDemo'),
+      btnSimDirectInput: document.getElementById('btnSimDirectInput'),
+      btnSimToggleMic: document.getElementById('btnSimToggleMic'),
+      btnSimReset: document.getElementById('btnSimReset')
+    };
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function addLog(tag, msg) {
+      const now = new Date();
+      const ts = `${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      state.logs.unshift({ ts, tag, msg });
+      if (state.logs.length > 20) state.logs.pop();
+      el.simLogList.innerHTML = state.logs.map(item => `
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg px-3 py-2 flex items-start gap-2">
+          <span class="text-slate-500 shrink-0">${item.ts}</span>
+          <span class="text-violet-400 font-semibold shrink-0">[${item.tag}]</span>
+          <span class="text-slate-200">${item.msg}</span>
+        </div>
+      `).join('');
+    }
+
+    function showToast(msg) {
+      el.simToast.textContent = msg;
+      el.simToast.classList.remove('hidden');
+      setTimeout(() => el.simToast.classList.add('hidden'), 1800);
+    }
+
+    function clearAutoTimers() {
+      state.autoTimers.forEach(t => clearTimeout(t));
+      state.autoTimers = [];
+    }
+
+    function renderMemos() {
+      el.simMemoList.innerHTML = state.memos.map(m => `
+        <li class="flex items-center gap-2">
+          <button type="button" data-toggle-memo="${m.id}"
+            class="w-4 h-4 rounded-full border ${m.done ? 'bg-[#3E91FF] border-[#3E91FF] text-white' : 'border-black/40'} flex items-center justify-center text-[9px] shrink-0">
+            ${m.done ? '✓' : ''}
+          </button>
+          <span class="truncate ${m.done ? 'line-through text-black/45' : ''}">${m.text}</span>
+        </li>
+      `).join('');
+    }
+
+    function updateSaveButton() {
+      const hasText = el.simTitleInput.value.trim().length > 0;
+      el.simSaveBtn.style.color = hasText ? '#3E91FF' : '#9A9AA0';
+      el.simSaveBtn.disabled = !hasText;
+    }
+
+    function updateStarIcon() {
+      if (state.starred) {
+        el.simStarSvg.setAttribute('fill', '#FFB800');
+        el.simStarSvg.setAttribute('stroke', '#FFB800');
+      } else {
+        el.simStarSvg.setAttribute('fill', 'none');
+        el.simStarSvg.setAttribute('stroke', '#6B6B70');
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const isStory = mode === 'storyboard';
+      el.viewStoryboard.classList.toggle('hidden', !isStory);
+      el.viewInteractive.classList.toggle('hidden', isStory);
+      el.btnModeStoryboard.className = isStory
+        ? 'px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm'
+        : 'px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white';
+      el.btnModeInteractive.className = !isStory
+        ? 'px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm'
+        : 'px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white';
+    }
+
+    function renderWidgetState() {
+      if (state.isRecording) {
+        el.simPillMicBtn.classList.remove('mic-circle-idle');
+        el.simPillMicBtn.classList.add('mic-circle-recording');
+        el.simIconMic.classList.add('hidden');
+        el.simIconStop.classList.remove('hidden');
+        el.simMicBadge.classList.remove('hidden');
+        el.simNotifBanner.classList.remove('hidden');
+        el.simSttBox.classList.remove('hidden');
+        el.simIdleHint.classList.add('hidden');
+        el.simTimerText.textContent = formatTime(state.elapsed);
+        el.simNotifTitle.textContent = `음성 메모 녹음 중 (${formatTime(state.elapsed)})`;
+        el.simCurrentStateBadge.textContent = `STEP 2 · 녹음 중 (${formatTime(state.elapsed)})`;
+      } else {
+        el.simPillMicBtn.classList.remove('mic-circle-recording');
+        el.simPillMicBtn.classList.add('mic-circle-idle');
+        el.simIconMic.classList.remove('hidden');
+        el.simIconStop.classList.add('hidden');
+        el.simMicBadge.classList.add('hidden');
+        el.simNotifBanner.classList.add('hidden');
+        el.simSttBox.classList.add('hidden');
+        el.simIdleHint.classList.remove('hidden');
+        el.simTimerText.textContent = '00:00';
+      }
+    }
+
+    function showHomeScreen() {
+      el.simQuickInputScreen.classList.add('hidden');
+      el.simHomeScreen.classList.remove('hidden');
+      if (!state.isRecording) {
+        el.simCurrentStateBadge.textContent = 'STEP 1 · 대기 상태';
+      }
+    }
+
+    function startRecording() {
+      if (state.isRecording) return;
+      showHomeScreen();
+      state.isRecording = true;
+      state.elapsed = 0;
+      state.sttText = '';
+      el.simSttText.textContent = '듣고 있어요...';
+      renderWidgetState();
+      addLog('VoicePillActionActivity', 'RECORD_AUDIO 확인 → VoiceMemoService(ACTION_START)');
+      addLog('VoiceMemoService', 'SpeechRecognizer 시작 (ko-KR, partialResults=true)');
+
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.elapsed += 1;
+        const idx = Math.min(state.elapsed - 1, samplePhrases.length - 1);
+        state.sttText = samplePhrases[idx];
+        el.simSttText.textContent = `"${state.sttText}"`;
+        renderWidgetState();
+      }, 1000);
+    }
+
+    function stopRecordingAndOpen() {
+      if (!state.isRecording) return;
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      const captured = state.sttText || samplePhrases[2];
+      state.isRecording = false;
+      state.elapsed = 0;
+      renderWidgetState();
+      addLog('VoiceMemoService', 'ACTION_STOP_AND_OPEN → 위젯 00:00 초기화, 텍스트 전달');
+      openQuickInput(captured, 'voice');
+    }
+
+    function openQuickInput(initialTitle, source) {
+      el.simHomeScreen.classList.add('hidden');
+      el.simQuickInputScreen.classList.remove('hidden');
+      state.starred = false;
+      updateStarIcon();
+      el.simTitleInput.value = initialTitle || '';
+      updateSaveButton();
+
+      if (source === 'voice') {
+        el.simEntryBadge.className = 'mt-3 px-3 py-2 rounded-xl text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-800';
+        el.simEntryBadge.textContent = 'STEP 3: 음성 인식 결과가 EXTRA_INITIAL_TITLE로 제목에 자동 입력되었습니다.';
+        el.simCurrentStateBadge.textContent = 'STEP 3 · 음성 제목 자동 입력';
+        addLog('QuickInputActivity', `EXTRA_INITIAL_TITLE="${initialTitle}" 자동 입력 완료`);
+      } else {
+        el.simEntryBadge.className = 'mt-3 px-3 py-2 rounded-xl text-xs font-medium bg-sky-50 border border-sky-200 text-sky-800';
+        el.simEntryBadge.textContent = 'STEP 4: 시간(00:00) 영역 터치로 녹음 없이 즉시 열렸습니다. 제목을 입력해 보세요.';
+        el.simCurrentStateBadge.textContent = 'STEP 4 · 즉시 새 리마인더';
+        addLog('QuickInputActivity', '오른쪽 시간 영역 터치 → 녹음 없이 즉시 실행');
+      }
+      setTimeout(() => el.simTitleInput.focus(), 80);
+    }
+
+    function resetAll() {
+      clearAutoTimers();
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      state.isRecording = false;
+      state.elapsed = 0;
+      state.sttText = '';
+      renderWidgetState();
+      showHomeScreen();
+      addLog('System', '홈 화면 대기 상태(00:00)로 초기화');
+    }
+
+    // Event bindings
+    el.btnModeStoryboard.addEventListener('click', () => setMode('storyboard'));
+    el.btnModeInteractive.addEventListener('click', () => setMode('interactive'));
+
+    document.querySelectorAll('[data-jump-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const step = btn.getAttribute('data-jump-step');
+        setMode('interactive');
+        clearAutoTimers();
+        if (step === '1') {
+          resetAll();
+        } else if (step === '2') {
+          resetAll();
+          startRecording();
+        } else if (step === '3') {
+          resetAll();
+          openQuickInput(samplePhrases[2], 'voice');
+        } else if (step === '4') {
+          resetAll();
+          openQuickInput('', 'direct');
+        }
+      });
+    });
+
+    el.simPillMicBtn.addEventListener('click', () => {
+      clearAutoTimers();
+      if (state.isRecording) stopRecordingAndOpen();
+      else startRecording();
+    });
+
+    el.simNotifBanner.addEventListener('click', () => {
+      clearAutoTimers();
+      if (state.isRecording) stopRecordingAndOpen();
+    });
+
+    el.simPillTimerBtn.addEventListener('click', () => {
+      clearAutoTimers();
+      if (state.isRecording) {
+        showToast('녹음 중에는 왼쪽 정지 버튼을 눌러 완료하세요.');
+        return;
+      }
+      openQuickInput('', 'direct');
+    });
+
+    el.simExistingAddBtn.addEventListener('click', () => {
+      clearAutoTimers();
+      openQuickInput('', 'direct');
+    });
+
+    el.simTitleInput.addEventListener('input', updateSaveButton);
+
+    el.simStarBtn.addEventListener('click', () => {
+      state.starred = !state.starred;
+      updateStarIcon();
+    });
+
+    el.simCancelBtn.addEventListener('click', () => {
+      addLog('QuickInputActivity', '취소 → 홈 화면 복귀');
+      showHomeScreen();
+    });
+
+    el.simSaveBtn.addEventListener('click', () => {
+      const title = el.simTitleInput.value.trim();
+      if (!title) return;
+      state.memos.unshift({ id: Date.now(), text: title, done: false });
+      renderMemos();
+      addLog('MemoRepository', `새 메모 저장: "${title}" → 기존 목록 위젯 갱신`);
+      showHomeScreen();
+      showToast('저장되었습니다.');
+    });
+
+    el.simMemoList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-toggle-memo]');
+      if (!btn) return;
+      const id = Number(btn.getAttribute('data-toggle-memo'));
+      const target = state.memos.find(m => m.id === id);
+      if (target) {
+        target.done = !target.done;
+        renderMemos();
+      }
+    });
+
+    el.btnSimToggleMic.addEventListener('click', () => {
+      clearAutoTimers();
+      if (state.isRecording) stopRecordingAndOpen();
+      else startRecording();
+    });
+
+    el.btnSimDirectInput.addEventListener('click', () => {
+      clearAutoTimers();
+      if (state.isRecording) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+        state.isRecording = false;
+        state.elapsed = 0;
+        renderWidgetState();
+      }
+      openQuickInput('', 'direct');
+    });
+
+    el.btnSimReset.addEventListener('click', resetAll);
+
+    el.btnAutoDemo.addEventListener('click', () => {
+      resetAll();
+      addLog('AutoDemo', '자동 시연 시작: 1단계 → 2단계(3초 녹음) → 3단계');
+      state.autoTimers.push(setTimeout(() => startRecording(), 450));
+      state.autoTimers.push(setTimeout(() => stopRecordingAndOpen(), 3600));
+    });
+
+    // Init
+    renderMemos();
+    renderWidgetState();
+    addLog('VoicePillWidgetProvider', '홈 화면에 2×1 보라색 빠른 음성 메모 알약 위젯 배치됨');
+  </script>
+</body>
+</html>

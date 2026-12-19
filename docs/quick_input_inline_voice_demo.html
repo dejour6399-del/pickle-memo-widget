@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>새 리마인더 카메라 옆 녹음·일시정지·중지 시안</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0F172A;
+      color: #F8FAFC;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .phone-frame {
+      background: #111827;
+      border-radius: 34px;
+      padding: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .phone-screen {
+      border-radius: 26px;
+      overflow: hidden;
+      position: relative;
+      background: #F6F6F8;
+      color: #111111;
+    }
+
+    .tabular-time {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .quick-input-pill-bar {
+      background: #FFFFFF;
+      border: 1px solid #ECECEF;
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .toolbar-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+    }
+
+    .toolbar-icon-btn:hover {
+      background: rgba(17, 17, 17, 0.06);
+    }
+
+    .toolbar-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .cj-key {
+      background: #FFFFFF;
+      border-radius: 7px;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+      color: #111111;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+    }
+
+    .cj-key-gray {
+      background: #CFD3DC;
+      border-radius: 7px;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+      color: #111111;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+    }
+
+    .live-dot {
+      animation: liveBlink 1.1s ease-in-out infinite;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <header class="mb-6 pb-5 border-b border-slate-800 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          별도 위젯 없음 · 기존 + 버튼 → 새 리마인더 내부 통합 시안
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          새 리마인더 체크·카메라 옆 동일 사이즈 녹음·일시정지·중지 시안
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          기존 위젯의 <strong>+ 버튼</strong>을 눌러 열린 `새 리마인더`에서 <strong>체크(✓) · 카메라(📷)</strong>와 똑같은 크기(`22dp`, 선 굵기 `1.7`)로 <strong>녹음 · 일시정지 · 중지</strong> 아이콘을 나란히 배치한 UI입니다.
+        </p>
+      </div>
+      <div class="text-xs text-slate-300 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5">
+        아이콘 크기 통일: 체크 `22dp` · 카메라 `22dp` · 녹음/일시정지/중지 `22dp`
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Interactive Live Phone -->
+      <div class="lg:col-span-5 flex flex-col items-center">
+        <div class="phone-frame w-full max-w-[330px]">
+          <div class="phone-screen h-[620px] flex flex-col justify-between">
+            <!-- Top App Area -->
+            <div class="p-4 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <!-- Status Bar -->
+                <div class="flex items-center justify-between text-[11px] font-semibold text-[#555555] px-1 mb-2.5">
+                  <span>14:55</span>
+                  <div class="flex items-center gap-1.5">
+                    <span id="liveMicBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-[9px] text-white font-bold">● MIC</span>
+                    <span>5G 50%</span>
+                  </div>
+                </div>
+
+                <!-- Header: 새 리마인더 + Star -->
+                <div class="flex items-center justify-between px-1 mb-3">
+                  <span class="text-[20px] font-bold text-[#111111]">새 리마인더</span>
+                  <button id="btnStar" type="button" aria-label="중요 표시" class="p-1 text-[#6B6B70] cursor-pointer">
+                    <svg id="starSvg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                      <path d="M12,3.5l2.6,5.3l5.8,0.8l-4.2,4.1l1,5.8L12,16.7l-5.2,2.8l1,-5.8l-4.2,-4.1l5.8,-0.8z"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- White Input Card (Exact Match to 49884.jpg) -->
+                <div class="bg-white rounded-[24px] px-4 pt-4 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  <textarea id="titleInput" rows="3" placeholder="제목"
+                    class="w-full resize-none border-0 outline-none text-[16.5px] text-[#111111] placeholder-[#9A9AA0] bg-transparent leading-snug"></textarea>
+
+                  <!-- Icon Toolbar Row: Left = LIVE + Timer, Right = V-Check, Camera, Record/Pause, Stop (ALL SAME 22px SIZE!) -->
+                  <div class="flex items-center justify-between gap-4 pt-2 pb-2.5">
+                    <!-- Left Live/Stop Indicator + Timer -->
+                    <div id="voiceStatusWrap" class="flex items-center gap-1.5 min-h-[24px] pr-3 shrink-0">
+                      <span id="voiceStatusDot" class="hidden w-2 h-2 rounded-full bg-[#FF2A2A] live-dot shrink-0"></span>
+                      <span id="voiceStatusBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-[#E02E3F] tracking-wide">LIVE</span>
+                      <span id="voiceTimerText" class="hidden tabular-time text-[12.5px] font-medium text-[#4E4C4A] ml-0.5">00:00</span>
+                    </div>
+
+                    <!-- Right Icons: Exact Same 22px Size as Camera -->
+                    <div class="flex items-center gap-2 shrink-0">
+                      <!-- 1. V Check Circle (22px) -->
+                      <button id="btnChecklist" type="button" title="체크리스트 추가" class="toolbar-icon-btn">
+                        <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/>
+                          <path d="M8.5,12.2L10.9,14.6L15.7,9.6"/>
+                        </svg>
+                      </button>
+
+                      <!-- 2. Camera (22px) -->
+                      <button id="btnCamera" type="button" title="이미지·파일 첨부" class="toolbar-icon-btn">
+                        <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round">
+                          <path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/>
+                          <path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/>
+                        </svg>
+                      </button>
+
+                      <!-- 3. Record / Pause Toggle (EXACT 22px circle outline matching Check & Camera!) -->
+                      <button id="btnVoiceRecPause" type="button" title="녹음 시작 / 일시정지" class="toolbar-icon-btn">
+                        <!-- Idle / Paused: Record icon (22px, red dot inside subtle circle or clean mic) -->
+                        <svg id="iconRec" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/>
+                          <circle cx="12" cy="12" r="4.3" fill="#FF2A2A"/>
+                        </svg>
+                        <!-- Recording: Pause icon (22px, two bars inside matching 9.2 circle) -->
+                        <svg id="iconPause" class="hidden w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/>
+                          <rect x="8.8" y="8.2" width="2.2" height="7.6" rx="1" fill="#111111"/>
+                          <rect x="13" y="8.2" width="2.2" height="7.6" rx="1" fill="#111111"/>
+                        </svg>
+                      </button>
+
+                      <!-- 4. Stop (EXACT 22px circle outline with square stop inside!) -->
+                      <button id="btnVoiceStop" type="button" title="녹음 중지" class="toolbar-icon-btn">
+                        <svg id="iconStopSvg" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/>
+                          <rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#111111"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="h-px bg-[#E5E5EA]"></div>
+
+                  <!-- Date Row -->
+                  <div class="flex items-center justify-between py-3 text-[13.5px]">
+                    <div class="flex items-center gap-3">
+                      <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="#111111">
+                        <path d="M19,4h-1V2h-2v2H8V2H6v2H5C3.9,4 3,4.9 3,6v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM19,20H5V10h14V20zM19,8H5V6h14V8z"/>
+                      </svg>
+                      <span>오늘 (2026년 12월 18일)</span>
+                    </div>
+                    <span class="text-[#D93025] text-base font-medium">−</span>
+                  </div>
+
+                  <div class="h-px bg-[#E5E5EA]"></div>
+
+                  <!-- Category Row: Gem's 업무 (Exact Match to 49884.jpg) -->
+                  <div class="flex items-center gap-3 py-3 text-[13.5px]">
+                    <span class="w-6 h-6 rounded-full bg-[#E5F7F5] border border-[#BEEBE5] flex items-center justify-center shrink-0">
+                      <svg class="w-3.5 h-3.5 text-[#333333]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                      </svg>
+                    </span>
+                    <span>Gem's 업무</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating Cancel | Save Pill Bar -->
+              <div class="quick-input-pill-bar w-[196px] h-[44px] mx-auto mt-3 mb-1 flex items-center">
+                <button id="btnCancel" type="button" class="flex-1 h-full text-[14.5px] font-bold text-[#111111] hover:bg-slate-50 rounded-l-full">취소</button>
+                <div class="w-px h-4 bg-[#DCDCE0]"></div>
+                <button id="btnSave" type="button" class="flex-1 h-full text-[14.5px] font-bold text-[#9A9AA0] hover:bg-slate-50 rounded-r-full">저장</button>
+              </div>
+            </div>
+
+            <!-- Cheonjiin Keyboard Mock (Matching 49884.jpg) -->
+            <div class="bg-[#E6E8EE] px-2 pt-2 pb-2.5 border-t border-[#DCDCE0]">
+              <div class="grid grid-cols-4 gap-1.5">
+                <div class="cj-key">ㅣ</div><div class="cj-key">·</div><div class="cj-key">ㅡ</div><div class="cj-key-gray">⌫</div>
+                <div class="cj-key">ㄱㅋ</div><div class="cj-key">ㄴㄹ</div><div class="cj-key">ㄷㅌ</div><div class="cj-key-gray">↵</div>
+                <div class="cj-key">ㅂㅍ</div><div class="cj-key">ㅅㅎ</div><div class="cj-key">ㅈㅊ</div><div class="cj-key-gray">.,?!</div>
+                <div class="cj-key-gray">!#1</div><div class="cj-key">ㅇㅁ</div><div class="cj-key">␣</div><div class="cj-key-gray">?</div>
+              </div>
+            </div>
+
+            <!-- Toast -->
+            <div id="toast" class="hidden absolute bottom-44 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 3-State Visual Breakdown + Controls -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Quick State Buttons -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+          <h2 class="text-base font-bold text-white mb-1">상태별 직접 눌러보기</h2>
+          <p class="text-xs text-slate-400 mb-4">
+            왼쪽 폰 화면의 카메라 옆 아이콘을 직접 누르거나 아래 버튼으로 각 상태를 바로 확인해 보세요.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="ctrlStart" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+              ● 녹음 시작 (LIVE)
+            </button>
+            <button id="ctrlPause" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 text-xs font-semibold transition">
+              ⏸ 일시정지 / ● 이어서
+            </button>
+            <button id="ctrlStop" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold transition">
+              ■ 중지 (입력 완료)
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-State Zoomed Toolbar Strip -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-3.5">
+          <h3 class="text-sm font-bold text-white">체크·카메라 옆 아이콘 3단계 변화 (실제 비율 확대)</h3>
+
+          <!-- State 1: Idle -->
+          <div class="bg-[#F6F6F8] text-[#111111] rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-700">① 대기 상태 (+ 버튼으로 막 열었을 때)</span>
+              <span class="text-[11px] text-slate-500">체크 · 카메라 · 녹음 · 중지(비활성)</span>
+            </div>
+            <div class="bg-white rounded-xl px-4 py-2.5 flex items-center justify-between border border-[#E5E5EA]">
+              <span class="text-xs text-[#9A9AA0]">대기 중</span>
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/><path d="M8.5,12.2L10.9,14.6L15.7,9.6"/></svg>
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"><path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/><path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/></svg>
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/><circle cx="12" cy="12" r="4.3" fill="#FF2A2A"/></svg>
+                <svg class="w-[22px] h-[22px] opacity-30" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#111111"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- State 2: Recording -->
+          <div class="bg-[#F6F6F8] text-[#111111] rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-rose-600">② 녹음 중 (말하는 즉시 제목칸에 실시간 입력)</span>
+              <span class="text-[11px] text-slate-500">체크 · 카메라 · 일시정지(⏸) · 중지(■)</span>
+            </div>
+            <div class="bg-white rounded-xl px-4 py-2.5 flex items-center justify-between gap-6 border border-rose-200">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-[#FF2A2A]"></span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-[#E02E3F] tracking-wide">LIVE</span>
+                <span class="tabular-time text-xs font-medium text-[#4E4C4A] ml-0.5">00:07</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/><path d="M8.5,12.2L10.9,14.6L15.7,9.6"/></svg>
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"><path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/><path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/></svg>
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/><rect x="8.8" y="8.2" width="2.2" height="7.6" rx="1" fill="#111111"/><rect x="13" y="8.2" width="2.2" height="7.6" rx="1" fill="#111111"/></svg>
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#111111"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- State 3: Paused -->
+          <div class="bg-[#F6F6F8] text-[#111111] rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-blue-700">③ STOP (오타 수정 가능 · ● 누르면 이어서 녹음)</span>
+              <span class="text-[11px] text-slate-500">체크 · 카메라 · 이어서 녹음(●) · 중지(■)</span>
+            </div>
+            <div class="bg-white rounded-xl px-4 py-2.5 flex items-center justify-between gap-6 border border-blue-200">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-[#2563EB] tracking-wide">STOP</span>
+                <span class="tabular-time text-xs font-medium text-[#4E4C4A] ml-0.5">00:07</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12,2.8A9.2,9.2 0 1,1 2.8,12A9.2,9.2 0 0,1 12,2.8z"/><path d="M8.5,12.2L10.9,14.6L15.7,9.6"/></svg>
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"><path d="M5,6.5H8.8L10,4.5H14L15.2,6.5H19A2,2 0 0,1 21,8.5V17.5A2,2 0 0,1 19,19.5H5A2,2 0 0,1 3,17.5V8.5A2,2 0 0,1 5,6.5z"/><path d="M12,10A3,3 0 1,1 9,13A3,3 0 0,1 12,10z"/></svg>
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/><circle cx="12" cy="12" r="4.3" fill="#FF2A2A"/></svg>
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="#111111" stroke-width="1.7"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#111111"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-4 text-xs text-slate-300 leading-relaxed">
+          <strong class="text-emerald-300">왜 이 구조가 가장 깔끔한가요?</strong><br/>
+          별도 위젯이나 포그라운드 서비스 없이 `QuickInputActivity` 내부에서 `SpeechRecognizer`만 연결하면 되므로, 기존 목록 위젯(`MemoWidgetProvider`)을 전혀 건드리지 않고도 안드로이드 14 백그라운드 제약 없이 가장 안정적으로 실시간 입력·일시정지·이어서 녹음·중지를 구현할 수 있습니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sttPhrases = [
+      '오늘 오후 3시',
+      '오늘 오후 3시 거래처 미팅',
+      '오늘 오후 3시 거래처 미팅 자료 정리하고',
+      '오늘 오후 3시 거래처 미팅 자료 정리하고 메일 발송하기'
+    ];
+
+    const state = {
+      mode: 'idle', // 'idle' | 'recording' | 'paused'
+      elapsed: 0,
+      chunkIdx: 0,
+      timerId: null,
+      starred: false
+    };
+
+    const el = {
+      liveMicBadge: document.getElementById('liveMicBadge'),
+      titleInput: document.getElementById('titleInput'),
+      voiceStatusDot: document.getElementById('voiceStatusDot'),
+      voiceStatusBadge: document.getElementById('voiceStatusBadge'),
+      voiceTimerText: document.getElementById('voiceTimerText'),
+      btnVoiceRecPause: document.getElementById('btnVoiceRecPause'),
+      iconRec: document.getElementById('iconRec'),
+      iconPause: document.getElementById('iconPause'),
+      btnVoiceStop: document.getElementById('btnVoiceStop'),
+      iconStopSvg: document.getElementById('iconStopSvg'),
+      btnStar: document.getElementById('btnStar'),
+      starSvg: document.getElementById('starSvg'),
+      btnChecklist: document.getElementById('btnChecklist'),
+      btnCamera: document.getElementById('btnCamera'),
+      btnCancel: document.getElementById('btnCancel'),
+      btnSave: document.getElementById('btnSave'),
+      toast: document.getElementById('toast'),
+      ctrlStart: document.getElementById('ctrlStart'),
+      ctrlPause: document.getElementById('ctrlPause'),
+      ctrlStop: document.getElementById('ctrlStop')
+    };
+
+    function fmt(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('hidden');
+      setTimeout(() => el.toast.classList.add('hidden'), 1700);
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function render() {
+      const hasText = el.titleInput.value.trim().length > 0;
+      el.btnSave.style.color = hasText ? '#3E91FF' : '#9A9AA0';
+      el.voiceTimerText.textContent = fmt(state.elapsed);
+
+      if (state.mode === 'idle') {
+        el.liveMicBadge.classList.add('hidden');
+        el.voiceStatusDot.classList.add('hidden');
+        el.voiceStatusBadge.classList.add('hidden');
+        el.voiceTimerText.classList.add('hidden');
+        el.iconRec.classList.remove('hidden');
+        el.iconPause.classList.add('hidden');
+        el.iconStopSvg.style.opacity = '0.28';
+        el.btnVoiceStop.disabled = true;
+      } else if (state.mode === 'recording') {
+        el.liveMicBadge.classList.remove('hidden');
+        el.voiceStatusDot.className = 'w-2 h-2 rounded-full bg-[#FF2A2A] live-dot shrink-0';
+        el.voiceStatusBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-[#E02E3F] tracking-wide';
+        el.voiceStatusBadge.textContent = 'LIVE';
+        el.voiceTimerText.classList.remove('hidden');
+        el.iconRec.classList.add('hidden');
+        el.iconPause.classList.remove('hidden');
+        el.iconStopSvg.style.opacity = '1';
+        el.btnVoiceStop.disabled = false;
+      } else {
+        el.liveMicBadge.classList.add('hidden');
+        el.voiceStatusDot.className = 'w-2 h-2 rounded-full bg-[#2563EB] shrink-0';
+        el.voiceStatusBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-[#2563EB] tracking-wide';
+        el.voiceStatusBadge.textContent = 'STOP';
+        el.voiceTimerText.classList.remove('hidden');
+        el.iconRec.classList.remove('hidden');
+        el.iconPause.classList.add('hidden');
+        el.iconStopSvg.style.opacity = '1';
+        el.btnVoiceStop.disabled = false;
+      }
+    }
+
+    function startOrResume(reset) {
+      clearTimer();
+      if (reset) {
+        state.elapsed = 0;
+        state.chunkIdx = 0;
+        el.titleInput.value = '';
+      }
+      state.mode = 'recording';
+      render();
+      state.timerId = setInterval(() => {
+        if (state.mode !== 'recording') return;
+        state.elapsed += 1;
+        if (state.chunkIdx < sttPhrases.length) {
+          el.titleInput.value = sttPhrases[state.chunkIdx];
+          state.chunkIdx += 1;
+        }
+        render();
+      }, 1000);
+    }
+
+    function toggleRecPause() {
+      if (state.mode === 'idle') {
+        startOrResume(false);
+      } else if (state.mode === 'recording') {
+        clearTimer();
+        state.mode = 'paused';
+        render();
+        showToast('일시정지됨 · ● 누르면 이어서 녹음');
+      } else {
+        startOrResume(false);
+        showToast('이어서 녹음합니다.');
+      }
+    }
+
+    function stopRecording() {
+      if (state.mode === 'idle') return;
+      clearTimer();
+      state.mode = 'idle';
+      state.elapsed = 0;
+      render();
+      showToast('녹음이 중지되었습니다. 내용을 확인 후 저장하세요.');
+    }
+
+    el.btnVoiceRecPause.addEventListener('click', toggleRecPause);
+    el.btnVoiceStop.addEventListener('click', stopRecording);
+    el.ctrlStart.addEventListener('click', () => startOrResume(true));
+    el.ctrlPause.addEventListener('click', toggleRecPause);
+    el.ctrlStop.addEventListener('click', stopRecording);
+
+    el.titleInput.addEventListener('input', render);
+
+    el.btnStar.addEventListener('click', () => {
+      state.starred = !state.starred;
+      el.starSvg.setAttribute('fill', state.starred ? '#FFB800' : 'none');
+      el.starSvg.setAttribute('stroke', state.starred ? '#FFB800' : '#6B6B70');
+    });
+
+    el.btnChecklist.addEventListener('click', () => showToast('하위 체크리스트 추가'));
+    el.btnCamera.addEventListener('click', () => showToast('이미지·파일 첨부'));
+    el.btnCancel.addEventListener('click', () => {
+      clearTimer();
+      state.mode = 'idle';
+      state.elapsed = 0;
+      el.titleInput.value = '';
+      render();
+      showToast('입력 취소');
+    });
+    el.btnSave.addEventListener('click', () => {
+      if (!el.titleInput.value.trim()) return;
+      clearTimer();
+      state.mode = 'idle';
+      state.elapsed = 0;
+      render();
+      showToast('저장되었습니다.');
+    });
+
+    // Init
+    render();
+  </script>
+</body>
+</html>
