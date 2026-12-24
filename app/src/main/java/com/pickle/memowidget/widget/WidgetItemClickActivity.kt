@@ -9,8 +9,11 @@ import com.pickle.memowidget.MemoDetailActivity
 class WidgetItemClickActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val openUrl = intent.getStringExtra(EXTRA_OPEN_URL)
         val memoId = intent.getStringExtra(MemoWidgetProvider.EXTRA_MEMO_ID)
-        if (memoId != null) {
+        if (!openUrl.isNullOrBlank()) {
+            com.pickle.memowidget.ui.LinkHelper.openUrl(this, openUrl)
+        } else if (memoId != null) {
             if (intent.getBooleanExtra(EXTRA_OPEN, false)) {
                 startActivity(Intent(this, MemoDetailActivity::class.java).putExtra(MemoDetailActivity.EXTRA_MEMO_ID, memoId))
             } else {
@@ -23,5 +26,8 @@ class WidgetItemClickActivity : Activity() {
         overridePendingTransition(0, 0)
     }
 
-    companion object { const val EXTRA_OPEN = "extra_open" }
+    companion object {
+        const val EXTRA_OPEN = "extra_open"
+        const val EXTRA_OPEN_URL = "extra_open_url"
+    }
 }
