@@ -11,8 +11,8 @@ android {
         applicationId = "com.pickle.memowidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 49
-        versionName = "1.0.10-file-download"
+        versionCode = 50
+        versionName = "1.0.11-auto-link"
     }
 
     signingConfigs {

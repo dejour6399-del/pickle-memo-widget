@@ -107,6 +107,23 @@ private class MemoRemoteViewsFactory(
             .putExtra(WidgetItemClickActivity.EXTRA_OPEN, true)
         rv.setOnClickFillInIntent(R.id.item_content, openIntent)
         rv.setOnClickFillInIntent(R.id.item_photo_icon, openIntent)
+        val firstUrl = com.pickle.memowidget.ui.LinkHelper.extractFirstUrl(item)
+        if (firstUrl != null) {
+            rv.setViewVisibility(R.id.item_link_btn, View.VISIBLE)
+            rv.setInt(
+                R.id.item_link_btn,
+                "setColorFilter",
+                if (isDark) Color.parseColor("#60A5FA") else Color.parseColor("#2563EB")
+            )
+            rv.setOnClickFillInIntent(
+                R.id.item_link_btn,
+                Intent()
+                    .putExtra(MemoWidgetProvider.EXTRA_MEMO_ID, item.id)
+                    .putExtra(WidgetItemClickActivity.EXTRA_OPEN_URL, firstUrl)
+            )
+        } else {
+            rv.setViewVisibility(R.id.item_link_btn, View.GONE)
+        }
         return rv
     }
 

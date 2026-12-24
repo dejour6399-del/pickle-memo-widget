@@ -212,8 +212,12 @@ class MemoDetailActivity : AppCompatActivity() {
         btnStar.setImageResource(if (m.isStarred) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
         // 선택: 골드 채움, 미선택: 중간 회색 외곽선(흰색은 라이트 배경에서 안 보임)
         btnStar.setColorFilter(if (m.isStarred) STAR_GOLD else DarkUi.muted)
-        if (txtTitle.text.toString() != m.content) {
-            txtTitle.setText(m.content)
+        if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) {
+            if (txtTitle.text.toString() != m.content) txtTitle.setText(m.content)
+            txtTitle.setOnTouchListener(null)
+            txtTitle.setOnClickListener { openEditor() }
+        } else {
+            com.pickle.memowidget.ui.LinkHelper.bindLinkifiedText(txtTitle, m.content) { openEditor() }
         }
         txtTitle.paintFlags = if (m.isDone) {
             txtTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
@@ -239,14 +243,20 @@ class MemoDetailActivity : AppCompatActivity() {
                 } else {
                     sub.text
                 }
-                txt.text = displaySub
                 txt.setTextColor((if (sub.isDone) com.pickle.memowidget.ui.DarkUi.ink3 else com.pickle.memowidget.ui.DarkUi.ink))
-                row.setOnClickListener {
+                val toggleSub = {
                     val updatedSubs = m.subItems.toMutableList()
                     updatedSubs[idx] = sub.copy(isDone = !sub.isDone)
                     currentMemo = repo.updateMemo(m.copy(subItems = updatedSubs))
                     MemoWidgetProvider.refreshAllWidgets(this)
                     bindMemo()
+                }
+                row.setOnClickListener { toggleSub() }
+                if (m.category == com.pickle.memowidget.data.AccountVault.ACCOUNT_CATEGORY) {
+                    txt.text = displaySub
+                    txt.setOnTouchListener(null)
+                } else {
+                    com.pickle.memowidget.ui.LinkHelper.bindLinkifiedText(txt, displaySub) { toggleSub() }
                 }
                 containerSubItems.addView(row)
             }

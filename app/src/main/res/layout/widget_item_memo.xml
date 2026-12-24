@@ -37,4 +37,14 @@
         android:scaleType="fitCenter"
         android:src="@drawable/ic_widget_photo"
         android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/item_link_btn"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="6dp"
+        android:contentDescription="링크 열기"
+        android:padding="3dp"
+        android:src="@drawable/ic_link"
+        android:visibility="gone" />
 </LinearLayout>
